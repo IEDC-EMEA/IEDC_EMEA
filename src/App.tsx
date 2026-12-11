@@ -4,7 +4,7 @@ import {
   Navigate,
   RouterProvider,
 } from "react-router-dom";
-import { Home, Team, Event, Entrepreneurs, Reports } from "@/pages";
+import { Home, Team, Event, Entrepreneurs, Reports, SubmitIdea } from "@/pages";
 
 import SingleEvent from "@/pages/SingleEvent";
 import { GuestLayout } from "@/layout";
@@ -12,19 +12,18 @@ import { GuestLayout } from "@/layout";
 import AdminLayout from "@/layout/adminLayout";
 import AdminFeedback from "@/pages/admin/feedback";
 import Dashboard from "@/pages/admin/dashboard";
-import Teams from "./pages/admin/teams";
+import AdminSettings from "./pages/admin/settings";
 import Events from "./pages/admin/events";
 import AdminEntrepreneurs from "./pages/admin/entrepreneurs";
 import AdminReports from "./pages/admin/reports";
 import FundTransactions from "./pages/admin/fund_transaction";
+import AdminIdeas from "./pages/admin/ideas";
 
 // import FormData from "@/pages/admin/formdata";
 
 import Login from "./pages/admin/login";
-import NotFound from "./notfound";
+import NotFound from "./pages/NotFound";
 
-import "./App.css";
-import "./index.css";
 
 
 const router = createBrowserRouter([
@@ -38,6 +37,8 @@ const router = createBrowserRouter([
       { path: "/event/:id", element: <SingleEvent /> },
       { path: "/entrepreneurs", element: <Entrepreneurs /> },
       { path: "/reports", element: <Reports /> },
+      { path: "/submit-idea", element: <SubmitIdea /> },
+      { path: "*", element: <NotFound /> },
     ],
   },
 
@@ -54,8 +55,8 @@ const router = createBrowserRouter([
         element: <Dashboard />,
       },
       {
-        path: "teams",
-        element: <Teams />,
+        path: "settings",
+        element: <AdminSettings />,
       },
       {
         path: "events",
@@ -74,20 +75,13 @@ const router = createBrowserRouter([
         element: <AdminReports />,
       },
       { path: "feedback", element: <AdminFeedback /> },
+      { path: "ideas", element: <AdminIdeas /> },
 
     ],
   },
   {
     path: "/signin",
     element: <Login />,
-  },
-  {
-    path: "*",
-    element: <NotFound />,
-  },
-  {
-    path: "*",
-    element: <Home />,
   },
 ]);
 

@@ -102,7 +102,7 @@ export const AnimatedTooltip = ({
                 rotate: rotate,
                 whiteSpace: "nowrap",
               }}
-              className="absolute -top-16 -left-1/3 translate-x-1/2 flex text-xs  flex-col items-center justify-center rounded-md bg-black z-40 shadow-xl px-4 py-2 mx-auto"
+              className="absolute -top-16 -left-1/3 translate-x-1/2 flex text-xs  flex-col items-center justify-center rounded-md bg-black z-40 shadow-sm ring-1 ring-ink/[0.06] px-4 py-2 mx-auto"
             >
               <div className="absolute inset-x-10 z-30 w-[20%] -bottom-px bg-gradient-to-r from-transparent via-emerald-500 to-transparent h-px " />
               <div className="absolute left-10 w-[40%] z-30 -bottom-px bg-gradient-to-r from-transparent via-sky-500 to-transparent h-px " />
@@ -152,12 +152,12 @@ export const AnimatedTooltip = ({
                 <div className="flex flex-col w-full h-[180px]">
                   <div className="bg-secondary basis-5/12 relative">
                     <div className="absolute right-4 bottom-4">
-                      <div className="bg-white text-secondary w-fit h-fit shadow-xl rounded-full px-2 py-[2px] text-xs">
+                      <div className="bg-surface text-secondary w-fit h-fit shadow-sm ring-1 ring-ink/[0.06] rounded-full px-2 py-[2px] text-xs">
                         {item.joined_year ? item.joined_year : "2022"} Joined
                       </div>
                     </div>
                   </div>
-                  <div className="bg-white basis-7/12 flex gap-2 items-center p-4 pt-0">
+                  <div className="bg-surface basis-7/12 flex gap-2 items-center p-4 pt-0">
                     <div className="border-[5px] border-white relative -mt-16 overflow-hidden rounded-full bg-gray-100">
                       <DialogTitle className="sr-only">{item.name}</DialogTitle>
                       <DialogDescription className="sr-only">

@@ -1,3 +1,4 @@
+import { compressImage, IMAGE_CACHE_SECONDS } from "@/lib/images";
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Search, Plus, Trash2, Edit, X, ImageIcon, User, Eye, Calendar
@@ -63,7 +64,7 @@ function Entrepreneurs() {
       const { data, error } = await supabase.storage
         .from('portfolio')
         .upload(filePath, file, {
-          cacheControl: '3600',
+          cacheControl: IMAGE_CACHE_SECONDS,
           upsert: false
         });
 
@@ -146,11 +147,15 @@ function Entrepreneurs() {
   };
 
   const handleFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        alert('File size must be less than 2MB');
-        return;
+    const picked = e.target.files[0];
+    if (picked) {
+      let file = picked;
+      try {
+          file = await compressImage(picked);
+      } catch (err) {
+          toast.error(err.message);
+          e.target.value = '';
+          return;
       }
       setProfile_Img(file);
 
@@ -304,13 +309,13 @@ function Entrepreneurs() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+    <div className="">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Entrepreneurs Directory</h1>
+              <h1 className="font-display text-2xl md:text-3xl text-ink">Entrepreneurs Directory</h1>
               <p className="text-gray-600 mt-1">Manage and showcase entrepreneurs</p>
             </div>
             <Button
@@ -327,7 +332,7 @@ function Entrepreneurs() {
         </div>
 
         {/* Search Section */}
-        <div className="bg-white rounded-lg shadow-sm border p-4 md:p-6 mb-8">
+        <div className="bg-surface rounded-lg shadow-sm border p-4 md:p-6 mb-8">
           <div>
             <Label htmlFor="search" className="mb-1 font-medium text-gray-700">Search Entrepreneurs</Label>
             <div className="relative">
@@ -346,19 +351,19 @@ function Entrepreneurs() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow-sm p-6 border">
+          <div className="bg-surface rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Total Entrepreneurs</h3>
-            <p className="text-3xl font-bold text-emerald-700">{entrepreneurs.length}</p>
+            <p className="font-display text-3xl text-emerald-700">{entrepreneurs.length}</p>
           </div>
-          <div className="bg-white rounded-lg shadow-sm p-6 border">
+          <div className="bg-surface rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">With Profile Images</h3>
-            <p className="text-3xl font-bold text-blue-600">
+            <p className="font-display text-3xl text-blue-600">
               {entrepreneurs.filter(e => e.image_url).length}
             </p>
           </div>
-          <div className="bg-white rounded-lg shadow-sm p-6 border">
+          <div className="bg-surface rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Filtered Results</h3>
-            <p className="text-3xl font-bold text-orange-600">{filteredEntrepreneurs.length}</p>
+            <p className="font-display text-3xl text-ink">{filteredEntrepreneurs.length}</p>
           </div>
         </div>
 
@@ -373,7 +378,7 @@ function Entrepreneurs() {
         )}
 
         {/* Entrepreneurs Table - Using HTML Table */}
-        <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
+        <div className="bg-surface rounded-lg shadow-sm border overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50">
@@ -395,7 +400,7 @@ function Entrepreneurs() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-surface divide-y divide-gray-200">
                 {loading ? (
                   Array.from({ length: 5 }).map((_, index) => (
                     <tr key={index} className="animate-pulse">
@@ -560,7 +565,7 @@ function Entrepreneurs() {
                   />
                   <Label
                     htmlFor="profile-upload"
-                    className="cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-md flex items-center gap-2 transition-colors"
+                    className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-ink/15 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-moss hover:bg-moss-tint/40"
                   >
                     <ImageIcon className="h-4 w-4" />
                     {formData.image_url ? 'Change Image' : 'Upload Image'}

@@ -1,0 +1,108 @@
+// Shared rules for how events from the `events` table appear on the public site.
+
+/** Public pages never show drafts. Rows with no status (older data) are treated as public. */
+export const publicEventsQuery = (supabase) =>
+  supabase
+    .from("events")
+    .select("*")
+    .or("status.is.null,status.neq.draft")
+    .order("start_at", { ascending: false });
+
+/** "upcoming" | "live" | "past" | "cancelled" */
+export function eventPhase(event, now = new Date()) {
+  if (event?.status === "cancelled") return "cancelled";
+  const start = event?.start_at ? new Date(event.start_at) : null;
+  const end = event?.end_at ? new Date(event.end_at) : start;
+  if (!start) return "upcoming";
+  if (start > now) return "upcoming";
+  if (end && end >= now) return "live";
+  return "past";
+}
+
+/** Registration is open while the event has not ended and has a link. */
+export function canRegister(event) {
+  const phase = eventPhase(event);
+  return Boolean(event?.registration_link) && (phase === "upcoming" || phase === "live");
+}
+
+export const phaseLabel = {
+  upcoming: "Upcoming",
+  live: "Happening now",
+  past: "Completed",
+  cancelled: "Cancelled",
+};
+
+export const typeLabel = { online: "Online", offline: "On campus", both: "Hybrid" };
+
+/**
+ * Featured programmes with their sub-events attached as `children`.
+ * Works before the programme columns exist: no `is_featured` means no programmes.
+ */
+export function groupEvents(events = []) {
+  const byParent = new Map();
+  for (const e of events) {
+    if (e.parent_id == null) continue;
+    if (!byParent.has(e.parent_id)) byParent.set(e.parent_id, []);
+    byParent.get(e.parent_id).push(e);
+  }
+  for (const list of byParent.values()) {
+    list.sort((a, b) => new Date(a.start_at || 0) - new Date(b.start_at || 0));
+  }
+
+  const programmes = events
+    .filter((e) => e.is_featured)
+    .map((p) => ({ ...p, children: byParent.get(p.id) || [] }));
+
+  return { programmes };
+}
+
+/** Soonest upcoming/live event (or null), plus the most recent completed one. */
+export function nextEvent(events = []) {
+  const open = events
+    .filter((e) => ["upcoming", "live"].includes(eventPhase(e)))
+    .sort((a, b) => new Date(a.start_at || 0) - new Date(b.start_at || 0));
+  const past = events
+    .filter((e) => eventPhase(e) === "past")
+    .sort((a, b) => new Date(b.start_at || 0) - new Date(a.start_at || 0));
+  return { next: open[0] || null, last: past[0] || null };
+}
+
+const tz = { timeZone: "Asia/Kolkata" };
+
+export function formatDay(value) {
+  if (!value) return "Date to be announced";
+  return new Date(value).toLocaleDateString("en-IN", { ...tz, day: "numeric", month: "short", year: "numeric" });
+}
+
+export function formatDateTime(value) {
+  if (!value) return "Date to be announced";
+  return new Date(value).toLocaleString("en-IN", {
+    ...tz,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+/** Parts for a big calendar-style date block. */
+export function dateParts(value) {
+  if (!value) return { day: "--", month: "TBA", year: "" };
+  const d = new Date(value);
+  const get = (opts) => d.toLocaleDateString("en-IN", { ...tz, ...opts });
+  return { day: get({ day: "2-digit" }), month: get({ month: "short" }), year: get({ year: "numeric" }) };
+}
+
+/** "24–25 Feb 2025" style range. */
+export function formatRange(start, end) {
+  if (!start) return "Date to be announced";
+  if (!end) return formatDay(start);
+  const a = dateParts(start);
+  const b = dateParts(end);
+  if (a.year === b.year && a.month === b.month) {
+    return a.day === b.day ? formatDay(start) : `${Number(a.day)}–${Number(b.day)} ${a.month} ${a.year}`;
+  }
+  return `${formatDay(start)} – ${formatDay(end)}`;
+}

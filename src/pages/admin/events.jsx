@@ -1,4 +1,6 @@
+import { compressImage, IMAGE_CACHE_SECONDS } from "@/lib/images";
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Calendar, Clock, MapPin, Plus, Trash2, Image as ImageIcon, Edit, X, Eye, EyeOff, Link, CheckCircle, XCircle, Globe, Building, Smartphone } from 'lucide-react';
 import { supabase } from '@/lib/createClient';
 import { toast } from 'sonner';
@@ -24,6 +26,8 @@ import {
 } from "@/components2/ui/sheet"
 import { Button } from "@/components2/ui/button"
 import { Input } from "@/components2/ui/input"
+import { DateTimePicker, toLocalInput } from "@/components2/ui/date-time-picker"
+import { Textarea } from "@/components2/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components2/ui/tabs"
 import {
     Select,
@@ -37,7 +41,9 @@ import ImagePreview from '../../components2/ImagePreview';
 
 function Events() {
     const [events, setEvents] = useState([]);
-    const [activeTab, setActiveTab] = useState("view");
+    const [searchParams] = useSearchParams();
+    // Dashboard "New event" links here with ?new=1 to open the form directly.
+    const [activeTab, setActiveTab] = useState(searchParams.get("new") ? "add" : "view");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [editingEvent, setEditingEvent] = useState(null);
     const [thumbnail_img, setThumbnail_Img] = useState(null);
@@ -48,6 +54,7 @@ function Events() {
     const [viewEvent, setViewEvent] = useState(null);
     const [sheetOpen, setSheetOpen] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [statusFilter, setStatusFilter] = useState('all');
 
     const [formData, setFormData] = useState({
         name: '',
@@ -58,7 +65,9 @@ function Events() {
         registration_link: '',
         type: 'online', // online, offline, both
         status: 'draft', // draft, published, cancelled
-        image_url: null
+        image_url: null,
+        is_featured: false, // featured programme, e.g. EMIRISE
+        parent_id: 'none' // programme this event belongs to
     });
 
     const initialFormData = {
@@ -70,7 +79,9 @@ function Events() {
         registration_link: '',
         type: 'online',
         status: 'draft',
-        image_url: null
+        image_url: null,
+        is_featured: false,
+        parent_id: 'none'
     };
 
     // Event types
@@ -98,7 +109,7 @@ function Events() {
             const { data, error } = await supabase.storage
                 .from('portfolio')
                 .upload(filePath, file, {
-                    cacheControl: '3600',
+                    cacheControl: IMAGE_CACHE_SECONDS,
                     upsert: false
                 });
 
@@ -168,12 +179,14 @@ function Events() {
                 name: editingEvent.name || '',
                 description: editingEvent.description || '',
                 venue: editingEvent.venue || '',
-                start_at: editingEvent.start_at ? new Date(editingEvent.start_at).toISOString().slice(0, 16) : '',
-                end_at: editingEvent.end_at ? new Date(editingEvent.end_at).toISOString().slice(0, 16) : '',
+                start_at: toLocalInput(editingEvent.start_at),
+                end_at: toLocalInput(editingEvent.end_at),
                 registration_link: editingEvent.registration_link || '',
                 type: editingEvent.type || 'online',
                 status: editingEvent.status || 'draft',
-                image_url: editingEvent.image_url || null
+                image_url: editingEvent.image_url || null,
+                is_featured: Boolean(editingEvent.is_featured),
+                parent_id: editingEvent.parent_id != null ? String(editingEvent.parent_id) : 'none'
             });
             setThumbnail_Img(null);
             setActiveTab("add");
@@ -189,10 +202,14 @@ function Events() {
     };
 
     const handleFileChange = async (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            if (file.size > 2 * 1024 * 1024) {
-                alert('File size must be less than 2MB');
+        const picked = e.target.files[0];
+        if (picked) {
+            let file = picked;
+            try {
+                file = await compressImage(picked);
+            } catch (err) {
+                toast.error(err.message);
+                e.target.value = '';
                 return;
             }
             setThumbnail_Img(file);
@@ -218,6 +235,14 @@ function Events() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!formData.start_at || !formData.end_at) {
+            toast.error('Pick a start and an end date and time.');
+            return;
+        }
+        if (new Date(formData.end_at) < new Date(formData.start_at)) {
+            toast.error('The end must be after the start.');
+            return;
+        }
         setIsSubmitting(true);
 
         try {
@@ -237,7 +262,12 @@ function Events() {
                 registration_link: formData.registration_link,
                 type: formData.type,
                 status: formData.status,
-                image_url: image_url
+                image_url: image_url,
+                is_featured: formData.is_featured,
+                // Programmes are top level; map the select's string back to the real id type.
+                parent_id: formData.is_featured || formData.parent_id === 'none'
+                    ? null
+                    : events.find((ev) => String(ev.id) === formData.parent_id)?.id ?? null
             };
 
             if (editingEvent) {
@@ -290,7 +320,10 @@ function Events() {
 
         } catch (error) {
             console.error("Error saving event: ", error);
-            toast.error(error.message || "Failed to save event");
+            const missingColumns = /is_featured|parent_id/.test(error.message || '');
+            toast.error(missingColumns
+                ? "Database needs the programmes migration (supabase/migrations). Ask the site maintainer to run it."
+                : error.message || "Failed to save event");
         } finally {
             setIsSubmitting(false);
         }
@@ -404,16 +437,20 @@ function Events() {
         return typeObj ? typeObj.label : 'Online';
     };
 
+    const programmes = events.filter((ev) => ev.is_featured && ev.id !== editingEvent?.id);
+    const programmeName = (id) => events.find((ev) => ev.id === id)?.name;
+    const visibleEvents = statusFilter === 'all' ? events : events.filter((ev) => ev.status === statusFilter);
+
     return (
-        <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+        <div className="">
             <div className="max-w-7xl mx-auto">
-                <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+                <div className="bg-surface rounded-lg shadow-sm ring-1 ring-ink/[0.06] overflow-hidden">
                     {/* Header */}
                     <div className="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div className="flex items-center gap-3">
                             <Calendar className="h-8 w-8 text-emerald-600" />
                             <div>
-                                <h1 className="text-xl md:text-2xl font-bold text-gray-900">Events Manager</h1>
+                                <h1 className="font-display text-2xl md:text-3xl text-ink">Events Manager</h1>
                                 <p className="text-sm text-gray-500">Create and manage your events</p>
                             </div>
                         </div>
@@ -431,7 +468,7 @@ function Events() {
 
                     {/* Tabs for View Events and Add Event */}
                     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                        <TabsList className="grid w-full grid-cols-2 p-2">
+                        <TabsList className="mx-4 mt-4 grid grid-cols-2 md:mx-6">
                             <TabsTrigger value="view">View Events</TabsTrigger>
                             <TabsTrigger value="add">{editingEvent ? 'Edit Event' : 'Add Event'}</TabsTrigger>
                         </TabsList>
@@ -444,17 +481,17 @@ function Events() {
                                 </h2>
                                 <div className="flex items-center gap-2">
                                     <span className="text-sm text-gray-500">Filter:</span>
-                                    <select 
-                                        className="text-sm border border-gray-300 rounded px-2 py-1"
-                                        onChange={(e) => {
-                                            // Filter logic can be added here
-                                        }}
-                                    >
-                                        <option value="all">All Events</option>
-                                        <option value="published">Published</option>
-                                        <option value="draft">Draft</option>
-                                        <option value="cancelled">Cancelled</option>
-                                    </select>
+                                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                                        <SelectTrigger className="h-9 w-40" aria-label="Filter events by status">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">All events</SelectItem>
+                                            <SelectItem value="published">Published</SelectItem>
+                                            <SelectItem value="draft">Draft</SelectItem>
+                                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                             </div>
 
@@ -491,8 +528,8 @@ function Events() {
                                                 </th>
                                             </tr>
                                         </thead>
-                                        <tbody className="bg-white divide-y divide-gray-200">
-                                            {events.map((event) => {
+                                        <tbody className="bg-surface divide-y divide-gray-200">
+                                            {visibleEvents.map((event) => {
                                                 const TypeIcon = getTypeIcon(event.type);
                                                 return (
                                                     <tr key={event.id} className="hover:bg-gray-50">
@@ -506,7 +543,15 @@ function Events() {
                                                                     />
                                                                 )}
                                                                 <div>
-                                                                    <div className="text-sm font-medium text-gray-900">{event.name}</div>
+                                                                    <div className="text-sm font-medium text-gray-900 flex flex-wrap items-center gap-2">
+                                                                        {event.name}
+                                                                        {event.is_featured && (
+                                                                            <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-200">Programme</Badge>
+                                                                        )}
+                                                                        {event.parent_id != null && programmeName(event.parent_id) && (
+                                                                            <Badge variant="outline" className="text-gray-600">Part of {programmeName(event.parent_id)}</Badge>
+                                                                        )}
+                                                                    </div>
                                                                     <div className="text-sm text-gray-500 truncate max-w-xs">
                                                                         {event.description?.substring(0, 60)}...
                                                                     </div>
@@ -519,7 +564,7 @@ function Events() {
                                                                 {getTypeLabel(event.type)}
                                                             </Badge>
                                                         </td>
-                                                        <td className="px-4 py-4">
+                                                        <td className="px-4 py-4 whitespace-nowrap">
                                                             <div className="text-sm text-gray-900">
                                                                 <div className="flex items-center">
                                                                     <Calendar className="h-4 w-4 text-gray-400 mr-1" />
@@ -644,24 +689,27 @@ function Events() {
                                         <Label htmlFor="start_at" className="mb-1">
                                             Start Date & Time *
                                         </Label>
-                                        <Input
-                                            type="datetime-local"
+                                        <DateTimePicker
+                                            id="start_at"
                                             name="start_at"
+                                            withTime
+                                            required
                                             value={formData.start_at}
                                             onChange={handleInputChange}
-                                            required
                                         />
                                     </div>
                                     <div>
                                         <Label htmlFor="end_at" className="mb-1">
                                             End Date & Time *
                                         </Label>
-                                        <Input
-                                            type="datetime-local"
+                                        <DateTimePicker
+                                            id="end_at"
                                             name="end_at"
+                                            withTime
+                                            required
+                                            fallback={formData.start_at}
                                             value={formData.end_at}
                                             onChange={handleInputChange}
-                                            required
                                         />
                                     </div>
                                     <div>
@@ -686,8 +734,9 @@ function Events() {
                                             name="registration_link"
                                             value={formData.registration_link}
                                             onChange={handleInputChange}
-                                            placeholder="https://example.com/register"
+                                            placeholder="Google Form, website or any registration URL"
                                         />
+                                        <p className="text-xs text-gray-500 mt-1">Shows a Register button on the site until the event ends.</p>
                                     </div>
                                     <div>
                                         <Label htmlFor="status" className="mb-1">
@@ -708,18 +757,57 @@ function Events() {
                                                 ))}
                                             </SelectContent>
                                         </Select>
+                                        <p className="text-xs text-gray-500 mt-1">Drafts are hidden from the public site.</p>
                                     </div>
+                                </div>
+
+                                <div className="rounded-md border border-gray-200 p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <label className="flex items-start gap-3 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            className="mt-1 h-4 w-4 rounded accent-moss"
+                                            checked={formData.is_featured}
+                                            onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked, parent_id: 'none' })}
+                                        />
+                                        <span>
+                                            <span className="block text-sm font-medium text-gray-900">Featured programme</span>
+                                            <span className="block text-xs text-gray-500">A flagship like EMIRISE. It gets a large block on the home and events pages, with its sub-events listed under it.</span>
+                                        </span>
+                                    </label>
+                                    {!formData.is_featured && (
+                                        <div>
+                                            <Label htmlFor="parent_id" className="mb-1">Part of programme</Label>
+                                            <Select
+                                                value={formData.parent_id}
+                                                onValueChange={(value) => setFormData({ ...formData, parent_id: value })}
+                                            >
+                                                <SelectTrigger id="parent_id">
+                                                    <SelectValue placeholder="None" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="none">None (standalone event)</SelectItem>
+                                                    {programmes.map((p) => (
+                                                        <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            {programmes.length === 0 && (
+                                                <p className="text-xs text-gray-500 mt-1">Mark an event as a featured programme first to group events under it.</p>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div>
                                     <Label htmlFor="description" className="mb-1">
                                         Description *
                                     </Label>
-                                    <textarea
+                                    <Textarea
+                                        id="description"
                                         name="description"
                                         value={formData.description}
                                         onChange={handleInputChange}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        className="min-h-[120px]"
                                         placeholder="Describe your event..."
                                         rows="4"
                                         required
@@ -740,7 +828,7 @@ function Events() {
                                         />
                                         <Label
                                             htmlFor="image-upload"
-                                            className="cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-md flex items-center gap-2 transition-colors"
+                                            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-ink/15 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-moss hover:bg-moss-tint/40"
                                         >
                                             <ImageIcon className="h-4 w-4" />
                                             Upload Poster

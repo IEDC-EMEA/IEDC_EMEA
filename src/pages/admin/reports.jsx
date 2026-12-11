@@ -1,3 +1,4 @@
+import { DateTimePicker } from "@/components2/ui/date-time-picker";
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Search, Filter, Plus, Trash2, Edit, X, Eye, ExternalLink, 
@@ -259,13 +260,13 @@ function Reports() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+    <div className="">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Reports Manager</h1>
+              <h1 className="font-display text-2xl md:text-3xl text-ink">Reports Manager</h1>
               <p className="text-gray-600 mt-1">Manage and organize your reports and documents</p>
             </div>
             <Button
@@ -282,7 +283,7 @@ function Reports() {
         </div>
 
         {/* Search and Filter Section */}
-        <div className="bg-white rounded-lg shadow-sm border p-4 md:p-6 mb-8">
+        <div className="bg-surface rounded-lg shadow-sm border p-4 md:p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Search Bar */}
             <div>
@@ -305,7 +306,7 @@ function Reports() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-emerald-800">Total Reports</p>
-                  <p className="text-2xl font-bold text-emerald-900">{reports.length}</p>
+                  <p className="font-display text-3xl text-emerald-900">{reports.length}</p>
                 </div>
                 <FileText className="w-8 h-8 text-emerald-600" />
               </div>
@@ -315,9 +316,9 @@ function Reports() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow-sm p-6 border">
+          <div className="bg-surface rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">This Year</h3>
-            <p className="text-3xl font-bold text-emerald-700">
+            <p className="font-display text-3xl text-emerald-700">
               {reports.filter(report => {
                 const reportDate = new Date(report.report_date || report.created_at);
                 const currentYear = new Date().getFullYear();
@@ -325,9 +326,9 @@ function Reports() {
               }).length}
             </p>
           </div>
-          <div className="bg-white rounded-lg shadow-sm p-6 border">
+          <div className="bg-surface rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Last 30 Days</h3>
-            <p className="text-3xl font-bold text-blue-600">
+            <p className="font-display text-3xl text-blue-600">
               {reports.filter(report => {
                 const reportDate = new Date(report.created_at);
                 const thirtyDaysAgo = new Date();
@@ -336,9 +337,9 @@ function Reports() {
               }).length}
             </p>
           </div>
-          <div className="bg-white rounded-lg shadow-sm p-6 border">
+          <div className="bg-surface rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Filtered Results</h3>
-            <p className="text-3xl font-bold text-orange-600">{filteredReports.length}</p>
+            <p className="font-display text-3xl text-ink">{filteredReports.length}</p>
           </div>
         </div>
 
@@ -353,7 +354,7 @@ function Reports() {
         )}
 
         {/* Reports Table - Using HTML Table */}
-        <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
+        <div className="bg-surface rounded-lg shadow-sm border overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50">
@@ -401,7 +402,7 @@ function Reports() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-surface divide-y divide-gray-200">
                 {loading ? (
                   Array.from({ length: 5 }).map((_, index) => (
                     <tr key={index} className="animate-pulse">
@@ -569,10 +570,9 @@ function Reports() {
 
             <div>
               <Label htmlFor="report_date">Report Date</Label>
-              <Input
+              <DateTimePicker
                 id="report_date"
                 name="report_date"
-                type="date"
                 value={formData.report_date}
                 onChange={handleInputChange}
               />
