@@ -1,11 +1,11 @@
-import Mehrin from './mehrin.jpeg';
-import Fidha from './fidha.jpeg';
-import Najiya from './najiya.jpeg';
-import Sinan from './sinan.jpeg';
-import Sanan from './sanan.jpeg';
-import Rinshida from './rinshida.jpeg';
-import Riya from './riya.jpeg';
-import Naseef from './naseef.jpeg';
-import Noureen from './nourin.jpeg';
+import Mehrin from './mehrin.webp';
+import Fidha from './fidha.webp';
+import Najiya from './najiya.webp';
+import Sinan from './sinan.webp';
+import Sanan from './sanan.webp';
+import Rinshida from './rinshida.webp';
+import Riya from './riya.webp';
+import Naseef from './naseef.webp';
+import Noureen from './nourin.webp';
 
 export { Mehrin, Fidha, Najiya, Sinan, Sanan, Rinshida, Riya, Naseef, Noureen };

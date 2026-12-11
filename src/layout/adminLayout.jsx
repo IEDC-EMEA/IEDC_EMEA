@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { LogOut, Home, Users, Menu, X, Spade } from "lucide-react";
+import { LogOut, Home, Users, Menu, X, Spade, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
 import AuthRoleRequire from "@/components2/router/AuthRoleRequire";
 import {
@@ -123,6 +123,11 @@ function AdminLayout() {
       name: "Feedback",
       icon: <Users className="h-5 w-5" />,
       route: "/dashboard/feedback",
+    },
+    {
+      name: "Ideas",
+      icon: <Lightbulb className="h-5 w-5" />,
+      route: "/dashboard/ideas",
     }
   ];
 

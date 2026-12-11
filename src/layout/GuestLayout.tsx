@@ -1,41 +1,26 @@
+import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import NavBar from "@/components/NavBar/NavBar";
-import Footer from "@/components/Footer/Footer";
-import { motion } from "motion/react";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 
 function GuestLayout() {
-  const location = useLocation();
+  const { pathname, hash } = useLocation();
+
+  // New page starts at the top; hash links scroll themselves.
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
 
   return (
-    <div className="relative flex flex-col w-full min-h-screen bg-[#F4F4F2] overflow-x-hidden overflow-y-auto">
-      {/* NavBar fade + slide down */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <NavBar />
-      </motion.div>
-
-      {/* Main page content fade */}
-      <motion.main
-        key={location.pathname}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className="flex-grow mt-[130px] sm:mt-[152px] bg-[#F4F4F2]  "
-      >
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
+        Skip to content
+      </a>
+      <SiteHeader />
+      <main id="main" className="flex-grow">
         <Outlet />
-      </motion.main>
-
-      {/* Footer fade + slide up */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-      >
-        <Footer />
-      </motion.div>
+      </main>
+      <SiteFooter />
     </div>
   );
 }

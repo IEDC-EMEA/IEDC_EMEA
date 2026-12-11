@@ -48,6 +48,7 @@ function Events() {
     const [viewEvent, setViewEvent] = useState(null);
     const [sheetOpen, setSheetOpen] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [statusFilter, setStatusFilter] = useState('all');
 
     const [formData, setFormData] = useState({
         name: '',
@@ -58,7 +59,9 @@ function Events() {
         registration_link: '',
         type: 'online', // online, offline, both
         status: 'draft', // draft, published, cancelled
-        image_url: null
+        image_url: null,
+        is_featured: false, // featured programme, e.g. EMIRISE
+        parent_id: 'none' // programme this event belongs to
     });
 
     const initialFormData = {
@@ -70,7 +73,9 @@ function Events() {
         registration_link: '',
         type: 'online',
         status: 'draft',
-        image_url: null
+        image_url: null,
+        is_featured: false,
+        parent_id: 'none'
     };
 
     // Event types
@@ -173,7 +178,9 @@ function Events() {
                 registration_link: editingEvent.registration_link || '',
                 type: editingEvent.type || 'online',
                 status: editingEvent.status || 'draft',
-                image_url: editingEvent.image_url || null
+                image_url: editingEvent.image_url || null,
+                is_featured: Boolean(editingEvent.is_featured),
+                parent_id: editingEvent.parent_id != null ? String(editingEvent.parent_id) : 'none'
             });
             setThumbnail_Img(null);
             setActiveTab("add");
@@ -237,7 +244,12 @@ function Events() {
                 registration_link: formData.registration_link,
                 type: formData.type,
                 status: formData.status,
-                image_url: image_url
+                image_url: image_url,
+                is_featured: formData.is_featured,
+                // Programmes are top level; map the select's string back to the real id type.
+                parent_id: formData.is_featured || formData.parent_id === 'none'
+                    ? null
+                    : events.find((ev) => String(ev.id) === formData.parent_id)?.id ?? null
             };
 
             if (editingEvent) {
@@ -290,7 +302,10 @@ function Events() {
 
         } catch (error) {
             console.error("Error saving event: ", error);
-            toast.error(error.message || "Failed to save event");
+            const missingColumns = /is_featured|parent_id/.test(error.message || '');
+            toast.error(missingColumns
+                ? "Database needs the programmes migration (supabase/migrations). Ask the site maintainer to run it."
+                : error.message || "Failed to save event");
         } finally {
             setIsSubmitting(false);
         }
@@ -404,6 +419,10 @@ function Events() {
         return typeObj ? typeObj.label : 'Online';
     };
 
+    const programmes = events.filter((ev) => ev.is_featured && ev.id !== editingEvent?.id);
+    const programmeName = (id) => events.find((ev) => ev.id === id)?.name;
+    const visibleEvents = statusFilter === 'all' ? events : events.filter((ev) => ev.status === statusFilter);
+
     return (
         <div className="min-h-screen bg-gray-50 p-4 md:p-6">
             <div className="max-w-7xl mx-auto">
@@ -446,9 +465,8 @@ function Events() {
                                     <span className="text-sm text-gray-500">Filter:</span>
                                     <select 
                                         className="text-sm border border-gray-300 rounded px-2 py-1"
-                                        onChange={(e) => {
-                                            // Filter logic can be added here
-                                        }}
+                                        value={statusFilter}
+                                        onChange={(e) => setStatusFilter(e.target.value)}
                                     >
                                         <option value="all">All Events</option>
                                         <option value="published">Published</option>
@@ -492,7 +510,7 @@ function Events() {
                                             </tr>
                                         </thead>
                                         <tbody className="bg-white divide-y divide-gray-200">
-                                            {events.map((event) => {
+                                            {visibleEvents.map((event) => {
                                                 const TypeIcon = getTypeIcon(event.type);
                                                 return (
                                                     <tr key={event.id} className="hover:bg-gray-50">
@@ -506,7 +524,15 @@ function Events() {
                                                                     />
                                                                 )}
                                                                 <div>
-                                                                    <div className="text-sm font-medium text-gray-900">{event.name}</div>
+                                                                    <div className="text-sm font-medium text-gray-900 flex flex-wrap items-center gap-2">
+                                                                        {event.name}
+                                                                        {event.is_featured && (
+                                                                            <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-200">Programme</Badge>
+                                                                        )}
+                                                                        {event.parent_id != null && programmeName(event.parent_id) && (
+                                                                            <Badge variant="outline" className="text-gray-600">Part of {programmeName(event.parent_id)}</Badge>
+                                                                        )}
+                                                                    </div>
                                                                     <div className="text-sm text-gray-500 truncate max-w-xs">
                                                                         {event.description?.substring(0, 60)}...
                                                                     </div>
@@ -686,8 +712,9 @@ function Events() {
                                             name="registration_link"
                                             value={formData.registration_link}
                                             onChange={handleInputChange}
-                                            placeholder="https://example.com/register"
+                                            placeholder="Google Form, website or any registration URL"
                                         />
+                                        <p className="text-xs text-gray-500 mt-1">Shows a Register button on the site until the event ends.</p>
                                     </div>
                                     <div>
                                         <Label htmlFor="status" className="mb-1">
@@ -708,7 +735,45 @@ function Events() {
                                                 ))}
                                             </SelectContent>
                                         </Select>
+                                        <p className="text-xs text-gray-500 mt-1">Drafts are hidden from the public site.</p>
                                     </div>
+                                </div>
+
+                                <div className="rounded-md border border-gray-200 p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <label className="flex items-start gap-3 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            className="mt-1 h-4 w-4 accent-emerald-600"
+                                            checked={formData.is_featured}
+                                            onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked, parent_id: 'none' })}
+                                        />
+                                        <span>
+                                            <span className="block text-sm font-medium text-gray-900">Featured programme</span>
+                                            <span className="block text-xs text-gray-500">A flagship like EMIRISE. It gets a large block on the home and events pages, with its sub-events listed under it.</span>
+                                        </span>
+                                    </label>
+                                    {!formData.is_featured && (
+                                        <div>
+                                            <Label htmlFor="parent_id" className="mb-1">Part of programme</Label>
+                                            <Select
+                                                value={formData.parent_id}
+                                                onValueChange={(value) => setFormData({ ...formData, parent_id: value })}
+                                            >
+                                                <SelectTrigger id="parent_id">
+                                                    <SelectValue placeholder="None" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="none">None (standalone event)</SelectItem>
+                                                    {programmes.map((p) => (
+                                                        <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            {programmes.length === 0 && (
+                                                <p className="text-xs text-gray-500 mt-1">Mark an event as a featured programme first to group events under it.</p>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div>
