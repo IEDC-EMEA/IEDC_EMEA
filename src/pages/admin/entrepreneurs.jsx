@@ -353,17 +353,17 @@ function Entrepreneurs() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Total Entrepreneurs</h3>
-            <p className="text-3xl font-bold text-emerald-700">{entrepreneurs.length}</p>
+            <p className="font-display text-3xl text-emerald-700">{entrepreneurs.length}</p>
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">With Profile Images</h3>
-            <p className="text-3xl font-bold text-blue-600">
+            <p className="font-display text-3xl text-blue-600">
               {entrepreneurs.filter(e => e.image_url).length}
             </p>
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Filtered Results</h3>
-            <p className="text-3xl font-bold text-ink">{filteredEntrepreneurs.length}</p>
+            <p className="font-display text-3xl text-ink">{filteredEntrepreneurs.length}</p>
           </div>
         </div>
 

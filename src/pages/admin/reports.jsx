@@ -317,7 +317,7 @@ function Reports() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">This Year</h3>
-            <p className="text-3xl font-bold text-emerald-700">
+            <p className="font-display text-3xl text-emerald-700">
               {reports.filter(report => {
                 const reportDate = new Date(report.report_date || report.created_at);
                 const currentYear = new Date().getFullYear();
@@ -327,7 +327,7 @@ function Reports() {
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Last 30 Days</h3>
-            <p className="text-3xl font-bold text-blue-600">
+            <p className="font-display text-3xl text-blue-600">
               {reports.filter(report => {
                 const reportDate = new Date(report.created_at);
                 const thirtyDaysAgo = new Date();
@@ -338,7 +338,7 @@ function Reports() {
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Filtered Results</h3>
-            <p className="text-3xl font-bold text-ink">{filteredReports.length}</p>
+            <p className="font-display text-3xl text-ink">{filteredReports.length}</p>
           </div>
         </div>
 
