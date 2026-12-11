@@ -108,7 +108,7 @@ function BackedBy() {
 
 function About() {
   return (
-    <section id="about" className="shell scroll-mt-24 py-20 md:py-28">
+    <section id="about" className="shell scroll-mt-24 py-16 md:py-20">
       <SectionHead kicker="What IEDC is" />
       <div className="mt-10 grid gap-12 md:grid-cols-12">
         <Reveal as="p" className="font-display text-3xl leading-snug md:col-span-7 md:text-[40px]">
@@ -132,7 +132,7 @@ const trackIcons = [Cpu, Wrench, Mic, Presentation, Rocket];
 
 function Tracks() {
   return (
-    <section className="py-20 md:py-28">
+    <section className="py-16 md:py-20">
       <div className="shell">
         <SectionHead kicker="What we run" title="Five ways in, whatever stage you’re at." />
         <Stagger className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -187,7 +187,7 @@ function Featured({ events }) {
   const shown = programmes.slice(0, 2);
 
   return (
-    <section className="shell py-20 md:py-28">
+    <section className="shell py-16 md:py-20">
       <SectionHead
         kicker="Flagship programmes"
         title="The big ones, and everything happening under them."
@@ -213,7 +213,7 @@ function Activities({ events }) {
   const shown = [...open, ...past].slice(0, 5);
 
   return (
-    <section className="shell pb-20 md:pb-28">
+    <section className="shell pb-16 md:pb-20">
       <SectionHead
         kicker="Activity log"
         title="What’s coming up, and what we’ve done."
@@ -240,7 +240,7 @@ function Activities({ events }) {
 function People() {
   const [principal, nodal] = faculty;
   return (
-    <section className="bg-paper-deep py-20 md:py-28">
+    <section className="bg-paper-deep py-16 md:py-20">
       <div className="shell">
         <SectionHead kicker="People" title="Run by students, backed by faculty." action={<ArrowLink to="/team">Full team</ArrowLink>} />
 
@@ -288,7 +288,7 @@ function People() {
 
 function Faq() {
   return (
-    <section className="shell py-20 md:py-28">
+    <section className="shell py-16 md:py-20">
       <SectionHead kicker="Questions" />
       <div className="mt-10 grid gap-10 md:grid-cols-12">
         <div className="md:col-span-4">

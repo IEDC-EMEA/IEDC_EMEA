@@ -39,7 +39,7 @@ export default function ContactSection() {
 
   return (
     <section id="contact" className="scroll-mt-24 bg-moss text-paper">
-      <div className="shell py-20 md:py-28">
+      <div className="shell py-16 md:py-20">
         <SectionHead kicker="Contact" tone="dark" />
         <div className="mt-10 grid gap-14 md:grid-cols-12">
           <div className="md:col-span-5">
