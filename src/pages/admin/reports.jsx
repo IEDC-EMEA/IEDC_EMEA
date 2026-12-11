@@ -1,3 +1,4 @@
+import { DateTimePicker } from "@/components2/ui/date-time-picker";
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Search, Filter, Plus, Trash2, Edit, X, Eye, ExternalLink, 
@@ -569,10 +570,9 @@ function Reports() {
 
             <div>
               <Label htmlFor="report_date">Report Date</Label>
-              <Input
+              <DateTimePicker
                 id="report_date"
                 name="report_date"
-                type="date"
                 value={formData.report_date}
                 onChange={handleInputChange}
               />

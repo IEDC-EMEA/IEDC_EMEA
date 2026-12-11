@@ -26,6 +26,7 @@ import {
 } from "@/components2/ui/sheet"
 import { Button } from "@/components2/ui/button"
 import { Input } from "@/components2/ui/input"
+import { DateTimePicker, toLocalInput } from "@/components2/ui/date-time-picker"
 import { Textarea } from "@/components2/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components2/ui/tabs"
 import {
@@ -178,8 +179,8 @@ function Events() {
                 name: editingEvent.name || '',
                 description: editingEvent.description || '',
                 venue: editingEvent.venue || '',
-                start_at: editingEvent.start_at ? new Date(editingEvent.start_at).toISOString().slice(0, 16) : '',
-                end_at: editingEvent.end_at ? new Date(editingEvent.end_at).toISOString().slice(0, 16) : '',
+                start_at: toLocalInput(editingEvent.start_at),
+                end_at: toLocalInput(editingEvent.end_at),
                 registration_link: editingEvent.registration_link || '',
                 type: editingEvent.type || 'online',
                 status: editingEvent.status || 'draft',
@@ -234,6 +235,14 @@ function Events() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!formData.start_at || !formData.end_at) {
+            toast.error('Pick a start and an end date and time.');
+            return;
+        }
+        if (new Date(formData.end_at) < new Date(formData.start_at)) {
+            toast.error('The end must be after the start.');
+            return;
+        }
         setIsSubmitting(true);
 
         try {
@@ -680,24 +689,27 @@ function Events() {
                                         <Label htmlFor="start_at" className="mb-1">
                                             Start Date & Time *
                                         </Label>
-                                        <Input
-                                            type="datetime-local"
+                                        <DateTimePicker
+                                            id="start_at"
                                             name="start_at"
+                                            withTime
+                                            required
                                             value={formData.start_at}
                                             onChange={handleInputChange}
-                                            required
                                         />
                                     </div>
                                     <div>
                                         <Label htmlFor="end_at" className="mb-1">
                                             End Date & Time *
                                         </Label>
-                                        <Input
-                                            type="datetime-local"
+                                        <DateTimePicker
+                                            id="end_at"
                                             name="end_at"
+                                            withTime
+                                            required
+                                            fallback={formData.start_at}
                                             value={formData.end_at}
                                             onChange={handleInputChange}
-                                            required
                                         />
                                     </div>
                                     <div>
