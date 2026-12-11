@@ -10,14 +10,16 @@ import {
   LogOut,
   Menu,
   MessageSquare,
-  Users,
+  Settings,
   Wallet,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
 import AuthRoleRequire from "@/components2/router/AuthRoleRequire";
 import { supabase } from "@/lib/createClient";
-import { useAuth } from "@/lib/useAuth";
+import { isSuperAdmin, useAuth } from "@/lib/useAuth";
+import { usePause } from "@/lib/siteSettings";
+import PauseScreen from "@/components/site/PauseScreen";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,7 +42,6 @@ const navGroups = [
     label: "Website",
     items: [
       { name: "Events", route: "/dashboard/events", icon: CalendarDays },
-      { name: "Team", route: "/dashboard/teams", icon: Users },
       { name: "Entrepreneurs", route: "/dashboard/entrepreneurs", icon: Briefcase },
       { name: "Reports", route: "/dashboard/reports", icon: FileText },
     ],
@@ -54,7 +55,10 @@ const navGroups = [
   },
   {
     label: "Accounts",
-    items: [{ name: "Fund transactions", route: "/dashboard/transactions", icon: Wallet }],
+    items: [
+      { name: "Fund transactions", route: "/dashboard/transactions", icon: Wallet },
+      { name: "Settings", route: "/dashboard/settings", icon: Settings },
+    ],
   },
 ];
 
@@ -149,6 +153,7 @@ export default function AdminLayout() {
 
   return (
     <AuthRoleRequire>
+      <PanelPauseGate>
       <div className="flex h-screen w-full overflow-hidden bg-paper text-ink">
         <aside className="hidden w-60 shrink-0 border-r border-ink/10 bg-paper-deep md:block">
           <Sidebar />
@@ -181,6 +186,26 @@ export default function AdminLayout() {
           </main>
         </div>
       </div>
+      </PanelPauseGate>
     </AuthRoleRequire>
   );
+}
+
+/** When the whole site is paused ("all"), only super admins can use the panel. */
+function PanelPauseGate({ children }) {
+  const { user } = useAuth();
+  const pause = usePause();
+  if (pause === "all" && !isSuperAdmin(user)) {
+    return (
+      <PauseScreen>
+        <div className="mt-6 border-t border-ink/10 pt-4 text-sm">
+          <p className="text-ink-soft">The admin panel is paused by a super admin.</p>
+          <div className="mt-3">
+            <SignOutButton />
+          </div>
+        </div>
+      </PauseScreen>
+    );
+  }
+  return children;
 }

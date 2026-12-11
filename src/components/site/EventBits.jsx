@@ -1,3 +1,4 @@
+import { useSaverMode } from "@/lib/siteSettings";
 import { Link } from "react-router-dom";
 import { Reveal } from "@/components/site/Motion";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
@@ -68,10 +69,12 @@ export function DateBlock({ value, className = "" }) {
 
 /** One line in an event list: date | poster | details | actions. */
 export function EventRow({ event, compact = false, partOf }) {
+  const saver = useSaverMode();
+  const showThumb = !compact && !saver;
   return (
-    <Reveal as="li" y={16} className="group relative grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 border-t border-ink/15 py-6 transition-colors duration-300 hover:bg-moss-tint/50 sm:grid-cols-[auto_auto_1fr_auto] sm:items-center sm:px-3">
+    <Reveal as="li" y={16} className={`group relative grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 border-t border-ink/15 py-6 transition-colors duration-300 hover:bg-moss-tint/50 ${showThumb ? "sm:grid-cols-[auto_auto_1fr_auto]" : "sm:grid-cols-[auto_1fr_auto]"} sm:items-center sm:px-3`}>
       <DateBlock value={event.start_at} />
-      {!compact && (
+      {showThumb && (
         <div className="hidden h-20 w-28 overflow-hidden bg-paper-deep sm:block">
           {event.image_url ? (
             <img src={event.image_url} alt="" loading="lazy" className="h-full w-full object-cover grayscale transition duration-300 group-hover:grayscale-0" />
@@ -117,8 +120,10 @@ export function ProgrammeFeature({ programme, maxChildren = 4 }) {
   const children = programme.children || [];
   const shown = children.slice(0, maxChildren);
   const lastChild = children[children.length - 1];
+  const showPoster = !useSaverMode();
   return (
     <Reveal as="article" className="group/prog grid gap-0 overflow-hidden rounded-2xl bg-moss-deep text-paper md:grid-cols-12">
+      {showPoster && (
       <div className="flex min-h-[260px] items-center justify-center bg-paper-deep md:col-span-5">
         {programme.image_url ? (
           <img src={programme.image_url} alt={`${programme.name} poster`} className="max-h-[520px] w-full object-contain transition-transform duration-700 ease-out group-hover/prog:scale-[1.03]" />
@@ -126,7 +131,8 @@ export function ProgrammeFeature({ programme, maxChildren = 4 }) {
           <span className="font-display text-6xl text-ink-mute">{programme.name}</span>
         )}
       </div>
-      <div className="flex flex-col p-6 md:col-span-7 md:p-10">
+      )}
+      <div className={`flex flex-col p-6 md:p-10 ${showPoster ? "md:col-span-7" : "md:col-span-12"}`}>
         <p className="label text-paper/60">
           Featured programme · {formatRange(programme.start_at, programme.end_at || lastChild?.end_at || lastChild?.start_at)}
         </p>

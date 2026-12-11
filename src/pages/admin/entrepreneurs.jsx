@@ -1,3 +1,4 @@
+import { compressImage, IMAGE_CACHE_SECONDS } from "@/lib/images";
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Search, Plus, Trash2, Edit, X, ImageIcon, User, Eye, Calendar
@@ -63,7 +64,7 @@ function Entrepreneurs() {
       const { data, error } = await supabase.storage
         .from('portfolio')
         .upload(filePath, file, {
-          cacheControl: '3600',
+          cacheControl: IMAGE_CACHE_SECONDS,
           upsert: false
         });
 
@@ -146,11 +147,15 @@ function Entrepreneurs() {
   };
 
   const handleFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        alert('File size must be less than 2MB');
-        return;
+    const picked = e.target.files[0];
+    if (picked) {
+      let file = picked;
+      try {
+          file = await compressImage(picked);
+      } catch (err) {
+          toast.error(err.message);
+          e.target.value = '';
+          return;
       }
       setProfile_Img(file);
 

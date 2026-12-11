@@ -1,0 +1,38 @@
+/**
+ * Shrinks an uploaded image before it goes to Supabase Storage: max 1600px on the
+ * long side, re-encoded as WebP. Saves storage and visitors' data.
+ * Throws a readable Error when the file isn't an image or is still over 2 MB.
+ */
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_INPUT_BYTES = 20 * 1024 * 1024;
+const MAX_SIDE = 1600;
+
+export async function compressImage(file) {
+  if (!file?.type?.startsWith("image/")) throw new Error("Choose an image file (JPG, PNG or WebP).");
+  if (file.size > MAX_INPUT_BYTES) throw new Error("That image is over 20 MB. Choose a smaller one.");
+  // GIFs and SVGs would lose animation or sharpness; keep them as they are.
+  if (file.type === "image/gif" || file.type === "image/svg+xml") return checkSize(file);
+
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+  if (!blob) return checkSize(file);
+  const name = file.name.replace(/\.[^.]+$/, "") + ".webp";
+  // Keep the original if re-encoding somehow made it bigger.
+  const out = blob.size < file.size ? new File([blob], name, { type: "image/webp" }) : file;
+  return checkSize(out);
+}
+
+function checkSize(file) {
+  if (file.size > MAX_IMAGE_BYTES) throw new Error("Image is still over 2 MB after compressing. Use a smaller one.");
+  return file;
+}
+
+/** Uploaded files get unique names, so browsers and the CDN can cache them for a year. */
+export const IMAGE_CACHE_SECONDS = "31536000";

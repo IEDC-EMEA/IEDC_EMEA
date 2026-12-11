@@ -12,7 +12,7 @@ import { GuestLayout } from "@/layout";
 import AdminLayout from "@/layout/adminLayout";
 import AdminFeedback from "@/pages/admin/feedback";
 import Dashboard from "@/pages/admin/dashboard";
-import Teams from "./pages/admin/teams";
+import AdminSettings from "./pages/admin/settings";
 import Events from "./pages/admin/events";
 import AdminEntrepreneurs from "./pages/admin/entrepreneurs";
 import AdminReports from "./pages/admin/reports";
@@ -55,8 +55,8 @@ const router = createBrowserRouter([
         element: <Dashboard />,
       },
       {
-        path: "teams",
-        element: <Teams />,
+        path: "settings",
+        element: <AdminSettings />,
       },
       {
         path: "events",

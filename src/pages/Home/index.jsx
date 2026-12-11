@@ -1,3 +1,4 @@
+import { useSaverMode } from "@/lib/siteSettings";
 import { Link } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { ArrowRight, ArrowUpRight, Cpu, Mic, Presentation, Rocket, Wrench } from "lucide-react";
@@ -14,6 +15,7 @@ import iedcLogo from "@/assets/support/IEDC-Logo.png";
 import keralaLogo from "@/assets/support/GovtKerala.png";
 
 function Hero({ events }) {
+  const saver = useSaverMode();
   const { next, last } = nextEvent(events.data || []);
 
   return (
@@ -65,7 +67,7 @@ function Hero({ events }) {
           )}
           {next && (
             <>
-              {next.image_url && (
+              {next.image_url && !saver && (
                 <Link to={`/event/${next.id}`} className="mt-4 block aspect-[4/3] overflow-hidden bg-paper-deep">
                   <img src={next.image_url} alt={`${next.name} poster`} className="h-full w-full object-cover" />
                 </Link>

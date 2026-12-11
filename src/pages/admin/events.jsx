@@ -1,3 +1,4 @@
+import { compressImage, IMAGE_CACHE_SECONDS } from "@/lib/images";
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Calendar, Clock, MapPin, Plus, Trash2, Image as ImageIcon, Edit, X, Eye, EyeOff, Link, CheckCircle, XCircle, Globe, Building, Smartphone } from 'lucide-react';
@@ -106,7 +107,7 @@ function Events() {
             const { data, error } = await supabase.storage
                 .from('portfolio')
                 .upload(filePath, file, {
-                    cacheControl: '3600',
+                    cacheControl: IMAGE_CACHE_SECONDS,
                     upsert: false
                 });
 
@@ -199,10 +200,14 @@ function Events() {
     };
 
     const handleFileChange = async (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            if (file.size > 2 * 1024 * 1024) {
-                alert('File size must be less than 2MB');
+        const picked = e.target.files[0];
+        if (picked) {
+            let file = picked;
+            try {
+                file = await compressImage(picked);
+            } catch (err) {
+                toast.error(err.message);
+                e.target.value = '';
                 return;
             }
             setThumbnail_Img(file);

@@ -4,12 +4,17 @@ import { supabase } from "@/lib/createClient";
 const AuthContext = createContext({ user: null, loading: true });
 
 /**
- * Admin = Supabase auth user whose role is "admin". app_metadata is checked first
- * because users cannot edit it themselves; user_metadata is kept for existing admins.
- * Must match the RLS policies in supabase/migrations.
+ * Role of a Supabase auth user: "superadmin", "admin" or undefined. app_metadata is
+ * checked first because users cannot edit it themselves; user_metadata is kept for
+ * existing admins. Must match public.iedc_role() in supabase/migrations.
  */
-export const isAdmin = (user) =>
-    (user?.app_metadata?.role ?? user?.user_metadata?.role) === "admin";
+export const roleOf = (user) => user?.app_metadata?.role ?? user?.user_metadata?.role;
+
+/** Admins and super admins can use the dashboard. */
+export const isAdmin = (user) => ["admin", "superadmin"].includes(roleOf(user));
+
+/** Only super admins can change site-wide settings such as saver mode. */
+export const isSuperAdmin = (user) => roleOf(user) === "superadmin";
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);

@@ -1,9 +1,6 @@
 import { Instagram, Linkedin } from "lucide-react";
-import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { ErrorBlock, LoadingBlock, PageIntro, SectionHead } from "@/components/site/Layout";
+import { PageIntro, SectionHead } from "@/components/site/Layout";
 import { faculty, studentLeads } from "@/const/site";
-
-const teamQuery = (supabase) => supabase.from("teams").select("*").order("created_at", { ascending: true });
 
 function Initials({ name }) {
   const letters = (name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
@@ -42,9 +39,9 @@ function MemberCard({ m }) {
 }
 
 export default function Team() {
-  const team = useSupabaseQuery(teamQuery);
-  // Until the team table is filled in, show the current student leads.
-  const members = team.data?.length ? team.data : studentLeads.map((m) => ({ ...m, image_url: m.image }));
+  // Core team lives in src/const/site.js with photos in src/assets/team, so the page
+  // needs no database call and the hashed images stay in the browser cache.
+  const members = studentLeads.map((m) => ({ ...m, image_url: m.image }));
 
   return (
     <>
@@ -70,15 +67,11 @@ export default function Team() {
       <section className="shell pb-24">
         <SectionHead kicker={`Student execom${members.length ? ` · ${members.length}` : ""}`} />
         <div className="mt-8">
-          {team.loading && <LoadingBlock rows={2} />}
-          {team.error && <ErrorBlock onRetry={team.reload} />}
-          {!team.loading && !team.error && (
-            <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
-              {members.map((m) => (
-                <MemberCard key={m.id || m.name} m={m} />
-              ))}
-            </ul>
-          )}
+          <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+            {members.map((m) => (
+              <MemberCard key={m.name} m={m} />
+            ))}
+          </ul>
         </div>
       </section>
     </>
