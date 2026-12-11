@@ -73,9 +73,7 @@ export default function SiteFooter() {
           </p>
           <p>
             Built by{" "}
-            <a href="https://zamil.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-paper/85 hover:text-paper">Shamil</a>
-            {" & "}
-            <a href="https://www.instagram.com/dayyan._ali/" target="_blank" rel="noopener noreferrer" className="text-paper/85 hover:text-paper">Dayyan Ali</a>
+            <a href="https://shamilkp.me" target="_blank" rel="noopener noreferrer" className="text-paper/85 hover:text-paper">Shamil</a>
           </p>
         </div>
       </div>
