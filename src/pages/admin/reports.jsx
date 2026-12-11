@@ -282,7 +282,7 @@ function Reports() {
         </div>
 
         {/* Search and Filter Section */}
-        <div className="bg-white rounded-lg shadow-sm border p-4 md:p-6 mb-8">
+        <div className="bg-surface rounded-lg shadow-sm border p-4 md:p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Search Bar */}
             <div>
@@ -315,7 +315,7 @@ function Reports() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow-sm p-6 border">
+          <div className="bg-surface rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">This Year</h3>
             <p className="font-display text-3xl text-emerald-700">
               {reports.filter(report => {
@@ -325,7 +325,7 @@ function Reports() {
               }).length}
             </p>
           </div>
-          <div className="bg-white rounded-lg shadow-sm p-6 border">
+          <div className="bg-surface rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Last 30 Days</h3>
             <p className="font-display text-3xl text-blue-600">
               {reports.filter(report => {
@@ -336,7 +336,7 @@ function Reports() {
               }).length}
             </p>
           </div>
-          <div className="bg-white rounded-lg shadow-sm p-6 border">
+          <div className="bg-surface rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Filtered Results</h3>
             <p className="font-display text-3xl text-ink">{filteredReports.length}</p>
           </div>
@@ -353,7 +353,7 @@ function Reports() {
         )}
 
         {/* Reports Table - Using HTML Table */}
-        <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
+        <div className="bg-surface rounded-lg shadow-sm border overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50">
@@ -401,7 +401,7 @@ function Reports() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-surface divide-y divide-gray-200">
                 {loading ? (
                   Array.from({ length: 5 }).map((_, index) => (
                     <tr key={index} className="animate-pulse">

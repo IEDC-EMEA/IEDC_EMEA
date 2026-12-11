@@ -483,7 +483,7 @@ const MultipleSelector = React.forwardRef<
       >
         <div
           className={cn(
-            "min-h-[44px] flex items-start justify-between rounded-md border-2 border-slate-200 bg-white px-3 py-2 text-base md:text-sm focus-within:border-emerald-600 focus-within:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950",
+            "min-h-[44px] flex items-start justify-between rounded-md border-2 border-slate-200 bg-surface px-3 py-2 text-base md:text-sm focus-within:border-emerald-600 focus-within:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950",
             {
               "cursor-text": !disabled && selected.length !== 0,
             },
@@ -602,7 +602,7 @@ const MultipleSelector = React.forwardRef<
         <div className="relative">
           {open && (
             <CommandList
-              className="absolute top-1 z-50 w-full rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in max-h-[200px] overflow-auto"
+              className="absolute top-1 z-50 w-full rounded-md border bg-popover text-popover-foreground shadow-sm ring-1 ring-ink/[0.06] outline-none animate-in max-h-[200px] overflow-auto"
               onMouseLeave={() => {
                 setOnScrollbar(false);
               }}

@@ -66,12 +66,12 @@ export default function AdminSettings() {
   return (
     <div className="max-w-3xl space-y-6">
       {!canEdit && (
-        <p className="flex items-center gap-2 rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm text-ink-soft">
+        <p className="flex items-center gap-2 rounded-xl border border-ink/10 bg-surface px-4 py-3 text-sm text-ink-soft">
           <ShieldCheck className="h-4 w-4 text-moss" aria-hidden /> Only a super admin can change these settings.
         </p>
       )}
 
-      <section className="rounded-2xl border border-ink/10 bg-white p-6">
+      <section className="rounded-2xl border border-ink/10 bg-surface p-6">
         <div className="flex items-start justify-between gap-6">
           <div className="flex gap-4">
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${pause === "off" ? "bg-moss-tint text-moss" : "bg-sun text-ink"}`}>
@@ -136,7 +136,7 @@ export default function AdminSettings() {
         )}
       </section>
 
-      <section className="flex items-start justify-between gap-6 rounded-2xl border border-ink/10 bg-white p-6">
+      <section className="flex items-start justify-between gap-6 rounded-2xl border border-ink/10 bg-surface p-6">
         <div className="flex gap-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-moss-tint text-moss">
             <ImageOff className="h-5 w-5" aria-hidden />
@@ -158,7 +158,7 @@ export default function AdminSettings() {
           onClick={() => save([{ key: "saver_mode", value: !saver }], saver ? "Saver mode off" : "Saver mode on")}
           className={`relative mt-1 h-7 w-12 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${saver ? "bg-moss" : "bg-ink/20"}`}
         >
-          <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${saver ? "left-6" : "left-1"}`} />
+          <span className={`absolute top-1 h-5 w-5 rounded-full bg-surface shadow transition-all ${saver ? "left-6" : "left-1"}`} />
         </button>
       </section>
 

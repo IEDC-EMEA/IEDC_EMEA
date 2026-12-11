@@ -435,7 +435,7 @@ function Events() {
     return (
         <div className="">
             <div className="max-w-7xl mx-auto">
-                <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+                <div className="bg-surface rounded-lg shadow-sm ring-1 ring-ink/[0.06] overflow-hidden">
                     {/* Header */}
                     <div className="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div className="flex items-center gap-3">
@@ -459,7 +459,7 @@ function Events() {
 
                     {/* Tabs for View Events and Add Event */}
                     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                        <TabsList className="grid w-full grid-cols-2 p-2">
+                        <TabsList className="mx-4 mt-4 grid grid-cols-2 md:mx-6">
                             <TabsTrigger value="view">View Events</TabsTrigger>
                             <TabsTrigger value="add">{editingEvent ? 'Edit Event' : 'Add Event'}</TabsTrigger>
                         </TabsList>
@@ -519,7 +519,7 @@ function Events() {
                                                 </th>
                                             </tr>
                                         </thead>
-                                        <tbody className="bg-white divide-y divide-gray-200">
+                                        <tbody className="bg-surface divide-y divide-gray-200">
                                             {visibleEvents.map((event) => {
                                                 const TypeIcon = getTypeIcon(event.type);
                                                 return (
@@ -816,7 +816,7 @@ function Events() {
                                         />
                                         <Label
                                             htmlFor="image-upload"
-                                            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-ink/15 bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-moss hover:bg-moss-tint/40"
+                                            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-ink/15 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-moss hover:bg-moss-tint/40"
                                         >
                                             <ImageIcon className="h-4 w-4" />
                                             Upload Poster

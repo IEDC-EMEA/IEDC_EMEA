@@ -142,7 +142,7 @@ function AdminIdeas() {
                             key={s.value}
                             type="button"
                             onClick={() => setStatusFilter(statusFilter === s.value ? 'all' : s.value)}
-                            className={`text-left bg-white rounded-lg border p-4 transition-colors ${statusFilter === s.value ? 'border-emerald-600 ring-1 ring-emerald-600' : 'hover:border-gray-300'}`}
+                            className={`text-left bg-surface rounded-lg border p-4 transition-colors ${statusFilter === s.value ? 'border-emerald-600 ring-1 ring-emerald-600' : 'hover:border-gray-300'}`}
                         >
                             <p className="text-sm text-gray-500">{s.label}</p>
                             <p className="font-display text-3xl text-gray-900">{counts[s.value] || 0}</p>
@@ -150,7 +150,7 @@ function AdminIdeas() {
                     ))}
                 </div>
 
-                <div className="bg-white rounded-lg border p-4 mb-6">
+                <div className="bg-surface rounded-lg border p-4 mb-6">
                     <Label htmlFor="idea-search" className="mb-1 font-medium text-gray-700">Search</Label>
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -158,7 +158,7 @@ function AdminIdeas() {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-lg border overflow-hidden">
+                <div className="bg-surface rounded-lg border overflow-hidden">
                     {loading ? (
                         <p className="text-center py-12 text-gray-500">Loading ideas...</p>
                     ) : filtered.length === 0 ? (

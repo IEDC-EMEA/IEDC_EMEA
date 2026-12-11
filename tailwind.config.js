@@ -46,6 +46,8 @@ module.exports = {
           tint: "#DCE7DA",
         },
         signal: "#D9481C",
+        // Card / panel colour in the admin: a lighter paper, never pure white.
+        surface: "#FBF9F3",
         sun: "#F0B43C",
         // Admin pages and shadcn components use Tailwind's named palettes. They are
         // mapped onto the brand so every screen shares one look:

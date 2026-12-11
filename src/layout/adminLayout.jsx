@@ -154,7 +154,7 @@ export default function AdminLayout() {
   return (
     <AuthRoleRequire>
       <PanelPauseGate>
-      <div className="flex h-screen w-full overflow-hidden bg-paper text-ink">
+      <div className="flex h-screen w-full overflow-clip bg-paper text-ink">
         <aside className="hidden w-60 shrink-0 border-r border-ink/10 bg-paper-deep md:block">
           <Sidebar />
         </aside>
@@ -162,7 +162,7 @@ export default function AdminLayout() {
         {mobileOpen && (
           <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Admin menu">
             <button type="button" className="absolute inset-0 bg-ink/40" aria-label="Close menu" onClick={() => setMobileOpen(false)} />
-            <aside className="relative h-full w-72 bg-paper-deep shadow-xl">
+            <aside className="relative h-full w-72 bg-paper-deep shadow-sm ring-1 ring-ink/[0.06]">
               <button type="button" className="absolute right-3 top-4 p-1 text-ink-soft" aria-label="Close menu" onClick={() => setMobileOpen(false)}>
                 <X className="h-5 w-5" />
               </button>
@@ -180,7 +180,7 @@ export default function AdminLayout() {
           </header>
 
           <main className="flex-1 overflow-y-auto px-4 py-6 md:px-8 md:py-8">
-            <div className="mx-auto max-w-7xl">
+            <div className="max-w-6xl">
               <Outlet />
             </div>
           </main>

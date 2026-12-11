@@ -30,7 +30,7 @@ export default function ImagePreview({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="bg-white text-black rounded-full shadow-lg hover:bg-gray-200"
+                        className="bg-surface text-black rounded-full shadow-sm ring-1 ring-ink/[0.06] hover:bg-gray-200"
                         onClick={() => setOpen(true)}
                     >
                         <Eye className="h-6 w-6" />
@@ -41,7 +41,7 @@ export default function ImagePreview({
             {/* Modal */}
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent
-                    className={`p-0 border-0 shadow-lg ${modalSize}`}
+                    className={`p-0 border-0 shadow-sm ring-1 ring-ink/[0.06] ${modalSize}`}
                 >
                     <img
                         src={src}

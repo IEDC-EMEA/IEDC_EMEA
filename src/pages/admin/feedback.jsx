@@ -202,7 +202,7 @@ function AdminFeedback() {
         </div>
 
         {/* Search and Stats Section */}
-        <div className="bg-white rounded-lg shadow-sm border p-4 md:p-6 mb-8">
+        <div className="bg-surface rounded-lg shadow-sm border p-4 md:p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Search Bar */}
             <div className="md:col-span-2">
@@ -247,7 +247,7 @@ function AdminFeedback() {
         )}
 
         {/* Feedbacks Table */}
-        <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
+        <div className="bg-surface rounded-lg shadow-sm border overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50">
@@ -287,7 +287,7 @@ function AdminFeedback() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-surface divide-y divide-gray-200">
                 {loading ? (
                   Array.from({ length: 5 }).map((_, index) => (
                     <tr key={index} className="animate-pulse">

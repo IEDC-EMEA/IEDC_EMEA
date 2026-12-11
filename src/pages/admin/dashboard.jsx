@@ -47,7 +47,7 @@ async function loadDashboard() {
 
 function Stat({ label, value, to, note }) {
   return (
-    <Link to={to} className="group block rounded-xl border border-ink/10 bg-white p-5 transition-shadow hover:shadow-md">
+    <Link to={to} className="group block rounded-xl border border-ink/10 bg-surface p-5 transition-shadow hover:shadow-sm ring-1 ring-ink/[0.06]">
       <p className="label">{label}</p>
       <p className="mt-2 font-display text-4xl">{value}</p>
       <p className="mt-1 flex items-center gap-1 text-sm text-ink-soft group-hover:text-ink">
@@ -59,7 +59,7 @@ function Stat({ label, value, to, note }) {
 
 function Panel({ title, action, children }) {
   return (
-    <section className="rounded-lg border border-ink/10 bg-white p-5">
+    <section className="rounded-lg border border-ink/10 bg-surface p-5">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="font-display text-xl">{title}</h2>
         {action}
