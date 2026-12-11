@@ -2,18 +2,14 @@ import { Link } from "react-router-dom";
 import { ArrowRight, RotateCw } from "lucide-react";
 import { Enter, Reveal } from "@/components/site/Motion";
 
-/** Numbered section heading: "03 — Programmes" with a hairline rule. */
-export function SectionHead({ index, kicker, title, action, tone = "light", className = "" }) {
+/** Section heading: pill badge, then a bold title. */
+export function SectionHead({ kicker, title, action, tone = "light", className = "" }) {
   const dark = tone === "dark";
   return (
-    <Reveal className={`flex flex-col gap-4 border-t pt-5 md:flex-row md:items-end md:justify-between ${dark ? "border-paper/25" : "border-ink/15"} ${className}`}>
+    <Reveal className={`flex flex-col gap-4 md:flex-row md:items-end md:justify-between ${className}`}>
       <div>
-        <p className={`label ${dark ? "text-paper/60" : ""}`}>
-          {index && <span className={dark ? "text-paper" : "text-moss"}>{index}</span>}
-          {index && " — "}
-          {kicker}
-        </p>
-        {title && <h2 className="mt-3 max-w-3xl font-display text-4xl leading-[1.05] md:text-[52px]">{title}</h2>}
+        <p className={dark ? "badge bg-paper/15 text-paper before:bg-sun" : "badge"}>{kicker}</p>
+        {title && <h2 className="mt-4 max-w-3xl font-display text-4xl font-semibold leading-[1.02] md:text-[56px]">{title}</h2>}
       </div>
       {action}
     </Reveal>

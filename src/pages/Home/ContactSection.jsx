@@ -40,7 +40,7 @@ export default function ContactSection() {
   return (
     <section id="contact" className="scroll-mt-24 bg-moss text-paper">
       <div className="shell py-20 md:py-28">
-        <SectionHead index="07" kicker="Contact" tone="dark" />
+        <SectionHead kicker="Contact" tone="dark" />
         <div className="mt-10 grid gap-14 md:grid-cols-12">
           <div className="md:col-span-5">
             <p className="font-display text-4xl leading-[1.05] md:text-5xl">Questions, collaborations, sponsorships: write to us.</p>

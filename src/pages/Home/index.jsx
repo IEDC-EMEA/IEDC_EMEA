@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Cpu, Mic, Presentation, Rocket, Wrench } from "lucide-react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
 import { eventPhase, formatDateTime, groupEvents, nextEvent, publicEventsQuery } from "@/lib/events";
 import { ArrowLink, ErrorBlock, LoadingBlock, SectionHead } from "@/components/site/Layout";
@@ -20,8 +20,8 @@ function Hero({ events }) {
     <section className="shell grid gap-10 pb-14 pt-12 md:grid-cols-12 md:pb-20 md:pt-20">
       <Enter className="md:col-span-7 lg:col-span-8">
         <p className="label">IEDC · EMEA College of Arts & Science, Kondotty</p>
-        <h1 className="mt-5 font-display text-[3.4rem] leading-[0.95] tracking-tight sm:text-7xl lg:text-[104px]">
-          Build the thing you keep <em className="font-normal italic text-moss">talking about.</em>
+        <h1 className="mt-5 font-display text-[3.2rem] font-bold leading-[0.95] sm:text-7xl lg:text-[96px]">
+          Build the thing you keep <span className="mark">talking about.</span>
         </h1>
         <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft">
           IEDC EMEA is the college’s innovation and entrepreneurship centre, part of the Kerala Startup Mission
@@ -107,7 +107,7 @@ function BackedBy() {
 function About() {
   return (
     <section id="about" className="shell scroll-mt-24 py-20 md:py-28">
-      <SectionHead index="01" kicker="What IEDC is" />
+      <SectionHead kicker="What IEDC is" />
       <div className="mt-10 grid gap-12 md:grid-cols-12">
         <Reveal as="p" className="font-display text-3xl leading-snug md:col-span-7 md:text-[40px]">
           A flagship Kerala Startup Mission programme, run on campus, so students can try building something real
@@ -126,19 +126,28 @@ function About() {
   );
 }
 
+const trackIcons = [Cpu, Wrench, Mic, Presentation, Rocket];
+
 function Tracks() {
   return (
-    <section className="bg-moss-tint py-20 md:py-28">
+    <section className="py-20 md:py-28">
       <div className="shell">
-        <SectionHead index="02" kicker="What we run" title="Five ways in, whatever stage you’re at." />
-        <Stagger as="ol" className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-moss/20 sm:grid-cols-2 lg:grid-cols-5">
-          {tracks.map((t, i) => (
-            <StaggerItem key={t.title} className="bg-paper p-6 transition-colors duration-300 hover:bg-moss hover:text-paper [&:hover_p]:text-paper/80 [&:hover_span]:text-sun">
-              <span className="font-mono text-sm text-moss">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-8 font-display text-2xl leading-tight lg:min-h-[2.5em]">{t.title}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{t.text}</p>
-            </StaggerItem>
-          ))}
+        <SectionHead kicker="What we run" title="Five ways in, whatever stage you’re at." />
+        <Stagger className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {tracks.map((t, i) => {
+            const Icon = trackIcons[i % trackIcons.length];
+            const style = i === 0 ? "bg-moss text-paper lg:col-span-2" : i === tracks.length - 1 ? "bg-sun text-ink" : "bg-moss-tint text-ink";
+            const tile = i === 0 ? "bg-paper/15 text-sun" : "bg-paper text-moss";
+            return (
+              <StaggerItem key={t.title} className={`flex min-h-[230px] flex-col rounded-3xl p-7 transition-transform duration-300 hover:-translate-y-1 ${style}`}>
+                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tile}`}>
+                  <Icon className="h-6 w-6" aria-hidden />
+                </span>
+                <h3 className={`mt-auto pt-10 font-display font-semibold leading-tight ${i === 0 ? "text-3xl md:text-4xl" : "text-2xl"}`}>{t.title}</h3>
+                <p className={`mt-2 max-w-md text-[15px] leading-relaxed ${i === 0 ? "text-paper/80" : "text-ink-soft"}`}>{t.text}</p>
+              </StaggerItem>
+            );
+          })}
         </Stagger>
       </div>
     </section>
@@ -178,7 +187,6 @@ function Featured({ events }) {
   return (
     <section className="shell py-20 md:py-28">
       <SectionHead
-        index="03"
         kicker="Flagship programmes"
         title="The big ones, and everything happening under them."
         action={<ArrowLink to="/events">All events</ArrowLink>}
@@ -205,7 +213,6 @@ function Activities({ events }) {
   return (
     <section className="shell pb-20 md:pb-28">
       <SectionHead
-        index="04"
         kicker="Activity log"
         title="What’s coming up, and what we’ve done."
         action={<ArrowLink to="/events">Full calendar</ArrowLink>}
@@ -233,7 +240,7 @@ function People() {
   return (
     <section className="bg-paper-deep py-20 md:py-28">
       <div className="shell">
-        <SectionHead index="05" kicker="People" title="Run by students, backed by faculty." action={<ArrowLink to="/team">Full team</ArrowLink>} />
+        <SectionHead kicker="People" title="Run by students, backed by faculty." action={<ArrowLink to="/team">Full team</ArrowLink>} />
 
         <div className="mt-12 grid gap-10 md:grid-cols-12">
           <figure className="md:col-span-7">
@@ -280,7 +287,7 @@ function People() {
 function Faq() {
   return (
     <section className="shell py-20 md:py-28">
-      <SectionHead index="06" kicker="Questions" />
+      <SectionHead kicker="Questions" />
       <div className="mt-10 grid gap-10 md:grid-cols-12">
         <div className="md:col-span-4">
           <p className="font-display text-3xl leading-snug">New here? Start with these.</p>

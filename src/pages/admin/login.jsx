@@ -55,8 +55,8 @@ export default function Login() {
         </Link>
         <div>
           <p className="label text-paper/50">IEDC EMEA · Admin</p>
-          <p className="mt-5 max-w-md font-display text-6xl leading-[0.95]">
-            Keep the board <em className="italic text-sun">up to date.</em>
+          <p className="mt-5 max-w-md font-display text-6xl font-bold leading-[0.95]">
+            Keep the board <span className="text-sun">up to date.</span>
           </p>
           <p className="mt-6 max-w-sm text-paper/65">
             Publish events and programmes, review submitted ideas, and keep the team, reports and accounts current.

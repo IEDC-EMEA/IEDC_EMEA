@@ -29,9 +29,30 @@
     @apply mx-auto w-full max-w-page px-5 sm:px-8;
   }
 
-  /* Small uppercase mono label used for kickers, dates and metadata. */
+  /* Small uppercase label used for kickers, dates and metadata. */
   .label {
-    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-ink-mute;
+    @apply font-sans text-xs font-semibold uppercase tracking-[0.06em] text-ink-mute;
+  }
+
+  /* Section badge: rounded pill with a dot, used above section titles. */
+  .badge {
+    @apply inline-flex items-center gap-2 rounded-full bg-moss-tint px-3 py-1 text-[13px] font-semibold text-moss-deep;
+  }
+  .badge::before {
+    content: "";
+    @apply h-1.5 w-1.5 rounded-full bg-moss;
+  }
+
+  /* Marker-style highlight for a key phrase in a headline. */
+  .mark {
+    background-image: linear-gradient(transparent 62%, theme("colors.sun") 62%, theme("colors.sun") 90%, transparent 90%);
+    @apply px-1 -mx-1;
+  }
+
+  .font-display {
+    font-variation-settings: "opsz" 96;
+    font-weight: 600;
+    letter-spacing: -0.025em;
   }
 
   .rule {
