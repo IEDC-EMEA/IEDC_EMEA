@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { HashLink } from "react-router-hash-link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
 import { eventPhase, formatDateTime, groupEvents, nextEvent, publicEventsQuery } from "@/lib/events";
@@ -12,7 +13,7 @@ import iedcLogo from "@/assets/support/IEDC-Logo.png";
 import keralaLogo from "@/assets/support/GovtKerala.png";
 
 function Hero({ events }) {
-  const next = events.data ? nextEvent(events.data) : null;
+  const { next, last } = nextEvent(events.data || []);
 
   return (
     <section className="shell grid gap-10 pb-14 pt-12 md:grid-cols-12 md:pb-20 md:pt-20">
@@ -43,7 +44,23 @@ function Hero({ events }) {
           </p>
           {events.loading && <div className="mt-4 h-40 animate-pulse bg-ink/[0.06]" />}
           {!events.loading && !next && (
-            <p className="mt-4 text-ink-soft">No events announced yet. Follow along, the next one is being planned.</p>
+            <>
+              <p className="mt-6 font-display text-3xl leading-tight">Next event coming soon.</p>
+              <p className="mt-2 text-ink-soft">
+                We’re planning what’s next. Have an idea for a workshop or talk? Tell us.
+              </p>
+              <HashLink smooth to="/#contact" className="btn-line mt-5">Suggest an event</HashLink>
+              {last && (
+                <Link to={`/event/${last.id}`} className="group mt-6 flex items-center justify-between gap-3 border-t border-ink/15 pt-4">
+                  <span className="min-w-0">
+                    <span className="label block">Last event</span>
+                    <span className="mt-1 block truncate font-medium group-hover:underline group-hover:underline-offset-4">{last.name}</span>
+                    <span className="text-sm text-ink-soft">{formatDateTime(last.start_at)}</span>
+                  </span>
+                  <ArrowRight size={18} className="shrink-0 text-ink-mute transition-transform group-hover:translate-x-1" aria-hidden />
+                </Link>
+              )}
+            </>
           )}
           {next && (
             <>

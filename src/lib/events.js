@@ -56,12 +56,15 @@ export function groupEvents(events = []) {
   return { programmes };
 }
 
-/** Soonest upcoming or live event, else the most recent one. */
+/** Soonest upcoming/live event (or null), plus the most recent completed one. */
 export function nextEvent(events = []) {
   const open = events
     .filter((e) => ["upcoming", "live"].includes(eventPhase(e)))
     .sort((a, b) => new Date(a.start_at || 0) - new Date(b.start_at || 0));
-  return open[0] || events[0] || null;
+  const past = events
+    .filter((e) => eventPhase(e) === "past")
+    .sort((a, b) => new Date(b.start_at || 0) - new Date(a.start_at || 0));
+  return { next: open[0] || null, last: past[0] || null };
 }
 
 const tz = { timeZone: "Asia/Kolkata" };
