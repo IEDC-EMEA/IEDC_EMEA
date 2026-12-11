@@ -126,7 +126,7 @@ export default function SubmitIdea() {
             <Field id="email" label="Email" error={errors.email}>
               <input id="email" type="email" className="field" autoComplete="email" {...register("email")} {...a11y("email")} />
             </Field>
-            <Field id="phone" label="Phone / WhatsApp" error={errors.phone}>
+            <Field id="phone" label="Phone" error={errors.phone}>
               <input id="phone" type="tel" className="field" autoComplete="tel" {...register("phone")} {...a11y("phone")} />
             </Field>
             <Field id="department" label="Department" error={errors.department}>
