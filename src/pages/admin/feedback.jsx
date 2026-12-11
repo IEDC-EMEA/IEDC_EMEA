@@ -184,7 +184,7 @@ function AdminFeedback() {
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Feedback Messages</h1>
+              <h1 className="font-display text-2xl md:text-3xl text-ink">Feedback Messages</h1>
               <p className="text-gray-600 mt-1">View and manage all contact form submissions</p>
             </div>
             <div className="flex gap-2">
@@ -228,7 +228,7 @@ function AdminFeedback() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-emerald-800">Total Messages</p>
-                  <p className="text-2xl font-bold text-emerald-900">{feedbacks.length}</p>
+                  <p className="font-display text-3xl text-emerald-900">{feedbacks.length}</p>
                 </div>
                 <MessageSquare className="w-8 h-8 text-emerald-600" />
               </div>

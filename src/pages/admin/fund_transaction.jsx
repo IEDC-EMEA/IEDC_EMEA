@@ -225,7 +225,7 @@ function FundTransactions() {
       const matchesSearch = 
         transaction.person_name?.toLowerCase().includes(searchLower) ||
         transaction.purpose?.toLowerCase().includes(searchLower) ||
-        transaction.amount?.toLowerCase().includes(searchLower);
+        String(transaction.amount ?? "").toLowerCase().includes(searchLower);
 
       const matchesType = typeFilter === 'All' || transaction.transaction_type === typeFilter;
 
@@ -310,7 +310,7 @@ function FundTransactions() {
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Fund Transactions</h1>
+              <h1 className="font-display text-2xl md:text-3xl text-ink">Fund Transactions</h1>
               <p className="text-gray-600 mt-1">Manage and track all fund transactions</p>
             </div>
             <Button
@@ -377,7 +377,7 @@ function FundTransactions() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-medium text-gray-500 mb-2">Total Credit</h3>
-                <p className="text-2xl font-bold text-green-600">₹{totals.totalCredit}</p>
+                <p className="font-display text-3xl text-green-600">₹{totals.totalCredit}</p>
               </div>
               <div className="p-3 bg-green-100 rounded-full">
                 <TrendingUp className="w-6 h-6 text-green-600" />
@@ -389,7 +389,7 @@ function FundTransactions() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-medium text-gray-500 mb-2">Total Debit</h3>
-                <p className="text-2xl font-bold text-red-600">₹{totals.totalDebit}</p>
+                <p className="font-display text-3xl text-red-600">₹{totals.totalDebit}</p>
               </div>
               <div className="p-3 bg-red-100 rounded-full">
                 <TrendingDown className="w-6 h-6 text-red-600" />
@@ -401,7 +401,7 @@ function FundTransactions() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-medium text-gray-500 mb-2">Current Balance</h3>
-                <p className={`text-2xl font-bold ${
+                <p className={`font-display text-3xl ${
                   parseFloat(totals.balance) >= 0 ? 'text-emerald-600' : 'text-red-600'
                 }`}>
                   ₹{totals.balance}
@@ -722,7 +722,7 @@ function FundTransactions() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-gray-500">Amount</p>
-                      <p className={`text-2xl font-bold ${
+                      <p className={`font-display text-3xl ${
                         viewTransaction.transaction_type === 'credit' ? 'text-green-600' : 'text-red-600'
                       }`}>
                         {viewTransaction.transaction_type === 'credit' ? '+' : '-'}₹{viewTransaction.amount}

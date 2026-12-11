@@ -1,3 +1,4 @@
+import { Textarea } from "@/components2/ui/textarea";
 import React, { useEffect, useMemo, useState } from 'react';
 import { Lightbulb, Search, Eye, Trash2, Download, Mail, Phone } from 'lucide-react';
 import { toast } from 'sonner';
@@ -126,7 +127,7 @@ function AdminIdeas() {
                     <div className="flex items-center gap-3">
                         <Lightbulb className="h-8 w-8 text-emerald-600" />
                         <div>
-                            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Idea Submissions</h1>
+                            <h1 className="font-display text-2xl md:text-3xl text-ink">Idea Submissions</h1>
                             <p className="text-gray-600">Ideas sent through the "Submit an idea" form on the website</p>
                         </div>
                     </div>
@@ -144,7 +145,7 @@ function AdminIdeas() {
                             className={`text-left bg-white rounded-lg border p-4 transition-colors ${statusFilter === s.value ? 'border-emerald-600 ring-1 ring-emerald-600' : 'hover:border-gray-300'}`}
                         >
                             <p className="text-sm text-gray-500">{s.label}</p>
-                            <p className="text-2xl font-bold text-gray-900">{counts[s.value] || 0}</p>
+                            <p className="font-display text-3xl text-gray-900">{counts[s.value] || 0}</p>
                         </button>
                     ))}
                 </div>
@@ -262,14 +263,14 @@ function AdminIdeas() {
                                 </div>
                                 <div>
                                     <Label htmlFor="idea-notes" className="text-gray-500">Internal notes</Label>
-                                    <textarea
+                                    <Textarea
                                         id="idea-notes"
                                         rows={4}
                                         maxLength={4000}
                                         value={notes}
                                         onChange={(e) => setNotes(e.target.value)}
                                         placeholder="Mentor assigned, next steps, follow-up date..."
-                                        className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        className="mt-1"
                                     />
                                     <Button
                                         type="button"

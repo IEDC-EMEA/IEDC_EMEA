@@ -315,7 +315,7 @@ function Entrepreneurs() {
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Entrepreneurs Directory</h1>
+              <h1 className="font-display text-2xl md:text-3xl text-ink">Entrepreneurs Directory</h1>
               <p className="text-gray-600 mt-1">Manage and showcase entrepreneurs</p>
             </div>
             <Button
@@ -363,7 +363,7 @@ function Entrepreneurs() {
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Filtered Results</h3>
-            <p className="text-3xl font-bold text-orange-600">{filteredEntrepreneurs.length}</p>
+            <p className="text-3xl font-bold text-ink">{filteredEntrepreneurs.length}</p>
           </div>
         </div>
 
@@ -565,7 +565,7 @@ function Entrepreneurs() {
                   />
                   <Label
                     htmlFor="profile-upload"
-                    className="cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-md flex items-center gap-2 transition-colors"
+                    className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-ink/15 bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-moss hover:bg-moss-tint/40"
                   >
                     <ImageIcon className="h-4 w-4" />
                     {formData.image_url ? 'Change Image' : 'Upload Image'}

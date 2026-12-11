@@ -1,3 +1,4 @@
+import { Textarea } from "@/components2/ui/textarea";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Globe, ImageOff, PauseCircle, PlayCircle, ShieldCheck, ShieldOff } from "lucide-react";
@@ -119,14 +120,14 @@ export default function AdminSettings() {
         <label htmlFor="pause-message" className="field-label mt-6 block">
           Message on the pause screen (optional)
         </label>
-        <textarea
+        <Textarea
           id="pause-message"
           rows={2}
           value={message}
           disabled={!canEdit}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="The site is paused for updates. Please check back soon."
-          className="mt-2 w-full rounded-lg border border-ink/15 bg-paper/40 px-3 py-2 text-sm outline-none focus:border-moss disabled:opacity-60"
+          className="mt-2"
         />
         {pause !== "off" && canEdit && message.trim() !== (settings.pause_message || "") && (
           <button type="button" disabled={saving} onClick={() => save([{ key: "pause_message", value: message.trim() }], "Message updated")} className="btn btn-line mt-3">

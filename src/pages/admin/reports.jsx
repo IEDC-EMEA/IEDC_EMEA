@@ -265,7 +265,7 @@ function Reports() {
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Reports Manager</h1>
+              <h1 className="font-display text-2xl md:text-3xl text-ink">Reports Manager</h1>
               <p className="text-gray-600 mt-1">Manage and organize your reports and documents</p>
             </div>
             <Button
@@ -305,7 +305,7 @@ function Reports() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-emerald-800">Total Reports</p>
-                  <p className="text-2xl font-bold text-emerald-900">{reports.length}</p>
+                  <p className="font-display text-3xl text-emerald-900">{reports.length}</p>
                 </div>
                 <FileText className="w-8 h-8 text-emerald-600" />
               </div>
@@ -338,7 +338,7 @@ function Reports() {
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6 border">
             <h3 className="text-sm font-medium text-gray-500 mb-2">Filtered Results</h3>
-            <p className="text-3xl font-bold text-orange-600">{filteredReports.length}</p>
+            <p className="text-3xl font-bold text-ink">{filteredReports.length}</p>
           </div>
         </div>
 

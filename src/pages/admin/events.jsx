@@ -26,6 +26,7 @@ import {
 } from "@/components2/ui/sheet"
 import { Button } from "@/components2/ui/button"
 import { Input } from "@/components2/ui/input"
+import { Textarea } from "@/components2/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components2/ui/tabs"
 import {
     Select,
@@ -440,7 +441,7 @@ function Events() {
                         <div className="flex items-center gap-3">
                             <Calendar className="h-8 w-8 text-emerald-600" />
                             <div>
-                                <h1 className="text-xl md:text-2xl font-bold text-gray-900">Events Manager</h1>
+                                <h1 className="font-display text-2xl md:text-3xl text-ink">Events Manager</h1>
                                 <p className="text-sm text-gray-500">Create and manage your events</p>
                             </div>
                         </div>
@@ -471,16 +472,17 @@ function Events() {
                                 </h2>
                                 <div className="flex items-center gap-2">
                                     <span className="text-sm text-gray-500">Filter:</span>
-                                    <select 
-                                        className="text-sm border border-gray-300 rounded px-2 py-1"
-                                        value={statusFilter}
-                                        onChange={(e) => setStatusFilter(e.target.value)}
-                                    >
-                                        <option value="all">All Events</option>
-                                        <option value="published">Published</option>
-                                        <option value="draft">Draft</option>
-                                        <option value="cancelled">Cancelled</option>
-                                    </select>
+                                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                                        <SelectTrigger className="h-9 w-40" aria-label="Filter events by status">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">All events</SelectItem>
+                                            <SelectItem value="published">Published</SelectItem>
+                                            <SelectItem value="draft">Draft</SelectItem>
+                                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 </div>
                             </div>
 
@@ -751,7 +753,7 @@ function Events() {
                                     <label className="flex items-start gap-3 cursor-pointer">
                                         <input
                                             type="checkbox"
-                                            className="mt-1 h-4 w-4 accent-emerald-600"
+                                            className="mt-1 h-4 w-4 rounded accent-moss"
                                             checked={formData.is_featured}
                                             onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked, parent_id: 'none' })}
                                         />
@@ -788,11 +790,12 @@ function Events() {
                                     <Label htmlFor="description" className="mb-1">
                                         Description *
                                     </Label>
-                                    <textarea
+                                    <Textarea
+                                        id="description"
                                         name="description"
                                         value={formData.description}
                                         onChange={handleInputChange}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        className="min-h-[120px]"
                                         placeholder="Describe your event..."
                                         rows="4"
                                         required
@@ -813,7 +816,7 @@ function Events() {
                                         />
                                         <Label
                                             htmlFor="image-upload"
-                                            className="cursor-pointer bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-md flex items-center gap-2 transition-colors"
+                                            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-ink/15 bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-moss hover:bg-moss-tint/40"
                                         >
                                             <ImageIcon className="h-4 w-4" />
                                             Upload Poster
