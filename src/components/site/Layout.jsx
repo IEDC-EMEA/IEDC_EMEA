@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, RotateCw } from "lucide-react";
+import { Enter, Reveal } from "@/components/site/Motion";
 
 /** Numbered section heading: "03 — Programmes" with a hairline rule. */
 export function SectionHead({ index, kicker, title, action, tone = "light", className = "" }) {
   const dark = tone === "dark";
   return (
-    <div className={`flex flex-col gap-4 border-t pt-5 md:flex-row md:items-end md:justify-between ${dark ? "border-paper/25" : "border-ink/15"} ${className}`}>
+    <Reveal className={`flex flex-col gap-4 border-t pt-5 md:flex-row md:items-end md:justify-between ${dark ? "border-paper/25" : "border-ink/15"} ${className}`}>
       <div>
         <p className={`label ${dark ? "text-paper/60" : ""}`}>
           {index && <span className={dark ? "text-paper" : "text-moss"}>{index}</span>}
@@ -15,7 +16,7 @@ export function SectionHead({ index, kicker, title, action, tone = "light", clas
         {title && <h2 className="mt-3 max-w-3xl font-display text-4xl leading-[1.05] md:text-[52px]">{title}</h2>}
       </div>
       {action}
-    </div>
+    </Reveal>
   );
 }
 
@@ -32,14 +33,14 @@ export function ArrowLink({ to, children, className = "" }) {
 /** Top-of-page intro for inner pages. */
 export function PageIntro({ kicker, title, children, aside }) {
   return (
-    <section className="shell pb-10 pt-12 md:pb-14 md:pt-20">
+    <Enter as="section" className="shell pb-10 pt-12 md:pb-14 md:pt-20">
       <p className="label">{kicker}</p>
       <div className="mt-4 grid gap-8 md:grid-cols-12 md:items-end">
         <h1 className="font-display text-5xl leading-[0.98] tracking-tight md:col-span-8 md:text-7xl">{title}</h1>
         {aside && <div className="md:col-span-4">{aside}</div>}
       </div>
       {children && <div className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">{children}</div>}
-    </section>
+    </Enter>
   );
 }
 

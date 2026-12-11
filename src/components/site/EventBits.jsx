@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Reveal } from "@/components/site/Motion";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import {
   canRegister,
@@ -46,7 +47,7 @@ export function RegisterLink({ event, variant = "moss", className = "" }) {
       href={event.registration_link}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${variant === "ink" ? "btn-ink" : "btn-moss"} ${className}`}
+      className={`${variant === "ink" ? "btn-moss" : "btn-moss"} ${className}`}
       aria-label={`Register for ${event.name} (opens in a new tab)`}
     >
       {registerText(event.registration_link)} <ArrowUpRight size={15} aria-hidden />
@@ -68,7 +69,7 @@ export function DateBlock({ value, className = "" }) {
 /** One line in an event list: date | poster | details | actions. */
 export function EventRow({ event, compact = false, partOf }) {
   return (
-    <li className="group relative grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 border-t border-ink/15 py-6 sm:grid-cols-[auto_auto_1fr_auto] sm:items-center">
+    <Reveal as="li" y={16} className="group relative grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 border-t border-ink/15 py-6 transition-colors duration-300 hover:bg-moss-tint/50 sm:grid-cols-[auto_auto_1fr_auto] sm:items-center sm:px-3">
       <DateBlock value={event.start_at} />
       {!compact && (
         <div className="hidden h-20 w-28 overflow-hidden bg-paper-deep sm:block">
@@ -107,7 +108,7 @@ export function EventRow({ event, compact = false, partOf }) {
           <ArrowRight size={20} className="hidden text-ink-mute transition-transform group-hover:translate-x-1 group-hover:text-ink sm:block" aria-hidden />
         )}
       </div>
-    </li>
+    </Reveal>
   );
 }
 
@@ -117,10 +118,10 @@ export function ProgrammeFeature({ programme, maxChildren = 4 }) {
   const shown = children.slice(0, maxChildren);
   const lastChild = children[children.length - 1];
   return (
-    <article className="grid gap-0 bg-ink text-paper md:grid-cols-12">
+    <Reveal as="article" className="group/prog grid gap-0 overflow-hidden rounded-2xl bg-moss-deep text-paper md:grid-cols-12">
       <div className="flex min-h-[260px] items-center justify-center bg-paper-deep md:col-span-5">
         {programme.image_url ? (
-          <img src={programme.image_url} alt={`${programme.name} poster`} className="max-h-[520px] w-full object-contain" />
+          <img src={programme.image_url} alt={`${programme.name} poster`} className="max-h-[520px] w-full object-contain transition-transform duration-700 ease-out group-hover/prog:scale-[1.03]" />
         ) : (
           <span className="font-display text-6xl text-ink-mute">{programme.name}</span>
         )}
@@ -149,7 +150,7 @@ export function ProgrammeFeature({ programme, maxChildren = 4 }) {
                     href={child.registration_link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn bg-paper px-4 py-2 text-ink hover:bg-moss-tint"
+                    className="btn bg-sun px-4 py-2 text-ink hover:bg-paper"
                     aria-label={`Register for ${child.name} (opens in a new tab)`}
                   >
                     Register <ArrowUpRight size={14} aria-hidden />
@@ -173,6 +174,6 @@ export function ProgrammeFeature({ programme, maxChildren = 4 }) {
           )}
         </div>
       </div>
-    </article>
+    </Reveal>
   );
 }

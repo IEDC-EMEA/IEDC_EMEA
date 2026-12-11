@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import FormSelect from "@/components/site/FormSelect";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ArrowRight } from "lucide-react";
@@ -9,6 +10,7 @@ import departments from "@/const/departmentList";
 import { contact } from "@/const/site";
 import { ideaStages } from "@/const/ideas";
 
+const departmentOptions = [...departments.map((d) => d.value), "Other"];
 const years = ["1st year", "2nd year", "3rd year", "4th year", "PG", "Alumni"];
 
 const required = (label) => z.string().trim().min(1, `${label} is required`);
@@ -57,10 +59,11 @@ export default function SubmitIdea() {
   const [serverError, setServerError] = useState(null);
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(schema), defaultValues: { stage: "idea" } });
+  } = useForm({ resolver: zodResolver(schema), defaultValues: { stage: "idea", department: "", year: "" } });
 
   const a11y = (name) => ({ "aria-invalid": Boolean(errors[name]), "aria-describedby": errors[name] ? `${name}-error` : undefined });
 
@@ -89,7 +92,7 @@ export default function SubmitIdea() {
           gave us, usually within two weeks.
         </p>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link to="/events" className="btn-ink">See upcoming events <ArrowRight size={15} aria-hidden /></Link>
+          <Link to="/events" className="btn-moss">See upcoming events <ArrowRight size={15} aria-hidden /></Link>
           <button type="button" onClick={() => setDone(false)} className="btn-line">Submit another idea</button>
         </div>
       </section>
@@ -127,17 +130,40 @@ export default function SubmitIdea() {
               <input id="phone" type="tel" className="field" autoComplete="tel" {...register("phone")} {...a11y("phone")} />
             </Field>
             <Field id="department" label="Department" error={errors.department}>
-              <select id="department" className="field" defaultValue="" {...register("department")} {...a11y("department")}>
-                <option value="" disabled>Select</option>
-                {departments.map((d) => <option key={d.value}>{d.value}</option>)}
-                <option>Other</option>
-              </select>
+              <Controller
+                name="department"
+                control={control}
+                render={({ field }) => (
+                  <FormSelect
+                    id="department"
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    onBlur={field.onBlur}
+                    options={departmentOptions}
+                    placeholder="Choose your department"
+                    invalid={Boolean(errors.department)}
+                    describedBy={errors.department ? "department-error" : undefined}
+                  />
+                )}
+              />
             </Field>
             <Field id="year" label="Year" error={errors.year}>
-              <select id="year" className="field" defaultValue="" {...register("year")} {...a11y("year")}>
-                <option value="" disabled>Select</option>
-                {years.map((y) => <option key={y}>{y}</option>)}
-              </select>
+              <Controller
+                name="year"
+                control={control}
+                render={({ field }) => (
+                  <FormSelect
+                    id="year"
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    onBlur={field.onBlur}
+                    options={years}
+                    placeholder="Choose your year"
+                    invalid={Boolean(errors.year)}
+                    describedBy={errors.year ? "year-error" : undefined}
+                  />
+                )}
+              />
             </Field>
             <Field id="team" label="Teammates (optional)" hint="Names and departments, if you’re working with others." error={errors.team}>
               <input id="team" className="field" {...register("team")} {...a11y("team")} />
@@ -161,7 +187,7 @@ export default function SubmitIdea() {
               {ideaStages.map((s) => (
                 <label key={s.value} className="cursor-pointer">
                   <input type="radio" value={s.value} className="peer sr-only" {...register("stage")} />
-                  <span className="inline-block rounded-full border border-ink/25 px-4 py-2 text-sm transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-moss">
+                  <span className="inline-block rounded-full border border-ink/25 px-4 py-2 text-sm transition-colors peer-checked:border-moss peer-checked:bg-moss peer-checked:text-paper peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-moss">
                     {s.label}
                   </span>
                 </label>
@@ -190,7 +216,7 @@ export default function SubmitIdea() {
               </p>
             )}
 
-            <button type="submit" disabled={isSubmitting} className="btn-ink px-7 py-3 text-base">
+            <button type="submit" disabled={isSubmitting} className="btn-moss px-7 py-3 text-base">
               {isSubmitting ? "Sending…" : "Send my idea"} <ArrowRight size={16} aria-hidden />
             </button>
           </div>

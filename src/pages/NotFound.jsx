@@ -9,7 +9,7 @@ export default function NotFound() {
         This page didn’t <em className="italic text-moss">make it</em> past the prototype.
       </h1>
       <div className="mt-10 flex flex-wrap gap-3">
-        <Link to="/" className="btn-ink">
+        <Link to="/" className="btn-moss">
           <ArrowLeft size={15} aria-hidden /> Back home
         </Link>
         <Link to="/events" className="btn-line">See events</Link>

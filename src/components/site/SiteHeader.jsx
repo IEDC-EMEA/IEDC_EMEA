@@ -2,84 +2,125 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { motion, useReducedMotion } from "motion/react";
 import logo from "@/assets/logo/wordmark.webp";
-import { navItems } from "@/const/site";
-
-const linkBase = "text-[15px] transition-colors duration-150";
+import { contact, navItems } from "@/const/site";
 
 function NavItem({ item, className = "", onClick }) {
   if (item.hash) {
     return (
-      <HashLink smooth to={item.to} onClick={onClick} className={`${linkBase} text-ink-soft hover:text-ink ${className}`}>
+      <HashLink smooth to={item.to} onClick={onClick} className={className}>
         {item.label}
       </HashLink>
     );
   }
   return (
-    <NavLink
-      to={item.to}
-      onClick={onClick}
-      className={({ isActive }) =>
-        `${linkBase} ${isActive ? "text-ink underline decoration-moss decoration-2 underline-offset-[6px]" : "text-ink-soft hover:text-ink"} ${className}`
-      }
-    >
+    <NavLink to={item.to} end={item.to === "/"} onClick={onClick} className={className}>
       {item.label}
     </NavLink>
   );
 }
 
+/** Mobile menu: a side sheet (Radix Dialog, as in shadcn's Sheet) with staggered links. */
+function MobileMenu({ open, onOpenChange }) {
+  const reduce = useReducedMotion();
+  const close = () => onOpenChange(false);
+  const item = (i) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, x: 28 },
+          animate: { opacity: 1, x: 0 },
+          transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.12 + i * 0.05 },
+        };
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Trigger asChild>
+        <button type="button" className="-mr-2 rounded-full p-2 transition-colors hover:bg-ink/[0.06] md:hidden" aria-label="Open menu">
+          <Menu size={22} />
+        </button>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:hidden" />
+        <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-[86%] max-w-sm flex-col bg-paper shadow-2xl duration-500 ease-out data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-right md:hidden">
+          <div className="flex h-16 items-center justify-between border-b border-ink/10 px-5">
+            <Dialog.Title className="label">Menu</Dialog.Title>
+            <Dialog.Description className="sr-only">Site navigation</Dialog.Description>
+            <Dialog.Close className="-mr-2 rounded-full p-2 hover:bg-ink/[0.06]" aria-label="Close menu">
+              <X size={22} />
+            </Dialog.Close>
+          </div>
+
+          <nav aria-label="Main" className="flex-1 overflow-y-auto px-5 py-4">
+            <ul>
+              {[{ label: "Home", to: "/" }, ...navItems].map((nav, i) => (
+                <motion.li key={nav.to} {...item(i)} className="border-b border-ink/10">
+                  <NavItem
+                    item={nav}
+                    onClick={close}
+                    className="flex items-center justify-between py-4 font-display text-3xl text-ink transition-colors hover:text-moss [&.active]:text-moss"
+                  />
+                </motion.li>
+              ))}
+            </ul>
+          </nav>
+
+          <motion.div {...item(navItems.length + 1)} className="space-y-4 border-t border-ink/10 p-5">
+            <Link to="/submit-idea" onClick={close} className="btn-moss w-full py-3">
+              Submit an idea <ArrowUpRight size={16} aria-hidden />
+            </Link>
+            <a href={`mailto:${contact.email}`} className="block text-center text-sm text-ink-soft">{contact.email}</a>
+          </motion.div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
 
   useEffect(() => setOpen(false), [pathname]);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/15 bg-paper/95 backdrop-blur-sm">
+    <header
+      className={`sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
+        scrolled ? "border-ink/10 bg-paper/85 shadow-[0_8px_24px_-18px_rgba(22,20,15,0.5)] backdrop-blur-md" : "border-transparent bg-paper"
+      }`}
+    >
       <div className="shell flex h-16 items-center justify-between gap-6 md:h-[72px]">
         <Link to="/" className="shrink-0" aria-label="IEDC EMEA home">
           <img src={logo} alt="IEDC EMEA" className="h-8 w-auto md:h-9" />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {navItems.map((item) => (
-            <NavItem key={item.to} item={item} />
+            <NavItem
+              key={item.to}
+              item={item}
+              className="rounded-full px-3.5 py-2 text-[15px] text-ink-soft transition-colors hover:bg-ink/[0.05] hover:text-ink [&.active]:bg-moss-tint [&.active]:text-moss-deep"
+            />
           ))}
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link to="/submit-idea" className="btn-ink hidden sm:inline-flex">
+          <Link to="/submit-idea" className="btn-moss hidden sm:inline-flex">
             Submit an idea <ArrowUpRight size={16} aria-hidden />
           </Link>
-          <button
-            type="button"
-            className="-mr-2 p-2 md:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? <X size={22} /> : <Menu size={22} />}
-          </button>
+          <MobileMenu open={open} onOpenChange={setOpen} />
         </div>
       </div>
-
-      {open && (
-        <nav id="mobile-nav" aria-label="Main" className="border-t border-ink/15 bg-paper md:hidden">
-          <ul className="shell divide-y divide-ink/10">
-            {navItems.map((item) => (
-              <li key={item.to}>
-                <NavItem item={item} onClick={() => setOpen(false)} className="block py-4 font-display text-2xl" />
-              </li>
-            ))}
-            <li className="py-5">
-              <Link to="/submit-idea" className="btn-ink w-full">
-                Submit an idea <ArrowUpRight size={16} aria-hidden />
-              </Link>
-            </li>
-          </ul>
-        </nav>
-      )}
     </header>
   );
 }

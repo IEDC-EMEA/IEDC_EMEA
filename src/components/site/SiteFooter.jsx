@@ -39,14 +39,14 @@ function FooterLink({ link }) {
 
 export default function SiteFooter() {
   return (
-    <footer className="bg-ink text-paper">
+    <footer className="bg-moss-deep text-paper">
       <div className="shell grid gap-12 py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-6">
-          <p className="label text-paper/50">Got something half-built?</p>
+          <p className="label text-sun">Got something half-built?</p>
           <p className="mt-4 max-w-md font-display text-4xl leading-[1.05] md:text-5xl">
             Bring it in. We’ll help you take the next step.
           </p>
-          <Link to="/submit-idea" className="btn mt-8 bg-paper text-ink hover:bg-moss-tint">
+          <Link to="/submit-idea" className="btn mt-8 bg-sun text-ink hover:bg-paper">
             Submit an idea <ArrowUpRight size={16} aria-hidden />
           </Link>
         </div>

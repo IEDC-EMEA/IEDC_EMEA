@@ -13,9 +13,9 @@ function Initials({ name }) {
 function MemberCard({ m }) {
   return (
     <li className="group">
-      <div className="aspect-[4/5] overflow-hidden bg-paper-deep">
+      <div className="aspect-[4/5] overflow-hidden rounded-xl bg-paper-deep">
         {m.image_url ? (
-          <img src={m.image_url} alt={m.name} loading="lazy" className="h-full w-full object-cover object-[center_18%] grayscale transition duration-300 group-hover:grayscale-0" />
+          <img src={m.image_url} alt={m.name} loading="lazy" className="h-full w-full object-cover object-[center_18%] grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0" />
         ) : (
           <Initials name={m.name} />
         )}
@@ -57,7 +57,7 @@ export default function Team() {
         <ul className="mt-8 grid gap-8 sm:grid-cols-2">
           {faculty.map((f) => (
             <li key={f.name} className="flex gap-5">
-              <img src={f.image} alt={f.name} className="h-36 w-28 shrink-0 object-cover grayscale" />
+              <img src={f.image} alt={f.name} className="h-36 w-28 shrink-0 rounded-xl object-cover grayscale" />
               <div className="flex flex-col justify-end">
                 <p className="label text-moss">{f.role}</p>
                 <p className="mt-1 font-display text-2xl leading-tight">{f.name}</p>

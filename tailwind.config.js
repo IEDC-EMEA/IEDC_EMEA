@@ -29,6 +29,21 @@ module.exports = {
           tint: "#DCE7DA",
         },
         signal: "#D9481C",
+        sun: "#F0B43C",
+        // Admin pages use Tailwind's emerald scale; map it to the brand green.
+        emerald: {
+          50: "#EEF4EC",
+          100: "#DCE7DA",
+          200: "#BCD3B9",
+          300: "#93B78F",
+          400: "#5E9468",
+          500: "#2F7D55",
+          600: "#1D6B47",
+          700: "#124A31",
+          800: "#0F3E29",
+          900: "#0B2F1F",
+          950: "#061A11",
+        },
       },
       fontFamily: {
         display: ['"Fraunces"', "Georgia", "serif"],

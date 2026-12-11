@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Calendar, Clock, MapPin, Plus, Trash2, Image as ImageIcon, Edit, X, Eye, EyeOff, Link, CheckCircle, XCircle, Globe, Building, Smartphone } from 'lucide-react';
 import { supabase } from '@/lib/createClient';
 import { toast } from 'sonner';
@@ -37,7 +38,9 @@ import ImagePreview from '../../components2/ImagePreview';
 
 function Events() {
     const [events, setEvents] = useState([]);
-    const [activeTab, setActiveTab] = useState("view");
+    const [searchParams] = useSearchParams();
+    // Dashboard "New event" links here with ?new=1 to open the form directly.
+    const [activeTab, setActiveTab] = useState(searchParams.get("new") ? "add" : "view");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [editingEvent, setEditingEvent] = useState(null);
     const [thumbnail_img, setThumbnail_Img] = useState(null);
@@ -424,7 +427,7 @@ function Events() {
     const visibleEvents = statusFilter === 'all' ? events : events.filter((ev) => ev.status === statusFilter);
 
     return (
-        <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+        <div className="">
             <div className="max-w-7xl mx-auto">
                 <div className="bg-white rounded-lg shadow-lg overflow-hidden">
                     {/* Header */}
@@ -545,7 +548,7 @@ function Events() {
                                                                 {getTypeLabel(event.type)}
                                                             </Badge>
                                                         </td>
-                                                        <td className="px-4 py-4">
+                                                        <td className="px-4 py-4 whitespace-nowrap">
                                                             <div className="text-sm text-gray-900">
                                                                 <div className="flex items-center">
                                                                     <Calendar className="h-4 w-4 text-gray-400 mr-1" />

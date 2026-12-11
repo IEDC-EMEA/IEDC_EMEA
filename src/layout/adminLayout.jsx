@@ -1,8 +1,23 @@
-import React, { useCallback } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { LogOut, Home, Users, Menu, X, Spade, Lightbulb } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  ArrowUpRight,
+  Briefcase,
+  CalendarDays,
+  FileText,
+  LayoutDashboard,
+  Lightbulb,
+  LogOut,
+  Menu,
+  MessageSquare,
+  Users,
+  Wallet,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import AuthRoleRequire from "@/components2/router/AuthRoleRequire";
+import { supabase } from "@/lib/createClient";
+import { useAuth } from "@/lib/useAuth";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,408 +29,158 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components2/ui/alert-dialog";
-import { Button } from "@/components2/ui/button";
-import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
+import logo from "@/assets/logo/wordmark.webp";
 
-// Animation variants
-const sidebarVariants = {
-  open: {
-    x: 0,
-    transition: {
-      type: "spring",
-      damping: 25,
-      stiffness: 200,
-    },
+const navGroups = [
+  {
+    label: "Overview",
+    items: [{ name: "Dashboard", route: "/dashboard", icon: LayoutDashboard, end: true }],
   },
-  closed: {
-    x: "-100%",
-    transition: {
-      type: "spring",
-      damping: 25,
-      stiffness: 200,
-      delay: 0.1,
-    },
+  {
+    label: "Website",
+    items: [
+      { name: "Events", route: "/dashboard/events", icon: CalendarDays },
+      { name: "Team", route: "/dashboard/teams", icon: Users },
+      { name: "Entrepreneurs", route: "/dashboard/entrepreneurs", icon: Briefcase },
+      { name: "Reports", route: "/dashboard/reports", icon: FileText },
+    ],
   },
-};
+  {
+    label: "Inbox",
+    items: [
+      { name: "Ideas", route: "/dashboard/ideas", icon: Lightbulb },
+      { name: "Messages", route: "/dashboard/feedback", icon: MessageSquare },
+    ],
+  },
+  {
+    label: "Accounts",
+    items: [{ name: "Fund transactions", route: "/dashboard/transactions", icon: Wallet }],
+  },
+];
 
-const overlayVariants = {
-  open: {
-    opacity: 1,
-    transition: {
-      duration: 0.3,
-    },
-  },
-  closed: {
-    opacity: 0,
-    transition: {
-      duration: 0.3,
-    },
-  },
-};
+const allItems = navGroups.flatMap((g) => g.items);
 
-const navItemVariants = {
-  open: {
-    opacity: 1,
-    x: 0,
-    transition: { duration: 0.3 },
-  },
-  closed: {
-    opacity: 0,
-    x: -20,
-    transition: { duration: 0.2 },
-  },
-};
-
-const contentVariants = {
-  initial: { opacity: 0, y: 10 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.3, ease: "easeOut" },
-  },
-  exit: {
-    opacity: 0,
-    y: -10,
-    transition: { duration: 0.2, ease: "easeIn" },
-  },
-};
-
-function AdminLayout() {
+function SignOutButton() {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { pathname } = location;
-  const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [collapsed, setCollapsed] = React.useState(false);
 
-  const NavItems = [
-    {
-      name: "Dashboard",
-      icon: <Home className="h-5 w-5" />,
-      route: "/dashboard",
-    },
-    {
-      name: "Teams",
-      icon: <Users className="h-5 w-5" />,
-      route: "/dashboard/teams",
-    },
-    {
-      name: "Events",
-      icon: <Spade className="h-5 w-5" />,
-      route: "/dashboard/events",
-    },
-    {
-      name: "Reports",
-      icon: <Users className="h-5 w-5" />,
-      route: "/dashboard/reports",
-    },
-    {
-      name: "Fund Transactions",
-      icon: <Users className="h-5 w-5" />,
-      route: "/dashboard/transactions",
-    },
-    {
-      name: "Entrepreneurs",
-      icon: <Users className="h-5 w-5" />,
-      route: "/dashboard/entrepreneurs",
-    },
-    {
-      name: "Feedback",
-      icon: <Users className="h-5 w-5" />,
-      route: "/dashboard/feedback",
-    },
-    {
-      name: "Ideas",
-      icon: <Lightbulb className="h-5 w-5" />,
-      route: "/dashboard/ideas",
-    }
-  ];
-
-  const handleNavigate = useCallback(
-    (route) => {
-      navigate(route);
-      setMobileOpen(false);
-    },
-    [navigate]
-  );
-
-  const handleSignOut = async () => {
-    try {
-      // await signOut(auth);
-      toast.success("You have successfully signed out");
-      navigate("/admin/login");
-    } catch (error) {
-      toast.error(error.message);
-    }
-  };
-
-  const toggleSidebar = () => {
-    setCollapsed(!collapsed);
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) return toast.error("Couldn’t sign out. Try again.");
+    toast.success("Signed out");
+    navigate("/signin", { replace: true });
   };
 
   return (
-    <AuthRoleRequire >
-      <div className="flex h-screen w-full overflow-hidden bg-gray-50">
-        {/* Desktop Sidebar */}
-        <motion.aside
-          className={cn(
-            "hidden md:flex flex-col border-r bg-muted/40 bg-blue-950 text-white",
-            collapsed ? "w-20" : "w-64"
-          )}
-          initial={false}
-          animate={{ width: collapsed ? 80 : 256 }}
-          transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        >
-          <div className="flex h-16 items-center px-4  bg-blue-950 text-white">
-            <motion.h1
-              className={cn(
-                "text-xl font-semibold text-primary whitespace-nowrap overflow-hidden",
-                collapsed ? "w-0 opacity-0" : "w-auto opacity-100"
-              )}
-              initial={false}
-              transition={{ duration: 0.2 }}
-            >
-              CMS Admin
-            </motion.h1>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="ml-auto rounded-full"
-              onClick={toggleSidebar}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={collapsed ? "menu" : "close"}
-                  initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {collapsed ? (
-                    <Menu className="h-5 w-5" />
-                  ) : (
-                    <X className="h-5 w-5" />
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </Button>
-          </div>
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <button type="button" className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-ink-soft hover:bg-ink/[0.06] hover:text-ink">
+          <LogOut className="h-4 w-4" aria-hidden /> Sign out
+        </button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Sign out?</AlertDialogTitle>
+          <AlertDialogDescription>Unsaved changes on this page will be lost.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={signOut}>Sign out</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
 
-          <div className="flex-1 overflow-y-auto py-4">
-            <nav className="space-y-1 px-4">
-              {NavItems.map((item) => (
-                <motion.div
-                  key={item.route}
-                  variants={navItemVariants}
-                  initial="closed"
-                  animate="open"
-                >
-                  <Button
-                    variant={pathname === item.route ? "secondary" : "ghost"}
-                    className={cn(
-                      "w-full justify-start gap-3 overflow-hidden",
-                      collapsed ? "px-3" : "px-4",
-                      pathname === item.route && "font-semibold"
-                    )}
-                    onClick={() => handleNavigate(item.route)}
+function Sidebar({ onNavigate }) {
+  const { user } = useAuth();
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex h-16 items-center border-b border-ink/10 px-5">
+        <Link to="/dashboard" onClick={onNavigate} aria-label="Dashboard home">
+          <img src={logo} alt="IEDC EMEA" className="h-7 w-auto" />
+        </Link>
+        <span className="label ml-2 mt-1">Admin</span>
+      </div>
+
+      <nav aria-label="Admin" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+        {navGroups.map((group) => (
+          <div key={group.label}>
+            <p className="label px-3 pb-2">{group.label}</p>
+            <ul className="space-y-0.5">
+              {group.items.map(({ name, route, icon: Icon, end }) => (
+                <li key={route}>
+                  <NavLink
+                    to={route}
+                    end={end}
+                    onClick={onNavigate}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
+                        isActive ? "bg-moss font-medium text-paper" : "text-ink-soft hover:bg-ink/[0.06] hover:text-ink"
+                      }`
+                    }
                   >
-                    {item.icon}
-                    <motion.span
-                      initial={false}
-                      animate={{
-                        opacity: collapsed ? 0 : 1,
-                        width: collapsed ? 0 : "auto",
-                        transition: { duration: 0.2 },
-                      }}
-                      className="whitespace-nowrap overflow-hidden"
-                    >
-                      {item.name}
-                    </motion.span>
-                  </Button>
-                </motion.div>
+                    <Icon className="h-4 w-4" aria-hidden />
+                    {name}
+                  </NavLink>
+                </li>
               ))}
-            </nav>
+            </ul>
           </div>
+        ))}
+      </nav>
 
-          <div className="p-4 ">
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className={cn(
-                    "w-full justify-start gap-3 text-destructive hover:text-black overflow-hidden",
-                    collapsed ? "px-3" : "px-4"
-                  )}
-                >
-                  <LogOut className="h-5 w-5" />
-                  <motion.span
-                    initial={false}
-                    animate={{
-                      opacity: collapsed ? 0 : 1,
-                      width: collapsed ? 0 : "auto",
-                      transition: { duration: 0.2 },
-                    }}
-                    className="whitespace-nowrap overflow-hidden"
-                  >
-                    Sign Out
-                  </motion.span>
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>
-                    Are you sure you want to sign out?
-                  </AlertDialogTitle>
-                  <AlertDialogDescription>
-                    You will be redirected to the sign in page. Make sure
-                    you've saved your work before signing out.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleSignOut}>
-                    Sign Out
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+      <div className="space-y-1 border-t border-ink/10 p-3">
+        <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-ink-soft hover:bg-ink/[0.06] hover:text-ink">
+          <ArrowUpRight className="h-4 w-4" aria-hidden /> View website
+        </a>
+        <SignOutButton />
+        {user?.email && <p className="truncate px-3 pt-2 text-xs text-ink-mute" title={user.email}>{user.email}</p>}
+      </div>
+    </div>
+  );
+}
+
+export default function AdminLayout() {
+  const { pathname } = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const current = [...allItems].sort((a, b) => b.route.length - a.route.length).find((i) => pathname.startsWith(i.route));
+
+  useEffect(() => setMobileOpen(false), [pathname]);
+
+  return (
+    <AuthRoleRequire>
+      <div className="flex h-screen w-full overflow-hidden bg-paper text-ink">
+        <aside className="hidden w-60 shrink-0 border-r border-ink/10 bg-paper-deep md:block">
+          <Sidebar />
+        </aside>
+
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Admin menu">
+            <button type="button" className="absolute inset-0 bg-ink/40" aria-label="Close menu" onClick={() => setMobileOpen(false)} />
+            <aside className="relative h-full w-72 bg-paper-deep shadow-xl">
+              <button type="button" className="absolute right-3 top-4 p-1 text-ink-soft" aria-label="Close menu" onClick={() => setMobileOpen(false)}>
+                <X className="h-5 w-5" />
+              </button>
+              <Sidebar onNavigate={() => setMobileOpen(false)} />
+            </aside>
           </div>
-        </motion.aside>
+        )}
 
-        {/* Mobile Sidebar */}
-        <AnimatePresence>
-          {mobileOpen && (
-            <>
-              <motion.div
-                className="fixed inset-0 z-40 md:hidden"
-                variants={overlayVariants}
-                initial="closed"
-                animate="open"
-                exit="closed"
-                onClick={() => setMobileOpen(false)}
-              />
-              <motion.div
-                className="fixed inset-y-0 left-0 z-50 w-72 flex flex-col bg-blue-950 text-white border-r md:hidden"
-                variants={sidebarVariants}
-                initial="closed"
-                animate="open"
-                exit="closed"
-              >
-                <div className="flex h-16 items-center px-4 ">
-                  <h1 className="text-xl font-semibold text-primary">
-                    CMS Admin
-                  </h1>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="ml-auto rounded-full"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <X className="h-5 w-5" />
-                  </Button>
-                </div>
-                <div className="flex-1 overflow-y-auto py-4">
-                  <nav className="space-y-1 px-2">
-                    {NavItems.map((item, index) => (
-                      <motion.div
-                        key={item.route}
-                        variants={navItemVariants}
-                        initial="closed"
-                        animate="open"
-                        transition={{ delay: index * 0.05 }}
-                      >
-                        <Button
-                          variant={
-                            pathname === item.route ? "secondary" : "ghost"
-                          }
-                          className="w-full justify-start gap-3 px-4"
-                          onClick={() => handleNavigate(item.route)}
-                        >
-                          {item.icon}
-                          {item.name}
-                        </Button>
-                      </motion.div>
-                    ))}
-                  </nav>
-                </div>
-                <div className="p-4 ">
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        className="w-full justify-start gap-3 text-destructive hover:text-black px-4"
-                      >
-                        <LogOut className="h-5 w-5" />
-                        Sign Out
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>
-                          Are you sure you want to sign out?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                          You will be redirected to the sign in page. Make sure
-                          you've saved your work before signing out.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleSignOut}>
-                          Sign Out
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
-
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Top Header */}
-          <header className="flex h-16 items-center gap-4 border-b border-gray-300  px-4 md:px-6  text-black">
-            <Button
-              variant="outline"
-              size="icon"
-              className="shrink-0 md:hidden bg-blue-950 text-white"
-              onClick={() => setMobileOpen(true)}
-            >
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex h-16 shrink-0 items-center gap-3 border-b border-ink/10 px-4 md:px-8">
+            <button type="button" className="-ml-1 p-1 md:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
               <Menu className="h-5 w-5" />
-              <span className="sr-only">Toggle navigation menu</span>
-            </Button>
-
-            <div className="flex-1">
-              <h1 className="text-lg font-semibold">
-                {NavItems.find((item) => item.route === pathname)?.name ||
-                  "Dashboard"}
-              </h1>
-            </div>
-
-            <div className="flex items-center gap-4">
-              {/* User profile or other header items can go here */}
-            </div>
+            </button>
+            <h1 className="font-display text-2xl">{current?.name || "Dashboard"}</h1>
           </header>
 
-          {/* Main Content Area */}
-          <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-slate-50">
-            <motion.div
-              key={pathname}
-              variants={contentVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="mx-auto max-w-7xl"
-            >
+          <main className="flex-1 overflow-y-auto px-4 py-6 md:px-8 md:py-8">
+            <div className="mx-auto max-w-7xl">
               <Outlet />
-            </motion.div>
+            </div>
           </main>
         </div>
       </div>
     </AuthRoleRequire>
   );
 }
-
-export default AdminLayout;

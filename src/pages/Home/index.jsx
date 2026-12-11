@@ -7,6 +7,7 @@ import { ArrowLink, ErrorBlock, LoadingBlock, SectionHead } from "@/components/s
 import { EventRow, PhaseTag, ProgrammeFeature, RegisterLink } from "@/components/site/EventBits";
 import { faculty, faqs, ksumRegister, pillars, studentLeads, tracks } from "@/const/site";
 import ContactSection from "./ContactSection";
+import { Enter, Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
 import emiriseImg from "@/assets/home/emirise.png";
 import ksumLogo from "@/assets/support/KSM.png";
 import iedcLogo from "@/assets/support/IEDC-Logo.png";
@@ -17,7 +18,7 @@ function Hero({ events }) {
 
   return (
     <section className="shell grid gap-10 pb-14 pt-12 md:grid-cols-12 md:pb-20 md:pt-20">
-      <div className="md:col-span-7 lg:col-span-8">
+      <Enter className="md:col-span-7 lg:col-span-8">
         <p className="label">IEDC · EMEA College of Arts & Science, Kondotty</p>
         <h1 className="mt-5 font-display text-[3.4rem] leading-[0.95] tracking-tight sm:text-7xl lg:text-[104px]">
           Build the thing you keep <em className="font-normal italic text-moss">talking about.</em>
@@ -27,17 +28,17 @@ function Hero({ events }) {
           network. Students from every department come here to test ideas, build prototypes and start ventures.
         </p>
         <div className="mt-9 flex flex-wrap items-center gap-3">
-          <Link to="/submit-idea" className="btn-ink">
+          <Link to="/submit-idea" className="btn-moss">
             Submit an idea <ArrowUpRight size={16} aria-hidden />
           </Link>
           <Link to="/events" className="btn-line">
             See what’s on
           </Link>
         </div>
-      </div>
+      </Enter>
 
-      <aside className="md:col-span-5 lg:col-span-4 md:self-end" aria-label="Next event">
-        <div className="border border-ink bg-paper p-5">
+      <Enter as="aside" delay={0.15} className="md:col-span-5 lg:col-span-4 md:self-end" aria-label="Next event">
+        <div className="rounded-2xl border border-ink/15 bg-paper p-5 shadow-[0_24px_48px_-28px_rgba(18,74,49,0.45)]">
           <p className="label flex items-center justify-between">
             <span>On the board</span>
             {next && <PhaseTag event={next} />}
@@ -83,7 +84,7 @@ function Hero({ events }) {
             </>
           )}
         </div>
-      </aside>
+      </Enter>
     </section>
   );
 }
@@ -108,10 +109,10 @@ function About() {
     <section id="about" className="shell scroll-mt-24 py-20 md:py-28">
       <SectionHead index="01" kicker="What IEDC is" />
       <div className="mt-10 grid gap-12 md:grid-cols-12">
-        <p className="font-display text-3xl leading-snug md:col-span-7 md:text-[40px]">
+        <Reveal as="p" className="font-display text-3xl leading-snug md:col-span-7 md:text-[40px]">
           A flagship Kerala Startup Mission programme, run on campus, so students can try building something real
           before they graduate, not after.
-        </p>
+        </Reveal>
         <dl className="md:col-span-5">
           {pillars.map((p) => (
             <div key={p.title} className="border-t border-ink/15 py-5 first:border-t-0 first:pt-0">
@@ -127,18 +128,18 @@ function About() {
 
 function Tracks() {
   return (
-    <section className="bg-paper-deep py-20 md:py-28">
+    <section className="bg-moss-tint py-20 md:py-28">
       <div className="shell">
         <SectionHead index="02" kicker="What we run" title="Five ways in, whatever stage you’re at." />
-        <ol className="mt-12 grid gap-px bg-ink/15 sm:grid-cols-2 lg:grid-cols-5">
+        <Stagger as="ol" className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-moss/20 sm:grid-cols-2 lg:grid-cols-5">
           {tracks.map((t, i) => (
-            <li key={t.title} className="bg-paper-deep p-6">
+            <StaggerItem key={t.title} className="bg-paper p-6 transition-colors duration-300 hover:bg-moss hover:text-paper [&:hover_p]:text-paper/80 [&:hover_span]:text-sun">
               <span className="font-mono text-sm text-moss">{String(i + 1).padStart(2, "0")}</span>
               <h3 className="mt-8 font-display text-2xl leading-tight lg:min-h-[2.5em]">{t.title}</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{t.text}</p>
-            </li>
+            </StaggerItem>
           ))}
-        </ol>
+        </Stagger>
       </div>
     </section>
   );
@@ -147,7 +148,7 @@ function Tracks() {
 /** Shown until a featured programme is set in the admin panel. */
 function EmiriseFallback() {
   return (
-    <article className="grid bg-ink text-paper md:grid-cols-12">
+    <article className="grid overflow-hidden rounded-2xl bg-moss-deep text-paper md:grid-cols-12">
       <div className="bg-paper md:col-span-5">
         <img src={emiriseImg} alt="EMIRISE 2025 poster" className="h-full w-full object-contain" />
       </div>
@@ -161,7 +162,7 @@ function EmiriseFallback() {
           stage.
         </p>
         <div className="mt-8">
-          <Link to="/entrepreneurs" className="btn bg-paper text-ink hover:bg-moss-tint">
+          <Link to="/entrepreneurs" className="btn bg-sun text-ink hover:bg-paper">
             Meet the entrepreneurs <ArrowRight size={15} aria-hidden />
           </Link>
         </div>
@@ -255,22 +256,22 @@ function People() {
           </div>
         </div>
 
-        <ul className="mt-16 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+        <Stagger className="mt-16 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
           {studentLeads.map((m) => (
-            <li key={m.name} className="group">
-              <div className="aspect-[4/5] overflow-hidden bg-paper">
+            <StaggerItem key={m.name} className="group">
+              <div className="aspect-[4/5] overflow-hidden rounded-xl bg-paper">
                 <img
                   src={m.image}
                   alt={m.name}
                   loading="lazy"
-                  className="h-full w-full object-cover object-[center_18%] grayscale transition duration-300 group-hover:grayscale-0"
+                  className="h-full w-full object-cover object-[center_18%] grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
                 />
               </div>
               <p className="label mt-3 text-moss">{m.role}</p>
               <p className="mt-0.5 font-medium leading-snug">{m.name}</p>
-            </li>
+            </StaggerItem>
           ))}
-        </ul>
+        </Stagger>
       </div>
     </section>
   );

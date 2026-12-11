@@ -69,7 +69,7 @@ export default function Events() {
                       aria-selected={active === f.key}
                       onClick={() => setFilter(f.key)}
                       className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
-                        active === f.key ? "bg-ink text-paper" : "text-ink-soft hover:bg-ink/[0.06] hover:text-ink"
+                        active === f.key ? "bg-moss text-paper" : "text-ink-soft hover:bg-ink/[0.06] hover:text-ink"
                       }`}
                     >
                       {f.label} <span className="font-mono text-xs opacity-60">{counts[f.key]}</span>
