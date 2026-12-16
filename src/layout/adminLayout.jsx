@@ -61,7 +61,7 @@ const navGroups = [
   {
     label: "Accounts",
     items: [
-      { name: "Fund transactions", route: "/dashboard/transactions", icon: Wallet },
+      { name: "Fund transactions", route: "/dashboard/transactions", icon: Wallet, perm: "funds" },
       { name: "Team", route: "/dashboard/team", icon: Users, perm: "team" },
       { name: "Activity log", route: "/dashboard/activity", icon: History, perm: "activity" },
       { name: "Settings", route: "/dashboard/settings", icon: Settings },

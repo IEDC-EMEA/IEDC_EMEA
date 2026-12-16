@@ -18,6 +18,7 @@ const roles = [
 const permissions = [
   { key: "team", label: "Team page", help: "See the team and add new admins." },
   { key: "activity", label: "Activity log", help: "See who changed what." },
+  { key: "funds", label: "Fund transactions", help: "Open and add fund transactions." },
 ];
 const titles = ["CTO", "Nodal Officer", "IEDC Lead", "Coordinator", "Faculty"];
 const emptyForm = { name: "", title: "", email: "", password: "", role: "admin", perms: [] };
@@ -150,15 +151,17 @@ function AddPerson({ open, onOpenChange, superAdmin, onDone }) {
 function EditPerson({ person, onClose, onDone }) {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
-  useEffect(() => { if (person) setForm({ name: person.name || "", title: person.title || "", perms: person.perms || [] }); }, [person]);
+  useEffect(() => { if (person) setForm({ name: person.name || "", title: person.title || "", perms: person.perms || [], password: "" }); }, [person]);
 
   const save = async (e) => {
     e.preventDefault();
+    if (form.password && form.password.length < 8) return toast.error("The password needs at least 8 characters");
     setSaving(true);
-    const { error } = await supabase.rpc("team_set_profile", { target: person.id, p_name: form.name, p_title: form.title, p_perms: person.role === "admin" ? form.perms : [] });
+    let { error } = await supabase.rpc("team_set_profile", { target: person.id, p_name: form.name, p_title: form.title, p_perms: person.role === "admin" ? form.perms : [] });
+    if (!error && form.password) ({ error } = await supabase.rpc("team_set_password", { target: person.id, p_password: form.password }));
     setSaving(false);
-    if (error) return toast.error(error.message);
-    toast.success("Saved. Permission changes apply the next time they sign in.");
+    if (error) return toast.error(/team_set_password|function/i.test(error.message) ? "Run 20261218_funds_permission.sql first" : error.message);
+    toast.success(form.password ? "Saved. Share the new password with them privately." : "Saved. Permission changes apply the next time they sign in.");
     onClose();
     onDone();
   };
@@ -181,6 +184,11 @@ function EditPerson({ person, onClose, onDone }) {
               </div>
               {person.role === "admin" && <PermissionBoxes value={form.perms} onChange={(v) => setForm({ ...form, perms: v })} />}
               {person.role === "superadmin" && <p className="text-sm text-ink-soft">Super admins can open everything.</p>}
+              <div>
+                <Label htmlFor="e-pass">New password (optional)</Label>
+                <Input id="e-pass" type="text" autoComplete="off" placeholder="Leave empty to keep theirs" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                <p className="mt-1 text-xs text-ink-soft">No email is sent. Share it with them privately.</p>
+              </div>
               <div className="flex gap-2 pt-2">
                 <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save"}</Button>
                 <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>

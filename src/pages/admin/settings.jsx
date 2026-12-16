@@ -32,6 +32,35 @@ const pauseOptions = [
 ];
 
 /** Site-wide switches. Everyone with dashboard access can see them; only super admins can change them. */
+/** Any signed-in admin can change their own password. */
+function ChangePassword() {
+  const [pw, setPw] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    if (pw.length < 8) return toast.error("The password needs at least 8 characters");
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password: pw });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    setPw("");
+    toast.success("Password changed");
+  };
+  return (
+    <section className="rounded-2xl border border-ink/10 bg-surface p-6">
+      <h2 className="font-display text-xl">Your password</h2>
+      <p className="mt-1 text-sm text-ink-soft">Choose a new password for your own account.</p>
+      <form onSubmit={submit} className="mt-4 flex flex-wrap items-end gap-3">
+        <div className="min-w-60 flex-1">
+          <label htmlFor="new-pass" className="mb-1 block text-sm font-medium">New password</label>
+          <input id="new-pass" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} className="h-10 w-full rounded-lg border border-ink/15 bg-paper px-3 text-sm" />
+        </div>
+        <button type="submit" disabled={busy} className="btn btn-moss">{busy ? "Saving..." : "Change password"}</button>
+      </form>
+    </section>
+  );
+}
+
 export default function AdminSettings() {
   const { user } = useAuth();
   const { settings, reload } = useSiteSettings();
@@ -161,6 +190,8 @@ export default function AdminSettings() {
           <span className={`absolute top-1 h-5 w-5 rounded-full bg-surface shadow transition-all ${saver ? "left-6" : "left-1"}`} />
         </button>
       </section>
+
+      <ChangePassword />
 
       <AlertDialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}>
         <AlertDialogContent>
