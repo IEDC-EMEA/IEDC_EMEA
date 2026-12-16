@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { ListSkeleton } from "@/components/admin/Skeletons";
 import { toast } from "sonner";
 import { Copy, Pencil, ShieldCheck, UserPlus, Wand2 } from "lucide-react";
 import { supabase } from "@/lib/createClient";
@@ -248,7 +249,7 @@ export default function AdminTeam() {
       {missing && <p className="rounded-xl bg-sun/30 px-4 py-3 text-sm">Run <code>supabase/migrations/20261217_team_permissions.sql</code> in the Supabase SQL Editor to turn this on.</p>}
 
       {people === null ? (
-        <p className="text-ink-soft">Loading...</p>
+        <ListSkeleton rows={4} columns={2} />
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {people.map((p) => (

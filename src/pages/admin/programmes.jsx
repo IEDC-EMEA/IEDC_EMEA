@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { ListSkeleton } from "@/components/admin/Skeletons";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, ExternalLink, EyeOff, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
@@ -370,7 +371,7 @@ export default function AdminProgrammes() {
     loadEditions();
   };
 
-  if (!editions) return <p className="text-ink-soft">Loading...</p>;
+  if (!editions) return <ListSkeleton rows={3} />;
 
   if (editions.length === 0) {
     return (
