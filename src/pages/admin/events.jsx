@@ -1,4 +1,5 @@
 import { compressImage, IMAGE_CACHE_SECONDS } from "@/lib/images";
+import { ListSkeleton } from "@/components/admin/Skeletons";
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Calendar, Clock, MapPin, Plus, Trash2, Image as ImageIcon, Edit, X, Eye, EyeOff, Link, CheckCircle, XCircle, Globe, Building, Smartphone } from 'lucide-react';
@@ -557,9 +558,7 @@ function Events() {
 
                             {standalone.length === 0 ? (
                                 loading ? (
-                                    <div className="text-center py-8">
-                                        <p className="text-gray-500 text-lg">Loading events...</p>
-                                    </div>
+                                    <div className="p-4"><ListSkeleton rows={4} /></div>
                                 ) : (
                                     <div className="text-center py-8">
                                         <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />

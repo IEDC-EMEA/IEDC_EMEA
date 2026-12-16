@@ -1,4 +1,5 @@
 import { Textarea } from "@/components2/ui/textarea";
+import { ListSkeleton } from "@/components/admin/Skeletons";
 import React, { useEffect, useMemo, useState } from 'react';
 import { Lightbulb, Search, Eye, Trash2, Download, Mail, Phone } from 'lucide-react';
 import { toast } from 'sonner';
@@ -160,7 +161,7 @@ function AdminIdeas() {
 
                 <div className="bg-surface rounded-lg border overflow-hidden">
                     {loading ? (
-                        <p className="text-center py-12 text-gray-500">Loading ideas...</p>
+                        <div className="p-4"><ListSkeleton rows={4} /></div>
                     ) : filtered.length === 0 ? (
                         <div className="text-center py-12">
                             <Lightbulb className="h-12 w-12 text-gray-300 mx-auto mb-3" />

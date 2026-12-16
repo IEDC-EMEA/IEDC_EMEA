@@ -1,6 +1,6 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
-import { Loader } from "lucide-react";
+import { DashboardSkeleton } from "@/components/admin/Skeletons";
 import { useAuth, isAdmin } from "@/lib/useAuth";
 
 interface AuthRoleRequireProps {
@@ -12,12 +12,7 @@ const AuthRoleRequire: React.FC<AuthRoleRequireProps> = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-paper text-ink-soft">
-        <Loader className="mr-2 h-5 w-5 animate-spin" aria-hidden />
-        Loading…
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (!user) return <Navigate to="/signin" replace />;

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { ListSkeleton } from "@/components/admin/Skeletons";
 import { ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/createClient";
 import { can, useAuth } from "@/lib/useAuth";
@@ -54,7 +55,7 @@ export default function AdminActivity() {
       </div>
 
       {rows === null ? (
-        <p className="text-ink-soft">Loading...</p>
+        <ListSkeleton rows={6} />
       ) : shown.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink-soft">Nothing logged yet. Changes made from now on appear here.</p>
       ) : (
