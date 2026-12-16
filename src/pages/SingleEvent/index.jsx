@@ -2,10 +2,9 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { eventPhase, formatDateTime, isEmirise, phaseLabel, publicEventsQuery, typeLabel } from "@/lib/events";
+import { eventPhase, formatDateTime, phaseLabel, publicEventsQuery, typeLabel } from "@/lib/events";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/site/Layout";
 import { PhaseTag, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
-import ProgrammePage from "@/pages/Programme";
 import { EmiriseView } from "@/pages/Emirise";
 
 async function share(event) {
@@ -65,8 +64,8 @@ export default function SingleEvent() {
 
   const parent = event.parent_id != null ? all.find((e) => e.id === event.parent_id) : null;
   const hasChildren = all.some((e) => e.parent_id === event.id);
-  if (event.is_featured && isEmirise(event)) return <EmiriseView event={event} all={all} />;
-  if (event.is_featured || hasChildren) return <ProgrammePage event={event} all={all} editionHref={(e) => `/event/${e.id}`} />;
+  // Every programme gets the same page; EMIRISE editions add the edition badge and year switcher.
+  if (event.is_featured || hasChildren) return <EmiriseView event={event} all={all} />;
 
   return (
     <article className="pb-24">
