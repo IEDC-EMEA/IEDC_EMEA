@@ -29,13 +29,13 @@ const missingTables = (error) => /event_sections|event_people|relation .* does n
 const emptyPerson = { kind: "speaker", name: "", role: "", description: "", link_url: "", image_url: null };
 
 /** Reusable delete confirmation. */
-function ConfirmDelete({ open, onOpenChange, title, onConfirm }) {
+function ConfirmDelete({ open, onOpenChange, title, detail = "This can’t be undone.", onConfirm }) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete “{title}”?</AlertDialogTitle>
-          <AlertDialogDescription>This can’t be undone.</AlertDialogDescription>
+          <AlertDialogDescription>{detail}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -277,6 +277,7 @@ export default function AdminProgrammes() {
   const [children, setChildren] = useState([]);
   const [people, setPeople] = useState([]);
   const [tablesMissing, setTablesMissing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [form, setForm] = useState(null); // { event?, featured?, parentId? } while the form is open
   const event = editions?.find((e) => String(e.id) === eventId);
 
@@ -310,6 +311,26 @@ export default function AdminProgrammes() {
     const { error } = await supabase.from("events").update({ registration_status: value }).eq("id", event.id);
     if (error) return toast.error("Couldn’t save. Run the programme pages migration first.");
     toast.success("Registration updated");
+    loadEditions();
+  };
+
+  // Removes the programme with its events, guests and partners.
+  const removeProgramme = async () => {
+    const ids = [event.id, ...children.map((c) => c.id)];
+    const steps = [
+      supabase.from("event_people").delete().in("event_id", ids),
+      supabase.from("event_sections").delete().in("event_id", ids),
+      supabase.from("events").delete().eq("parent_id", event.id),
+    ];
+    for (const step of steps) {
+      const { error } = await step;
+      if (error && !missingTables(error)) return toast.error(`Couldn’t delete: ${error.message}`);
+    }
+    const { error } = await supabase.from("events").delete().eq("id", event.id);
+    if (error) return toast.error(`Couldn’t delete: ${error.message}`);
+    setConfirmDelete(false);
+    toast.success(`Deleted ${event.name}`);
+    setParams({});
     loadEditions();
   };
 
@@ -351,6 +372,7 @@ export default function AdminProgrammes() {
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setForm({ event })}><Pencil className="h-4 w-4" /> Edit programme details</Button>
             <Button variant="outline" asChild><a href={`/event/${event.id}`} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> View page</a></Button>
+            <Button variant="outline" onClick={() => setConfirmDelete(true)} className="text-signal"><Trash2 className="h-4 w-4" /> Delete</Button>
           </div>
         </div>
 
@@ -374,6 +396,14 @@ export default function AdminProgrammes() {
           </div>
         </div>
       </section>
+
+      <ConfirmDelete
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title={event.name}
+        detail={`This also deletes its ${children.length} event${children.length === 1 ? "" : "s"}, guests and partners. It can’t be undone. To hide it instead, edit the programme and set it to Draft.`}
+        onConfirm={removeProgramme}
+      />
 
       {tablesMissing && (
         <p className="rounded-xl bg-sun/30 px-4 py-3 text-sm">Speakers and partners need the programme pages migration: run <code>supabase/migrations/20261214_programme_pages.sql</code> in the Supabase SQL Editor.</p>
