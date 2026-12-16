@@ -118,7 +118,7 @@ function SectionsTab({ eventId, sections, reload }) {
       {sections.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-ink/20 p-8 text-center">
           <p className="font-medium">No sections yet.</p>
-          <p className="mt-1 text-sm text-ink-soft">Start with the standard set: Summit, Award, Entrepreneurs, Speakers, Partners, Alumni, Institution Innovation Council, Abstract and Structure of IEDC.</p>
+          <p className="mt-1 text-sm text-ink-soft">Start with the standard set: Summit, Award, Entrepreneurs, Speakers, Partners, Alumni, Institution Innovation Council and Abstract.</p>
           <Button className="mt-4" onClick={addStandard}><Plus className="h-4 w-4" /> Add standard sections</Button>
         </div>
       ) : (
@@ -137,7 +137,7 @@ function SectionsTab({ eventId, sections, reload }) {
                 <p className="truncate text-sm text-ink-soft">
                   {sectionKindLabel[s.kind] || s.kind}
                   {s.link_url ? ` · button: ${s.link_label || "Open"}` : ""}
-                  {!s.body && !s.link_url && !["structure", "speakers", "partners", "alumni"].includes(s.kind) ? " · no text yet" : ""}
+                  {!s.body && !s.link_url && !["speakers", "partners", "alumni"].includes(s.kind) ? " · no text yet" : ""}
                 </p>
               </div>
               <Button variant="ghost" size="icon" aria-label={`Edit ${s.title}`} onClick={() => setEditing({ ...s, body: s.body || "", link_label: s.link_label || "", link_url: s.link_url || "" })}><Pencil className="h-4 w-4" /></Button>

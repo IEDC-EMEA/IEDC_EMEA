@@ -6,7 +6,6 @@ import { emirise, sectionPeopleKind } from "@/const/programme";
 import { ErrorBlock, LoadingBlock } from "@/components/site/Layout";
 import { EventRow, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
 import { Reveal } from "@/components/site/Motion";
-import IedcStructure from "@/components/site/IedcStructure";
 import { People, SectionButton, share } from "@/pages/Programme";
 import posterImg from "@/assets/home/emirise.webp";
 import buildingImg from "@/assets/home/emea-building.webp";
@@ -17,12 +16,12 @@ const tones = [
   "bg-moss-tint text-ink",
   "bg-sun/25 ring-1 ring-sun/40",
 ];
-const wide = new Set(["structure", "speakers", "partners", "alumni", "entrepreneurs"]);
+const wide = new Set(["speakers", "partners", "alumni", "entrepreneurs"]);
 
 function Card({ section, people, index }) {
   const peopleKind = sectionPeopleKind[section.kind];
   const list = peopleKind ? people.filter((p) => p.kind === peopleKind) : [];
-  const empty = !section.body?.trim() && !list.length && !section.link_url && section.kind !== "structure";
+  const empty = !section.body?.trim() && !list.length && !section.link_url;
   const span = wide.has(section.kind) ? "md:col-span-2" : "md:[&:last-child:nth-child(odd)]:col-span-2";
   return (
     <Reveal as="section" id={`s-${section.id}`} className={`scroll-mt-28 rounded-3xl p-6 md:p-9 ${tones[index % tones.length]} ${span}`}>
@@ -30,7 +29,6 @@ function Card({ section, people, index }) {
       <h2 className="mt-2 font-display text-3xl leading-tight md:text-4xl">{section.title}</h2>
       {section.body?.trim() && <p className="mt-4 max-w-3xl whitespace-pre-line text-ink-soft">{section.body}</p>}
       {empty && <p className="mt-4 text-ink-mute">Details coming soon.</p>}
-      {section.kind === "structure" && <div className="mt-8"><IedcStructure /></div>}
       {peopleKind && <People list={list} kind={peopleKind} />}
       <SectionButton section={section} />
     </Reveal>

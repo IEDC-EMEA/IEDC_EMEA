@@ -7,7 +7,6 @@ import { sectionPeopleKind } from "@/const/programme";
 import { EmptyBlock } from "@/components/site/Layout";
 import { EventRow, PhaseTag, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
-import IedcStructure from "@/components/site/IedcStructure";
 
 export async function share(event) {
   const url = window.location.href;
@@ -99,13 +98,12 @@ export function People({ list, kind }) {
 function Section({ section, people }) {
   const peopleKind = sectionPeopleKind[section.kind];
   const list = peopleKind ? people.filter((p) => p.kind === peopleKind) : [];
-  const empty = !section.body?.trim() && !list.length && !section.link_url && section.kind !== "structure";
+  const empty = !section.body?.trim() && !list.length && !section.link_url;
   return (
     <Reveal as="section" id={`s-${section.id}`} className="scroll-mt-28 rounded-3xl bg-surface p-6 ring-1 ring-ink/[0.06] md:p-10">
       <h2 className="font-display text-3xl leading-tight md:text-4xl">{section.title}</h2>
       {section.body?.trim() && <p className="mt-4 max-w-3xl whitespace-pre-line text-ink-soft">{section.body}</p>}
       {empty && <p className="mt-4 text-ink-mute">Details coming soon.</p>}
-      {section.kind === "structure" && <div className="mt-8"><IedcStructure /></div>}
       {peopleKind && <People list={list} kind={peopleKind} />}
       <SectionButton section={section} />
     </Reveal>
