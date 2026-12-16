@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/createClient';
 import { toast } from 'sonner';
+import { can, useAuth } from '@/lib/useAuth';
 
 // Form and Dialog Components
 import {
@@ -815,4 +816,11 @@ function FundTransactions() {
   );
 }
 
-export default FundTransactions;
+/** Only super admins and admins a super admin allowed ("funds") can open fund transactions. */
+export default function FundTransactionsGate() {
+  const { user } = useAuth();
+  if (!can(user, 'funds')) {
+    return <p className="rounded-xl bg-surface px-4 py-3 text-sm text-ink-soft ring-1 ring-ink/[0.06]">You do not have access to fund transactions. Ask a super admin.</p>;
+  }
+  return <FundTransactions />;
+}
