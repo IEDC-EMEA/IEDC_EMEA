@@ -56,6 +56,8 @@ function Events() {
     const [sheetOpen, setSheetOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [statusFilter, setStatusFilter] = useState('all');
+    // all | flagship | standalone | p:<programme id> (a flagship and the events under it)
+    const [kindFilter, setKindFilter] = useState('all');
 
     const [formData, setFormData] = useState({
         name: '',
@@ -455,7 +457,13 @@ function Events() {
 
     const programmes = events.filter((ev) => ev.is_featured && ev.id !== editingEvent?.id);
     const programmeName = (id) => events.find((ev) => ev.id === id)?.name;
-    const visibleEvents = statusFilter === 'all' ? events : events.filter((ev) => ev.status === statusFilter);
+    const programmeId = kindFilter.startsWith('p:') ? kindFilter.slice(2) : null;
+    const visibleEvents = events.filter((ev) =>
+        (statusFilter === 'all' || ev.status === statusFilter) &&
+        (kindFilter === 'all' ||
+            (kindFilter === 'flagship' && ev.is_featured) ||
+            (kindFilter === 'standalone' && !ev.is_featured && ev.parent_id == null) ||
+            (programmeId !== null && (String(ev.id) === programmeId || String(ev.parent_id) === programmeId))));
 
     return (
         <div className="">
@@ -493,16 +501,29 @@ function Events() {
                         <TabsContent value="view" className="p-4 md:p-6">
                             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
                                 <h2 className="text-lg font-semibold text-gray-900">
-                                    Events ({events.length})
+                                    Events ({visibleEvents.length}{visibleEvents.length !== events.length ? ` of ${events.length}` : ''})
                                 </h2>
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
                                     <span className="text-sm text-gray-500">Filter:</span>
+                                    <Select value={kindFilter} onValueChange={setKindFilter}>
+                                        <SelectTrigger className="h-9 w-52" aria-label="Filter events by programme">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">All kinds</SelectItem>
+                                            <SelectItem value="flagship">Flagship programmes</SelectItem>
+                                            <SelectItem value="standalone">Standalone events</SelectItem>
+                                            {events.filter((ev) => ev.is_featured).map((p) => (
+                                                <SelectItem key={p.id} value={`p:${p.id}`}>{p.name} and its events</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                     <Select value={statusFilter} onValueChange={setStatusFilter}>
                                         <SelectTrigger className="h-9 w-40" aria-label="Filter events by status">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">All events</SelectItem>
+                                            <SelectItem value="all">Any status</SelectItem>
                                             <SelectItem value="published">Published</SelectItem>
                                             <SelectItem value="draft">Draft</SelectItem>
                                             <SelectItem value="cancelled">Cancelled</SelectItem>
@@ -562,7 +583,7 @@ function Events() {
                                                                     <div className="text-sm font-medium text-gray-900 flex flex-wrap items-center gap-2">
                                                                         {event.name}
                                                                         {event.is_featured && (
-                                                                            <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-200">Programme</Badge>
+                                                                            <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-200">★ Flagship</Badge>
                                                                         )}
                                                                         {event.parent_id != null && programmeName(event.parent_id) && (
                                                                             <Badge variant="outline" className="text-gray-600">Part of {programmeName(event.parent_id)}</Badge>
