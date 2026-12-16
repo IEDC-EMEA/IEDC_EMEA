@@ -19,7 +19,8 @@ import {
 } from "@/components2/ui/alert-dialog";
 import { Label } from "@/components2/ui/label";
 import { Button } from "@/components2/ui/button";
-import { Input } from "@/components2/ui/input";
+import { Input } from "@/components2/ui/input"
+import { Textarea } from "@/components2/ui/textarea";
 import {
   Sheet,
   SheetClose,
@@ -45,12 +46,14 @@ function Entrepreneurs() {
   const [formData, setFormData] = useState({
     name: '',
     designation: '',
+    about: '',
     image_url: null,
   });
 
   const initialFormData = {
     name: '',
     designation: '',
+    about: '',
     image_url: null,
   };
 
@@ -131,6 +134,7 @@ function Entrepreneurs() {
       setFormData({
         name: editingEntrepreneur.name || '',
         designation: editingEntrepreneur.designation || '',
+        about: editingEntrepreneur.about || '',
         image_url: editingEntrepreneur.image_url || null,
       });
       setProfile_Img(null);
@@ -193,6 +197,8 @@ function Entrepreneurs() {
       const entrepreneurData = {
         name: formData.name,
         designation: formData.designation,
+        // Sent only when filled in, so saving still works before the "about" column exists.
+        ...(formData.about.trim() || editingEntrepreneur?.about ? { about: formData.about.trim() || null } : {}),
         image_url: image_url
       };
 
@@ -551,6 +557,20 @@ function Entrepreneurs() {
                   placeholder="CEO, Founder, etc."
                   required
                 />
+              </div>
+
+              <div>
+                <Label htmlFor="about">About (optional)</Label>
+                <Textarea
+                  id="about"
+                  name="about"
+                  value={formData.about}
+                  onChange={handleInputChange}
+                  maxLength={240}
+                  rows={3}
+                  placeholder="One or two lines about their venture. Shown when the card is hovered or tapped."
+                />
+                <p className="mt-1 text-xs text-gray-500">{formData.about.length}/240</p>
               </div>
 
               <div>
