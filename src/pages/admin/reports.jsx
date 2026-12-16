@@ -261,12 +261,12 @@ function Reports() {
 
   return (
     <div className="">
-      <div className="max-w-7xl mx-auto">
+      <div className="w-full">
         {/* Header */}
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
             <div>
-              <h1 className="font-display text-2xl md:text-3xl text-ink">Reports Manager</h1>
+              <h2 className="font-display text-2xl md:text-3xl text-ink">Reports Manager</h2>
               <p className="text-gray-600 mt-1">Manage and organize your reports and documents</p>
             </div>
             <Button

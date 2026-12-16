@@ -64,7 +64,7 @@ export default function AdminSettings() {
     );
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-4xl space-y-6">
       {!canEdit && (
         <p className="flex items-center gap-2 rounded-xl border border-ink/10 bg-surface px-4 py-3 text-sm text-ink-soft">
           <ShieldCheck className="h-4 w-4 text-moss" aria-hidden /> Only a super admin can change these settings.
