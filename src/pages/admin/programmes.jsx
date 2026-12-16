@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft, ExternalLink, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/createClient";
@@ -11,6 +11,7 @@ import { Input } from "@/components2/ui/input";
 import { Textarea } from "@/components2/ui/textarea";
 import { Label } from "@/components2/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components2/ui/select";
+import EventForm from "@/components/admin/EventForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components2/ui/tabs";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components2/ui/sheet";
 import {
@@ -45,15 +46,14 @@ function ConfirmDelete({ open, onOpenChange, title, onConfirm }) {
   );
 }
 
-const toEvents = (query, programmeId) => `/dashboard/events?${query}&back=${encodeURIComponent(`/dashboard/programmes?p=${programmeId}`)}`;
 
-/** The events that belong to this programme. They open in the event form and come back here after saving. */
-function EventsTab({ programme, events }) {
+/** The events that belong to this programme. Add and Edit open the event form right here. */
+function EventsTab({ programme, events, openForm }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-ink-soft">These events appear on the {programme.name} page.</p>
-        <Button asChild><Link to={toEvents(`new=1&programme=${programme.id}`, programme.id)}><Plus className="h-4 w-4" /> Add event</Link></Button>
+        <Button onClick={() => openForm({ parentId: programme.id })}><Plus className="h-4 w-4" /> Add event</Button>
       </div>
       {events.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink-soft">No events in this programme yet. Add the first one.</p>
@@ -65,7 +65,7 @@ function EventsTab({ programme, events }) {
                 <p className="truncate font-medium">{e.name}{e.status === "draft" && <span className="ml-2 rounded-full bg-sun/30 px-2 py-0.5 text-xs">Draft</span>}</p>
                 <p className="text-sm text-ink-soft">{e.start_at ? formatDay(e.start_at) : "No date"}</p>
               </div>
-              <Button variant="outline" asChild><Link to={toEvents(`edit=${e.id}`, programme.id)}><Pencil className="h-4 w-4" /> Edit</Link></Button>
+              <Button variant="outline" onClick={() => openForm({ event: e })}><Pencil className="h-4 w-4" /> Edit</Button>
             </li>
           ))}
         </ul>
@@ -231,12 +231,12 @@ function PeopleTab({ eventId, people, reload }) {
 }
 
 /** Every programme (featured event), newest first. Open one to manage its events, speakers and registration. */
-function ProgrammeList({ editions, counts, open }) {
+function ProgrammeList({ editions, counts, open, openForm }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-ink-soft">A programme is a flagship like EMIRISE. Each year or edition is its own programme, with its own events, speakers and registration.</p>
-        <Button asChild><Link to="/dashboard/events?new=1&featured=1&back=%2Fdashboard%2Fprogrammes"><Plus className="h-4 w-4" /> New programme</Link></Button>
+        <Button onClick={() => openForm({ featured: true })}><Plus className="h-4 w-4" /> New programme</Button>
       </div>
       {editions.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-ink/20 p-10 text-center text-sm text-ink-soft">No programmes yet. Create the first one.</p>
@@ -277,6 +277,7 @@ export default function AdminProgrammes() {
   const [children, setChildren] = useState([]);
   const [people, setPeople] = useState([]);
   const [tablesMissing, setTablesMissing] = useState(false);
+  const [form, setForm] = useState(null); // { event?, featured?, parentId? } while the form is open
   const event = editions?.find((e) => String(e.id) === eventId);
 
   const loadEditions = useCallback(async () => {
@@ -294,7 +295,7 @@ export default function AdminProgrammes() {
   const loadContent = useCallback(async () => {
     if (!event) return;
     const [c, p] = await Promise.all([
-      supabase.from("events").select("id,name,start_at,status").eq("parent_id", event.id).order("start_at"),
+      supabase.from("events").select("*").eq("parent_id", event.id).order("start_at"),
       supabase.from("event_people").select("*").eq("event_id", event.id).order("sort"),
     ]);
     setTablesMissing(Boolean(p.error));
@@ -313,7 +314,28 @@ export default function AdminProgrammes() {
   };
 
   if (!editions) return <div role="status" aria-label="Loading" className="grid gap-4 md:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-ink/[0.07]" />)}</div>;
-  if (!event) return <ProgrammeList editions={editions} counts={counts} open={(id) => setParams({ p: String(id) })} />;
+  if (form) {
+    const closeForm = () => setForm(null);
+    return (
+      <div className="space-y-4">
+        <Button variant="ghost" onClick={closeForm} className="-ml-3"><ArrowLeft className="h-4 w-4" /> {event ? event.name : "All programmes"}</Button>
+        <EventForm
+          key={form.event?.id ?? "new"}
+          event={form.event || null}
+          featured={Boolean(form.featured)}
+          parentId={form.parentId ?? null}
+          onCancel={closeForm}
+          onSaved={(row) => {
+            closeForm();
+            loadEditions();
+            loadContent();
+            if (form.featured) setParams({ p: String(row.id) });
+          }}
+        />
+      </div>
+    );
+  }
+  if (!event) return <ProgrammeList editions={editions} counts={counts} open={(id) => setParams({ p: String(id) })} openForm={setForm} />;
 
   const state = registrationState(event);
 
@@ -327,7 +349,7 @@ export default function AdminProgrammes() {
             <p className="text-sm text-ink-soft">{event.start_at ? formatDay(event.start_at) : "No date"}{event.status === "draft" ? " · Draft, not on the website" : ""}</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" asChild><Link to={toEvents(`edit=${event.id}`, event.id)}><Pencil className="h-4 w-4" /> Edit programme details</Link></Button>
+            <Button variant="outline" onClick={() => setForm({ event })}><Pencil className="h-4 w-4" /> Edit programme details</Button>
             <Button variant="outline" asChild><a href={`/event/${event.id}`} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> View page</a></Button>
           </div>
         </div>
@@ -363,7 +385,7 @@ export default function AdminProgrammes() {
           <TabsTrigger value="people" className="flex-1">Guests & partners</TabsTrigger>
         </TabsList>
         <TabsContent value="events" className="mt-6">
-          <EventsTab key={event.id} programme={event} events={children} />
+          <EventsTab key={event.id} programme={event} events={children} openForm={setForm} />
         </TabsContent>
         <TabsContent value="people" className="mt-6">
           <PeopleTab key={event.id} eventId={event.id} people={people} reload={loadContent} />

@@ -1,7 +1,8 @@
-import { compressImage, IMAGE_CACHE_SECONDS } from "@/lib/images";
-import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Calendar, Clock, MapPin, Plus, Trash2, Image as ImageIcon, Edit, X, Eye, EyeOff, Link, CheckCircle, XCircle, Globe, Building, Smartphone } from 'lucide-react';
+import { ListSkeleton } from "@/components/admin/Skeletons";
+import EventForm, { statusOptions } from "@/components/admin/EventForm";
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Calendar, Clock, MapPin, Plus, Trash2, Edit, Eye, EyeOff, Link, XCircle, Globe, Building, Smartphone } from 'lucide-react';
 import { supabase } from '@/lib/createClient';
 import { toast } from 'sonner';
 import {
@@ -25,10 +26,6 @@ import {
     SheetTitle,
 } from "@/components2/ui/sheet"
 import { Button } from "@/components2/ui/button"
-import { Input } from "@/components2/ui/input"
-import { DateTimePicker, toLocalInput } from "@/components2/ui/date-time-picker"
-import { registrationOptions } from "@/const/programme"
-import { Textarea } from "@/components2/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components2/ui/tabs"
 import {
     Select,
@@ -40,69 +37,19 @@ import {
 import { Badge } from "@/components2/ui/badge"
 import ImagePreview from '../../components2/ImagePreview';
 
-/** Red message shown right under a field that failed validation. */
-function FieldError({ id, message }) {
-    if (!message) return null;
-    return <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm font-medium text-signal">{message}</p>;
-}
-
 function Events() {
     const [events, setEvents] = useState([]);
     const [searchParams] = useSearchParams();
-    const navigate = useNavigate();
-    // The Programmes page opens this form with: ?edit=ID, or ?new=1&programme=ID (an event inside it),
-    // or ?new=1&featured=1 (a new programme). `back` is where Save and Cancel return to.
-    const back = searchParams.get('back');
-    const done = useRef(false);
     // Dashboard "New event" links here with ?new=1 to open the form directly.
     const [activeTab, setActiveTab] = useState(searchParams.get("new") ? "add" : "view");
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [errors, setErrors] = useState({});
-    const clearError = (key) => setErrors((cur) => (cur[key] ? { ...cur, [key]: undefined } : cur));
     const [editingEvent, setEditingEvent] = useState(null);
-    const [thumbnail_img, setThumbnail_Img] = useState(null);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [statusDialogOpen, setStatusDialogOpen] = useState(false);
     const [eventToAction, setEventToAction] = useState(null);
-    const [actionType, setActionType] = useState('');
     const [viewEvent, setViewEvent] = useState(null);
     const [sheetOpen, setSheetOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [statusFilter, setStatusFilter] = useState('all');
-
-    const [formData, setFormData] = useState({
-        name: '',
-        description: '',
-        venue: '',
-        start_at: '',
-        end_at: '',
-        registration_link: '',
-        type: 'online', // online, offline, both
-        status: 'draft', // draft, published, cancelled
-        image_url: null,
-        is_featured: false, // featured programme, e.g. EMIRISE
-        registration_status: 'auto', // auto, open, coming_soon, closed
-        registration_closes_at: '',
-        tagline: '',
-        parent_id: 'none' // programme this event belongs to
-    });
-
-    const initialFormData = {
-        name: '',
-        description: '',
-        venue: '',
-        start_at: '',
-        end_at: '',
-        registration_link: '',
-        type: 'online',
-        status: 'draft',
-        image_url: null,
-        is_featured: false,
-        registration_status: 'auto',
-        registration_closes_at: '',
-        tagline: '',
-        parent_id: 'none'
-    };
 
     // Event types
     const eventTypes = [
@@ -111,41 +58,6 @@ function Events() {
         { value: 'both', label: 'Hybrid', icon: Smartphone }
     ];
 
-    const statusOptions = [
-        { value: 'draft', label: 'Draft', color: 'bg-yellow-100 text-yellow-800' },
-        { value: 'published', label: 'Published', color: 'bg-green-100 text-green-800' },
-        { value: 'cancelled', label: 'Cancelled', color: 'bg-red-100 text-red-800' }
-    ];
-
-    // Helper function to upload image to Supabase Storage
-    const uploadImageToSupabase = async (file) => {
-        try {
-            // Create a unique filename
-            const fileExt = file.name.split('.').pop();
-            const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-            const filePath = `events/${fileName}`;
-            
-            // Upload to 'portfolio' bucket in 'events' folder
-            const { data, error } = await supabase.storage
-                .from('portfolio')
-                .upload(filePath, file, {
-                    cacheControl: IMAGE_CACHE_SECONDS,
-                    upsert: false
-                });
-
-            if (error) throw error;
-
-            // Get public URL
-            const { data: { publicUrl } } = supabase.storage
-                .from('portfolio')
-                .getPublicUrl(filePath);
-
-            return publicUrl;
-        } catch (error) {
-            console.error('Error uploading image:', error);
-            throw new Error('Failed to upload image');
-        }
-    };
 
     // Helper function to delete image from Supabase Storage
     const deleteImageFromSupabase = async (url) => {
@@ -191,202 +103,6 @@ function Events() {
     useEffect(() => {
         fetchEvents();
     }, []);
-
-    // Programmes page: start a new programme or a new event inside one.
-    useEffect(() => {
-        const programme = searchParams.get('programme');
-        if (programme) setFormData((f) => ({ ...f, parent_id: programme }));
-        if (searchParams.get('featured')) setFormData((f) => ({ ...f, is_featured: true }));
-    }, []);
-
-    // Programmes page: open an existing event straight in the edit form.
-    useEffect(() => {
-        const id = searchParams.get('edit');
-        if (!id || done.current || events.length === 0) return;
-        const found = events.find((ev) => String(ev.id) === id);
-        if (found) { done.current = true; setEditingEvent(found); }
-    }, [events]);
-
-    const leave = () => { if (back) navigate(back); };
-
-    // Set form data when editing an event
-    useEffect(() => {
-        if (editingEvent) {
-            setFormData({
-                name: editingEvent.name || '',
-                description: editingEvent.description || '',
-                venue: editingEvent.venue || '',
-                start_at: toLocalInput(editingEvent.start_at),
-                end_at: toLocalInput(editingEvent.end_at),
-                registration_link: editingEvent.registration_link || '',
-                type: editingEvent.type || 'online',
-                status: editingEvent.status || 'draft',
-                image_url: editingEvent.image_url || null,
-                is_featured: Boolean(editingEvent.is_featured),
-                registration_status: editingEvent.registration_status || 'auto',
-                registration_closes_at: toLocalInput(editingEvent.registration_closes_at),
-                tagline: editingEvent.tagline || '',
-                parent_id: editingEvent.parent_id != null ? String(editingEvent.parent_id) : 'none'
-            });
-            setThumbnail_Img(null);
-            setActiveTab("add");
-        }
-    }, [editingEvent]);
-
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        clearError(name);
-        setFormData({
-            ...formData,
-            [name]: value
-        });
-    };
-
-    const handleFileChange = async (e) => {
-        const picked = e.target.files[0];
-        if (picked) {
-            let file = picked;
-            try {
-                file = await compressImage(picked);
-            } catch (err) {
-                toast.error(err.message);
-                e.target.value = '';
-                return;
-            }
-            setThumbnail_Img(file);
-            clearError("image");
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                setFormData({
-                    ...formData,
-                    image_url: e.target.result
-                });
-            };
-            reader.readAsDataURL(file);
-        }
-    };
-
-    const removeThumbnail = () => {
-        setThumbnail_Img(null);
-        setFormData({
-            ...formData,
-            image_url: null
-        });
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        const found = {};
-        if (!formData.name.trim()) found.name = 'Enter the event name.';
-        if (!formData.description.trim()) found.description = 'Add a short description.';
-        if (!formData.start_at) found.start_at = 'Pick a start date and time.';
-        if (!formData.end_at) found.end_at = 'Pick an end date and time.';
-        else if (formData.start_at && new Date(formData.end_at) < new Date(formData.start_at)) found.end_at = 'The end must be after the start.';
-        if (!formData.venue.trim()) found.venue = formData.type === 'online' ? 'Enter the platform, for example Google Meet.' : 'Enter the venue.';
-        if (!formData.image_url && !thumbnail_img) found.image = 'Upload an event poster.';
-        setErrors(found);
-        const first = Object.keys(found)[0];
-        if (first) {
-            toast.error('Some fields need attention. They are marked in red.');
-            const field = document.getElementById(first === 'image' ? 'image-upload-area' : first);
-            field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            field?.focus?.({ preventScroll: true });
-            return;
-        }
-        setIsSubmitting(true);
-
-        try {
-            // Upload thumbnail image if new
-            let image_url = formData.image_url;
-            if (thumbnail_img) {
-                image_url = await uploadImageToSupabase(thumbnail_img);
-            }
-
-            // Prepare event data
-            const eventData = {
-                name: formData.name,
-                description: formData.description,
-                venue: formData.venue,
-                start_at: formData.start_at ? new Date(formData.start_at).toISOString() : null,
-                end_at: formData.end_at ? new Date(formData.end_at).toISOString() : null,
-                registration_link: formData.registration_link,
-                type: formData.type,
-                status: formData.status,
-                image_url: image_url,
-                is_featured: formData.is_featured,
-                // Sent only when used, so saving still works before the programme-pages migration.
-                ...(formData.registration_status !== 'auto' || editingEvent?.registration_status ? { registration_status: formData.registration_status } : {}),
-                // Sent only when used, so saving still works before the close-date migration.
-                ...(formData.registration_closes_at || editingEvent?.registration_closes_at ? { registration_closes_at: formData.registration_closes_at ? new Date(formData.registration_closes_at).toISOString() : null } : {}),
-                ...(formData.is_featured && (formData.tagline.trim() || editingEvent?.tagline) ? { tagline: formData.tagline.trim() || null } : {}),
-                // Programmes are top level; map the select's string back to the real id type.
-                parent_id: formData.is_featured || formData.parent_id === 'none'
-                    ? null
-                    : events.find((ev) => String(ev.id) === formData.parent_id)?.id ?? null
-            };
-
-            if (editingEvent) {
-                // Delete old image if it was replaced
-                if (thumbnail_img && editingEvent.image_url) {
-                    await deleteImageFromSupabase(editingEvent.image_url);
-                }
-
-                const { error } = await supabase
-                    .from('events')
-                    .update({
-                        ...eventData,
-                        updated_at: new Date().toISOString()
-                    })
-                    .eq('id', editingEvent.id);
-
-                if (error) throw error;
-
-                // Update local state
-                setEvents((prev) =>
-                    prev.map((ev) =>
-                        ev.id === editingEvent.id ? { ...ev, ...eventData } : ev
-                    )
-                );
-                
-                toast.success("Event updated successfully!");
-            } else {
-                const { data, error } = await supabase
-                    .from('events')
-                    .insert([{
-                        ...eventData,
-                        created_at: new Date().toISOString()
-                    }])
-                    .select();
-
-                if (error) throw error;
-
-                if (data && data[0]) {
-                    setEvents((prev) => [data[0], ...prev]);
-                }
-                
-                toast.success("Event created successfully!");
-            }
-
-            // Reset form
-            setFormData({ ...initialFormData });
-            setThumbnail_Img(null);
-            setEditingEvent(null);
-            setActiveTab("view");
-            leave();
-
-        } catch (error) {
-            console.error("Error saving event: ", error);
-            const missingColumns = /is_featured|parent_id|registration_status|registration_closes_at|tagline/.test(error.message || '');
-            toast.error(missingColumns
-                ? "Database needs the programmes migration (supabase/migrations). Ask the site maintainer to run it."
-                : error.code === '23502'
-                    ? 'A required field is empty. Check the form and try again.'
-                    : "Could not save the event. Try again.");
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
 
     const handleDelete = async () => {
         if (!eventToAction) return;
@@ -481,10 +197,12 @@ function Events() {
 
     const cancelEdit = () => {
         setEditingEvent(null);
-        setFormData({ ...initialFormData });
-        setThumbnail_Img(null);
         setActiveTab("view");
-        leave();
+    };
+
+    const handleSaved = (row) => {
+        setEvents((prev) => (prev.some((ev) => ev.id === row.id) ? prev.map((ev) => (ev.id === row.id ? { ...ev, ...row } : ev)) : [row, ...prev]));
+        cancelEdit();
     };
 
     const getTypeIcon = (type) => {
@@ -557,9 +275,7 @@ function Events() {
 
                             {standalone.length === 0 ? (
                                 loading ? (
-                                    <div className="text-center py-8">
-                                        <p className="text-gray-500 text-lg">Loading events...</p>
-                                    </div>
+                                    <div className="p-4"><ListSkeleton rows={4} /></div>
                                 ) : (
                                     <div className="text-center py-8">
                                         <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
@@ -694,155 +410,12 @@ function Events() {
 
                         {/* Add/Edit Event Tab */}
                         <TabsContent value="add" className="p-4 md:p-6">
-                            <form onSubmit={handleSubmit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-                                <div className="space-y-6">
-                                    <div>
-                                        <h2 className="font-display text-2xl text-ink">{editingEvent ? 'Edit event' : 'New event'}</h2>
-                                        <p className="mt-0.5 text-sm text-ink-soft">Fields marked * are required. Save as Draft to finish later.</p>
-                                    </div>
-
-                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-4">
-                                        <div><h3 className="text-base font-semibold text-ink">Event details</h3><p className="mt-0.5 text-sm text-ink-soft">What people see first on the website.</p></div>
-                                        <div>
-                                            <Label htmlFor="name" className="mb-1.5">Event name *</Label>
-                                            <Input id="name" type="text" name="name" value={formData.name} onChange={handleInputChange} placeholder="e.g. Startup Bootcamp 2027" aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
-                                            <FieldError id="name" message={errors.name} />
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="description" className="mb-1.5">Description *</Label>
-                                            <Textarea id="description" name="description" value={formData.description} onChange={handleInputChange} className="min-h-[140px]" placeholder="What happens, who it is for, what to bring..." rows="5" aria-invalid={!!errors.description} aria-describedby={errors.description ? "description-error" : undefined} />
-                                            <FieldError id="description" message={errors.description} />
-                                        </div>
-                                    </section>
-
-                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-4">
-                                        <div><h3 className="text-base font-semibold text-ink">When and where</h3></div>
-                                        <div className="grid gap-4 sm:grid-cols-2">
-                                            <div>
-                                                <Label htmlFor="start_at" className="mb-1.5">Starts *</Label>
-                                                <div data-invalid={!!errors.start_at}><DateTimePicker id="start_at" name="start_at" withTime value={formData.start_at} onChange={handleInputChange} /></div>
-                                                <FieldError id="start_at" message={errors.start_at} />
-                                            </div>
-                                            <div>
-                                                <Label htmlFor="end_at" className="mb-1.5">Ends *</Label>
-                                                <div data-invalid={!!errors.end_at}><DateTimePicker id="end_at" name="end_at" withTime fallback={formData.start_at} value={formData.end_at} onChange={handleInputChange} /></div>
-                                                <FieldError id="end_at" message={errors.end_at} />
-                                            </div>
-                                            <div>
-                                                <Label htmlFor="type" className="mb-1.5">Event type *</Label>
-                                                <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })} required>
-                                                    <SelectTrigger id="type"><SelectValue placeholder="Select event type" /></SelectTrigger>
-                                                    <SelectContent>
-                                                        {eventTypes.map((type) => {
-                                                            const Icon = type.icon;
-                                                            return (
-                                                                <SelectItem key={type.value} value={type.value}>
-                                                                    <div className="flex items-center gap-2"><Icon className="h-4 w-4" />{type.label}</div>
-                                                                </SelectItem>
-                                                            );
-                                                        })}
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                            <div>
-                                                <Label htmlFor="venue" className="mb-1.5">{formData.type === 'online' ? 'Platform *' : 'Venue *'}</Label>
-                                                <Input id="venue" type="text" name="venue" value={formData.venue} onChange={handleInputChange} placeholder={formData.type === 'online' ? 'e.g. Google Meet' : 'e.g. Seminar Hall, EMEA College'} aria-invalid={!!errors.venue} aria-describedby={errors.venue ? "venue-error" : undefined} />
-                                                <FieldError id="venue" message={errors.venue} />
-                                            </div>
-                                        </div>
-                                    </section>
-
-                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-4">
-                                        <div><h3 className="text-base font-semibold text-ink">Registration</h3><p className="mt-0.5 text-sm text-ink-soft">The Register button on the event opens this link.</p></div>
-                                        <div className="grid gap-4 sm:grid-cols-2">
-                                            <div>
-                                                <Label htmlFor="registration_link" className="mb-1.5">Registration link</Label>
-                                                <Input id="registration_link" type="url" name="registration_link" value={formData.registration_link} onChange={handleInputChange} placeholder="https://forms.gle/..." />
-                                                <p className="mt-1.5 text-xs text-ink-mute">Google Form, website or any URL. Leave empty if there is no registration.</p>
-                                            </div>
-                                            <div>
-                                                <Label htmlFor="registration_status" className="mb-1.5">When is it open?</Label>
-                                                <Select value={formData.registration_status} onValueChange={(value) => setFormData({ ...formData, registration_status: value })}>
-                                                    <SelectTrigger id="registration_status"><SelectValue /></SelectTrigger>
-                                                    <SelectContent>
-                                                        {registrationOptions.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-                                                    </SelectContent>
-                                                </Select>
-                                                <p className="mt-1.5 text-xs text-ink-mute">{registrationOptions.find((o) => o.value === formData.registration_status)?.help}</p>
-                                            </div>
-                                        </div>
-                                        {['auto', 'open'].includes(formData.registration_status) && (
-                                            <div className="max-w-md">
-                                                <Label htmlFor="registration_closes_at" className="mb-1.5">Registration closes (optional)</Label>
-                                                <DateTimePicker id="registration_closes_at" name="registration_closes_at" withTime fallback={formData.start_at} value={formData.registration_closes_at} onChange={handleInputChange} />
-                                                <p className="mt-1.5 text-xs text-ink-mute">The Register button hides after this time. Leave empty to close when the event ends.</p>
-                                            </div>
-                                        )}
-                                        {!formData.registration_link && ['auto', 'open'].includes(formData.registration_status) && (
-                                            <p className="rounded-lg bg-sun/20 px-3 py-2 text-sm text-ink">No link yet, so no Register button will show.</p>
-                                        )}
-                                    </section>
-                                </div>
-
-                                <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-3">
-                                        <div><h3 className="text-base font-semibold text-ink">Poster *</h3><p className="mt-0.5 text-sm text-ink-soft">Portrait works best. Image, up to 2 MB.</p></div>
-                                        <Input type="file" onChange={handleFileChange} className="hidden" id="image-upload" accept="image/*" />
-                                        {formData.image_url ? (
-                                            <div className="relative">
-                                                <ImagePreview src={formData.image_url} alt="Event poster preview" size="aspect-[4/5] w-full bg-ink/5" fit="object-contain" />
-                                                <Button type="button" onClick={removeThumbnail} aria-label="Remove poster" className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-red-500 p-1 text-white hover:bg-red-600" size="icon">
-                                                    <X className="h-4 w-4" />
-                                                </Button>
-                                                <Label htmlFor="image-upload" className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-moss hover:underline">
-                                                    <ImageIcon className="h-4 w-4" /> Change poster
-                                                </Label>
-                                            </div>
-                                        ) : (
-                                            <Label id="image-upload-area" htmlFor="image-upload" data-invalid={!!errors.image} className="flex aspect-[4/5] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/15 bg-ink/[0.02] text-center transition-colors hover:border-moss hover:bg-moss-tint/30">
-                                                <ImageIcon className="h-8 w-8 text-ink-mute" />
-                                                <span className="text-sm font-medium text-ink">Upload poster</span>
-                                                <span className="text-xs text-ink-mute">Click to choose an image</span>
-                                            </Label>
-                                        )}
-                                        {errors.image && !formData.image_url && (
-                                            <FieldError id="image" message={errors.image} />
-                                        )}
-                                    </section>
-
-                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-3">
-                                        <div><h3 className="text-base font-semibold text-ink">Publish</h3></div>
-                                        <div>
-                                            <Label htmlFor="status" className="mb-1.5">Status</Label>
-                                            <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}>
-                                                <SelectTrigger id="status"><SelectValue placeholder="Select status" /></SelectTrigger>
-                                                <SelectContent>
-                                                    {statusOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
-                                                </SelectContent>
-                                            </Select>
-                                            <p className="mt-1.5 text-xs text-ink-mute">Drafts are hidden from the public site.</p>
-                                        </div>
-                                    </section>
-
-                                    {formData.is_featured && (
-                                        <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-3">
-                                            <div><h3 className="text-base font-semibold text-ink">Programme</h3></div>
-                                            <div>
-                                                <Label htmlFor="tagline" className="mb-1.5">Tagline</Label>
-                                                <Input id="tagline" name="tagline" value={formData.tagline} onChange={handleInputChange} placeholder="Entrepreneurs Meet for Idea Revamp, Innovation & Start-up at EMEA" />
-                                                <p className="mt-1.5 text-xs text-ink-mute">Shown under the programme name. Events, speakers and partners are managed in Programmes.</p>
-                                            </div>
-                                        </section>
-                                    )}
-
-                                    <div className="flex gap-3">
-                                        <Button type="submit" disabled={isSubmitting} className="flex-1">
-                                            {isSubmitting ? (editingEvent ? 'Saving...' : 'Creating...') : (editingEvent ? 'Save changes' : 'Create event')}
-                                        </Button>
-                                        <Button type="button" onClick={cancelEdit} variant="outline">Cancel</Button>
-                                    </div>
-                                </aside>
-                            </form>
+                            <EventForm
+                                key={editingEvent?.id ?? 'new'}
+                                event={editingEvent}
+                                onSaved={handleSaved}
+                                onCancel={cancelEdit}
+                            />
                         </TabsContent>
                     </Tabs>
                 </div>
