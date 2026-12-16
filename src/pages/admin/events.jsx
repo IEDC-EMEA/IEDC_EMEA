@@ -79,6 +79,7 @@ function Events() {
         image_url: null,
         is_featured: false, // featured programme, e.g. EMIRISE
         registration_status: 'auto', // auto, open, coming_soon, closed
+        registration_closes_at: '',
         tagline: '',
         parent_id: 'none' // programme this event belongs to
     });
@@ -95,6 +96,7 @@ function Events() {
         image_url: null,
         is_featured: false,
         registration_status: 'auto',
+        registration_closes_at: '',
         tagline: '',
         parent_id: 'none'
     };
@@ -202,6 +204,7 @@ function Events() {
                 image_url: editingEvent.image_url || null,
                 is_featured: Boolean(editingEvent.is_featured),
                 registration_status: editingEvent.registration_status || 'auto',
+                registration_closes_at: toLocalInput(editingEvent.registration_closes_at),
                 tagline: editingEvent.tagline || '',
                 parent_id: editingEvent.parent_id != null ? String(editingEvent.parent_id) : 'none'
             });
@@ -294,6 +297,8 @@ function Events() {
                 is_featured: formData.is_featured,
                 // Sent only when used, so saving still works before the programme-pages migration.
                 ...(formData.registration_status !== 'auto' || editingEvent?.registration_status ? { registration_status: formData.registration_status } : {}),
+                // Sent only when used, so saving still works before the close-date migration.
+                ...(formData.registration_closes_at || editingEvent?.registration_closes_at ? { registration_closes_at: formData.registration_closes_at ? new Date(formData.registration_closes_at).toISOString() : null } : {}),
                 ...(formData.is_featured && (formData.tagline.trim() || editingEvent?.tagline) ? { tagline: formData.tagline.trim() || null } : {}),
                 // Programmes are top level; map the select's string back to the real id type.
                 parent_id: formData.is_featured || formData.parent_id === 'none'
@@ -351,7 +356,7 @@ function Events() {
 
         } catch (error) {
             console.error("Error saving event: ", error);
-            const missingColumns = /is_featured|parent_id|registration_status|tagline/.test(error.message || '');
+            const missingColumns = /is_featured|parent_id|registration_status|registration_closes_at|tagline/.test(error.message || '');
             toast.error(missingColumns
                 ? "Database needs the programmes migration (supabase/migrations). Ask the site maintainer to run it."
                 : error.code === '23502'
@@ -769,6 +774,13 @@ function Events() {
                                                 <p className="mt-1.5 text-xs text-ink-mute">{registrationOptions.find((o) => o.value === formData.registration_status)?.help}</p>
                                             </div>
                                         </div>
+                                        {['auto', 'open'].includes(formData.registration_status) && (
+                                            <div className="max-w-md">
+                                                <Label htmlFor="registration_closes_at" className="mb-1.5">Registration closes (optional)</Label>
+                                                <DateTimePicker id="registration_closes_at" name="registration_closes_at" withTime fallback={formData.start_at} value={formData.registration_closes_at} onChange={handleInputChange} />
+                                                <p className="mt-1.5 text-xs text-ink-mute">The Register button hides after this time. Leave empty to close when the event ends.</p>
+                                            </div>
+                                        )}
                                         {!formData.registration_link && ['auto', 'open'].includes(formData.registration_status) && (
                                             <p className="rounded-lg bg-sun/20 px-3 py-2 text-sm text-ink">No link yet, so no Register button will show.</p>
                                         )}

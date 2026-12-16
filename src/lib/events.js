@@ -29,6 +29,9 @@ export function registrationState(event) {
   const phase = eventPhase(event);
   if (phase === "cancelled") return "closed";
   const mode = event.registration_status || "auto";
+  // A close date shuts registration by itself, unless the admin forced it "coming soon" or "closed".
+  const pastClose = event.registration_closes_at && new Date(event.registration_closes_at) <= new Date();
+  if (pastClose && (mode === "open" || mode === "auto")) return "closed";
   if (mode === "open") return "open";
   if (mode === "coming_soon") return "soon";
   if (mode === "closed") return "closed";
