@@ -656,275 +656,158 @@ function Events() {
 
                         {/* Add/Edit Event Tab */}
                         <TabsContent value="add" className="p-4 md:p-6">
-                            <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                                {editingEvent ? 'Edit Event' : 'Create New Event'}
-                            </h2>
-                            <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+                                <div className="space-y-6">
                                     <div>
-                                        <Label htmlFor="name" className="mb-1">
-                                            Event Name *
-                                        </Label>
-                                        <Input
-                                            type="text"
-                                            name="name"
-                                            value={formData.name}
-                                            onChange={handleInputChange}
-                                            placeholder="Enter event name"
-                                            required
-                                        />
+                                        <h2 className="font-display text-2xl text-ink">{editingEvent ? 'Edit event' : 'New event'}</h2>
+                                        <p className="mt-0.5 text-sm text-ink-soft">Fields marked * are required. Save as Draft to finish later.</p>
                                     </div>
-                                    <div>
-                                        <Label htmlFor="type" className="mb-1">
-                                            Event Type *
-                                        </Label>
-                                        <Select
-                                            value={formData.type}
-                                            onValueChange={(value) => setFormData({ ...formData, type: value })}
-                                            required
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select Event Type" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {eventTypes.map((type) => {
-                                                    const Icon = type.icon;
-                                                    return (
-                                                        <SelectItem key={type.value} value={type.value}>
-                                                            <div className="flex items-center gap-2">
-                                                                <Icon className="h-4 w-4" />
-                                                                {type.label}
-                                                            </div>
-                                                        </SelectItem>
-                                                    );
-                                                })}
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="start_at" className="mb-1">
-                                            Start Date & Time *
-                                        </Label>
-                                        <DateTimePicker
-                                            id="start_at"
-                                            name="start_at"
-                                            withTime
-                                            required
-                                            value={formData.start_at}
-                                            onChange={handleInputChange}
-                                        />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="end_at" className="mb-1">
-                                            End Date & Time *
-                                        </Label>
-                                        <DateTimePicker
-                                            id="end_at"
-                                            name="end_at"
-                                            withTime
-                                            required
-                                            fallback={formData.start_at}
-                                            value={formData.end_at}
-                                            onChange={handleInputChange}
-                                        />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="venue" className="mb-1">
-                                            Venue *
-                                        </Label>
-                                        <Input
-                                            type="text"
-                                            name="venue"
-                                            value={formData.venue}
-                                            onChange={handleInputChange}
-                                            placeholder="Enter venue or online platform"
-                                            required
-                                        />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="registration_link" className="mb-1">
-                                            Registration Link
-                                        </Label>
-                                        <Input
-                                            type="url"
-                                            name="registration_link"
-                                            value={formData.registration_link}
-                                            onChange={handleInputChange}
-                                            placeholder="Google Form, website or any registration URL"
-                                        />
-                                        <p className="text-xs text-gray-500 mt-1">The Register button opens this link while registration is open.</p>
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="registration_status" className="mb-1">
-                                            Registration
-                                        </Label>
-                                        <Select
-                                            value={formData.registration_status}
-                                            onValueChange={(value) => setFormData({ ...formData, registration_status: value })}
-                                        >
-                                            <SelectTrigger id="registration_status">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {registrationOptions.map((o) => (
-                                                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <p className="text-xs text-gray-500 mt-1">
-                                            {registrationOptions.find((o) => o.value === formData.registration_status)?.help}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="status" className="mb-1">
-                                            Status
-                                        </Label>
-                                        <Select
-                                            value={formData.status}
-                                            onValueChange={(value) => setFormData({ ...formData, status: value })}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select Status" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {statusOptions.map((option) => (
-                                                    <SelectItem key={option.value} value={option.value}>
-                                                        {option.label}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <p className="text-xs text-gray-500 mt-1">Drafts are hidden from the public site.</p>
-                                    </div>
+
+                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-4">
+                                        <div><h3 className="text-base font-semibold text-ink">Event details</h3><p className="mt-0.5 text-sm text-ink-soft">What people see first on the website.</p></div>
+                                        <div>
+                                            <Label htmlFor="name" className="mb-1.5">Event name *</Label>
+                                            <Input id="name" type="text" name="name" value={formData.name} onChange={handleInputChange} placeholder="e.g. Startup Bootcamp 2027" required />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="description" className="mb-1.5">Description *</Label>
+                                            <Textarea id="description" name="description" value={formData.description} onChange={handleInputChange} className="min-h-[140px]" placeholder="What happens, who it is for, what to bring..." rows="5" required />
+                                        </div>
+                                    </section>
+
+                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-4">
+                                        <div><h3 className="text-base font-semibold text-ink">When and where</h3></div>
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <div>
+                                                <Label htmlFor="start_at" className="mb-1.5">Starts *</Label>
+                                                <DateTimePicker id="start_at" name="start_at" withTime required value={formData.start_at} onChange={handleInputChange} />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="end_at" className="mb-1.5">Ends *</Label>
+                                                <DateTimePicker id="end_at" name="end_at" withTime required fallback={formData.start_at} value={formData.end_at} onChange={handleInputChange} />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="type" className="mb-1.5">Event type *</Label>
+                                                <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })} required>
+                                                    <SelectTrigger id="type"><SelectValue placeholder="Select event type" /></SelectTrigger>
+                                                    <SelectContent>
+                                                        {eventTypes.map((type) => {
+                                                            const Icon = type.icon;
+                                                            return (
+                                                                <SelectItem key={type.value} value={type.value}>
+                                                                    <div className="flex items-center gap-2"><Icon className="h-4 w-4" />{type.label}</div>
+                                                                </SelectItem>
+                                                            );
+                                                        })}
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="venue" className="mb-1.5">{formData.type === 'online' ? 'Platform *' : 'Venue *'}</Label>
+                                                <Input id="venue" type="text" name="venue" value={formData.venue} onChange={handleInputChange} placeholder={formData.type === 'online' ? 'e.g. Google Meet' : 'e.g. Seminar Hall, EMEA College'} required />
+                                            </div>
+                                        </div>
+                                    </section>
+
+                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-4">
+                                        <div><h3 className="text-base font-semibold text-ink">Registration</h3><p className="mt-0.5 text-sm text-ink-soft">The Register button on the event opens this link.</p></div>
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <div>
+                                                <Label htmlFor="registration_link" className="mb-1.5">Registration link</Label>
+                                                <Input id="registration_link" type="url" name="registration_link" value={formData.registration_link} onChange={handleInputChange} placeholder="https://forms.gle/..." />
+                                                <p className="mt-1.5 text-xs text-ink-mute">Google Form, website or any URL. Leave empty if there is no registration.</p>
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="registration_status" className="mb-1.5">When is it open?</Label>
+                                                <Select value={formData.registration_status} onValueChange={(value) => setFormData({ ...formData, registration_status: value })}>
+                                                    <SelectTrigger id="registration_status"><SelectValue /></SelectTrigger>
+                                                    <SelectContent>
+                                                        {registrationOptions.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
+                                                <p className="mt-1.5 text-xs text-ink-mute">{registrationOptions.find((o) => o.value === formData.registration_status)?.help}</p>
+                                            </div>
+                                        </div>
+                                        {!formData.registration_link && ['auto', 'open'].includes(formData.registration_status) && (
+                                            <p className="rounded-lg bg-sun/20 px-3 py-2 text-sm text-ink">No link yet, so no Register button will show.</p>
+                                        )}
+                                    </section>
                                 </div>
 
-                                <div className="rounded-md border border-gray-200 p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <label className="flex items-start gap-3 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            className="mt-1 h-4 w-4 rounded accent-moss"
-                                            checked={formData.is_featured}
-                                            onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked, parent_id: 'none' })}
-                                        />
-                                        <span>
-                                            <span className="block text-sm font-medium text-gray-900">Featured programme</span>
-                                            <span className="block text-xs text-gray-500">A flagship like EMIRISE. It gets a large block on the home and events pages, with its sub-events listed under it.</span>
-                                        </span>
-                                    </label>
-                                    {formData.is_featured && (
-                                        <div className="md:col-span-2">
-                                            <Label htmlFor="tagline" className="mb-1">Tagline</Label>
-                                            <Input
-                                                id="tagline"
-                                                name="tagline"
-                                                value={formData.tagline}
-                                                onChange={handleInputChange}
-                                                placeholder="Entrepreneurs Meet for Idea Revamp, Innovation & Start-up at EMEA"
-                                            />
-                                            <p className="text-xs text-gray-500 mt-1">Shown under the programme name. Sections, speakers and partners are managed in Programmes.</p>
-                                        </div>
-                                    )}
-                                    {!formData.is_featured && (
+                                <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-3">
+                                        <div><h3 className="text-base font-semibold text-ink">Poster *</h3><p className="mt-0.5 text-sm text-ink-soft">Portrait works best. Image, up to 2 MB.</p></div>
+                                        <Input type="file" onChange={handleFileChange} className="hidden" id="image-upload" accept="image/*" />
+                                        {formData.image_url ? (
+                                            <div className="relative">
+                                                <ImagePreview src={formData.image_url} alt="Event poster preview" size="aspect-[4/5] w-full bg-ink/5" fit="object-contain" />
+                                                <Button type="button" onClick={removeThumbnail} aria-label="Remove poster" className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-red-500 p-1 text-white hover:bg-red-600" size="icon">
+                                                    <X className="h-4 w-4" />
+                                                </Button>
+                                                <Label htmlFor="image-upload" className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-moss hover:underline">
+                                                    <ImageIcon className="h-4 w-4" /> Change poster
+                                                </Label>
+                                            </div>
+                                        ) : (
+                                            <Label htmlFor="image-upload" className="flex aspect-[4/5] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/15 bg-ink/[0.02] text-center transition-colors hover:border-moss hover:bg-moss-tint/30">
+                                                <ImageIcon className="h-8 w-8 text-ink-mute" />
+                                                <span className="text-sm font-medium text-ink">Upload poster</span>
+                                                <span className="text-xs text-ink-mute">Click to choose an image</span>
+                                            </Label>
+                                        )}
+                                    </section>
+
+                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-3">
+                                        <div><h3 className="text-base font-semibold text-ink">Publish</h3></div>
                                         <div>
-                                            <Label htmlFor="parent_id" className="mb-1">Part of programme</Label>
-                                            <Select
-                                                value={formData.parent_id}
-                                                onValueChange={(value) => setFormData({ ...formData, parent_id: value })}
-                                            >
-                                                <SelectTrigger id="parent_id">
-                                                    <SelectValue placeholder="None" />
-                                                </SelectTrigger>
+                                            <Label htmlFor="status" className="mb-1.5">Status</Label>
+                                            <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}>
+                                                <SelectTrigger id="status"><SelectValue placeholder="Select status" /></SelectTrigger>
                                                 <SelectContent>
-                                                    <SelectItem value="none">None (standalone event)</SelectItem>
-                                                    {programmes.map((p) => (
-                                                        <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>
-                                                    ))}
+                                                    {statusOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
                                                 </SelectContent>
                                             </Select>
-                                            {programmes.length === 0 && (
-                                                <p className="text-xs text-gray-500 mt-1">Mark an event as a featured programme first to group events under it.</p>
-                                            )}
+                                            <p className="mt-1.5 text-xs text-ink-mute">Drafts are hidden from the public site.</p>
                                         </div>
-                                    )}
-                                </div>
+                                    </section>
 
-                                <div>
-                                    <Label htmlFor="description" className="mb-1">
-                                        Description *
-                                    </Label>
-                                    <Textarea
-                                        id="description"
-                                        name="description"
-                                        value={formData.description}
-                                        onChange={handleInputChange}
-                                        className="min-h-[120px]"
-                                        placeholder="Describe your event..."
-                                        rows="4"
-                                        required
-                                    />
-                                </div>
+                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-3">
+                                        <div><h3 className="text-base font-semibold text-ink">Programme</h3></div>
+                                        <label className="flex cursor-pointer items-start gap-3">
+                                            <input type="checkbox" className="mt-1 h-4 w-4 rounded accent-moss" checked={formData.is_featured} onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked, parent_id: 'none' })} />
+                                            <span>
+                                                <span className="block text-sm font-medium text-ink">This is a featured programme</span>
+                                                <span className="block text-xs text-ink-mute">A flagship like EMIRISE. It gets a large block on the home and events pages, with its events listed under it.</span>
+                                            </span>
+                                        </label>
+                                        {formData.is_featured ? (
+                                            <div>
+                                                <Label htmlFor="tagline" className="mb-1.5">Tagline</Label>
+                                                <Input id="tagline" name="tagline" value={formData.tagline} onChange={handleInputChange} placeholder="Entrepreneurs Meet for Idea Revamp, Innovation & Start-up at EMEA" />
+                                                <p className="mt-1.5 text-xs text-ink-mute">Shown under the programme name. Sections, speakers and partners are managed in Programmes.</p>
+                                            </div>
+                                        ) : (
+                                            <div>
+                                                <Label htmlFor="parent_id" className="mb-1.5">Part of programme</Label>
+                                                <Select value={formData.parent_id} onValueChange={(value) => setFormData({ ...formData, parent_id: value })}>
+                                                    <SelectTrigger id="parent_id"><SelectValue placeholder="None" /></SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="none">None (standalone event)</SelectItem>
+                                                        {programmes.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
+                                                {programmes.length === 0 && <p className="mt-1.5 text-xs text-ink-mute">Mark an event as a featured programme first to group events under it.</p>}
+                                            </div>
+                                        )}
+                                    </section>
 
-                                <div>
-                                    <Label className="mb-1">
-                                        Event Poster * (Max 2MB)
-                                    </Label>
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <Input
-                                            type="file"
-                                            onChange={handleFileChange}
-                                            className="hidden"
-                                            id="image-upload"
-                                            accept="image/*"
-                                        />
-                                        <Label
-                                            htmlFor="image-upload"
-                                            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-ink/15 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-moss hover:bg-moss-tint/40"
-                                        >
-                                            <ImageIcon className="h-4 w-4" />
-                                            Upload Poster
-                                        </Label>
-                                        <span className="text-sm text-gray-500">
-                                            {thumbnail_img ? thumbnail_img.name : 'No file selected'}
-                                        </span>
+                                    <div className="flex gap-3">
+                                        <Button type="submit" disabled={isSubmitting} className="flex-1">
+                                            {isSubmitting ? (editingEvent ? 'Saving...' : 'Creating...') : (editingEvent ? 'Save changes' : 'Create event')}
+                                        </Button>
+                                        <Button type="button" onClick={cancelEdit} variant="outline">Cancel</Button>
                                     </div>
-                                    {formData.image_url && (
-                                        <div className="relative inline-block mt-2">
-                                            <ImagePreview
-                                                src={formData.image_url}
-                                                alt="Event poster preview"
-                                                size="h-32 w-48 object-cover rounded"
-                                            />
-                                            <Button
-                                                type="button"
-                                                onClick={removeThumbnail}
-                                                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 h-6 w-6 hover:bg-red-600"
-                                                size="icon"
-                                            >
-                                                <X className="h-4 w-4" />
-                                            </Button>
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="flex gap-3">
-                                    <Button
-                                        type="submit"
-                                        disabled={isSubmitting}
-                                        className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white px-6 py-2 rounded-md transition-colors flex items-center gap-2"
-                                    >
-                                        {isSubmitting
-                                            ? (editingEvent ? 'Updating...' : 'Creating...')
-                                            : (editingEvent ? 'Update Event' : 'Create Event')
-                                        }
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        onClick={cancelEdit}
-                                        variant="outline"
-                                    >
-                                        Cancel
-                                    </Button>
-                                </div>
+                                </aside>
                             </form>
                         </TabsContent>
                     </Tabs>

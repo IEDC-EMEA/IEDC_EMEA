@@ -10,6 +10,7 @@ export default function ImagePreview({
     alt = "Image",
     size = "h-40 w-40", // default size (Tailwind classes)
     modalSize = "max-w-3xl", // default modal max size
+    fit = "object-cover", // object-contain shows the whole image, for posters
 }) {
     const [open, setOpen] = useState(false);
 
@@ -21,7 +22,7 @@ export default function ImagePreview({
                     onDragStart={(e) => e.preventDefault()}
                     src={src}
                     alt={alt}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className={`h-full w-full ${fit} transition-transform duration-300 group-hover:scale-105`}
                 />
 
                 {/* Overlay + Button */}
