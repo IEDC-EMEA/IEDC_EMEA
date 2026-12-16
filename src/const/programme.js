@@ -9,8 +9,7 @@ export const emirise = {
 
 /**
  * Section templates an admin can add to a programme page. `kind` decides extra content:
- * speakers/partners/alumni show the people added for that edition, structure shows the
- * IEDC chart. Every section can carry a button link (registration, application, abstract...).
+ * speakers/partners/alumni show the people added for that edition. Every section can carry a button link (registration, application, abstract...).
  */
 export const sectionPresets = [
   { kind: "summit", title: "EMIRISE Summit", hint: "Annual entrepreneurs' summit details." },
@@ -21,7 +20,6 @@ export const sectionPresets = [
   { kind: "alumni", title: "Alumni Participation", hint: "Alumni taking part this year." },
   { kind: "iic", title: "Institution Innovation Council", hint: "About the Institution Innovation Council." },
   { kind: "abstract", title: "Abstract", hint: "Abstract details and submission link." },
-  { kind: "structure", title: "Structure of IEDC", hint: "Shows the IEDC structure chart. Add text above it if you like." },
   { kind: "custom", title: "New section", hint: "Anything else." },
 ];
 
@@ -42,13 +40,3 @@ export const registrationOptions = [
   { value: "coming_soon", label: "Coming soon", help: "Shows 'Registration opens soon'. No button." },
   { value: "closed", label: "Closed", help: "Shows 'Registration closed'. No button." },
 ];
-
-/** Structure of IEDC, as set by KSUM. */
-export const iedcStructure = {
-  top: ["KSUM", "Institution Innovation Council"],
-  committee: "IEDC Executive Committee",
-  nodal: "Nodal Officer",
-  lead: "IEDC Lead",
-  leads: ["Quality & Operations Lead", "Finance Lead", "Creative & Innovation Lead", "Technology Lead", "Branding & Marketing Lead", "Community Lead"],
-  base: "Interested students",
-};

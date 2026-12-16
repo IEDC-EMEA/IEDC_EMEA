@@ -41,12 +41,12 @@ export default function ImagePreview({
             {/* Modal */}
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent
-                    className={`p-0 border-0 shadow-sm ring-1 ring-ink/[0.06] ${modalSize}`}
+                    className={`w-fit p-0 border-0 bg-transparent shadow-none ${modalSize}`}
                 >
                     <img
                         src={src}
                         alt={alt}
-                        className="w-full h-auto object-contain rounded-md"
+                        className="mx-auto max-h-[85vh] w-auto max-w-full object-contain rounded-md"
                     />
                 </DialogContent>
             </Dialog>

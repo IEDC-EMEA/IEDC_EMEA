@@ -250,6 +250,10 @@ function Events() {
             toast.error('The end must be after the start.');
             return;
         }
+        if (!formData.image_url && !thumbnail_img) {
+            toast.error('Upload an event poster.');
+            return;
+        }
         setIsSubmitting(true);
 
         try {
@@ -333,7 +337,9 @@ function Events() {
             const missingColumns = /is_featured|parent_id|registration_status|tagline/.test(error.message || '');
             toast.error(missingColumns
                 ? "Database needs the programmes migration (supabase/migrations). Ask the site maintainer to run it."
-                : error.message || "Failed to save event");
+                : error.code === '23502'
+                    ? 'A required field is empty. Check the form and try again.'
+                    : "Could not save the event. Try again.");
         } finally {
             setIsSubmitting(false);
         }
@@ -860,7 +866,7 @@ function Events() {
 
                                 <div>
                                     <Label className="mb-1">
-                                        Event Poster (Max 2MB)
+                                        Event Poster * (Max 2MB)
                                     </Label>
                                     <div className="flex items-center gap-2 mb-2">
                                         <Input
