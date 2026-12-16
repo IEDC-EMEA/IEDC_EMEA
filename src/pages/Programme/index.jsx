@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, Share2 } from "lucide-react";
+import { ArrowLeft, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
 import { canRegister, eventPhase, formatDateTime, formatRange, phaseLabel, typeLabel } from "@/lib/events";
-import { sectionPeopleKind } from "@/const/programme";
+import { peopleKinds } from "@/const/programme";
 import { EmptyBlock } from "@/components/site/Layout";
 import { EventRow, PhaseTag, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
@@ -45,18 +45,6 @@ export function Facts({ event }) {
   );
 }
 
-export function SectionButton({ section, className = "btn-moss mt-6 inline-flex" }) {
-  if (!section.link_url) return null;
-  const label = section.link_label?.trim() || "Open";
-  return section.link_url.startsWith("/") ? (
-    <Link to={section.link_url} className={className}>{label} <ArrowUpRight size={15} aria-hidden /></Link>
-  ) : (
-    <a href={section.link_url} target="_blank" rel="noopener noreferrer" className={className}>
-      {label} <ArrowUpRight size={15} aria-hidden />
-    </a>
-  );
-}
-
 function Initials({ name }) {
   const letters = (name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
   return <span className="font-display text-3xl text-ink-mute">{letters}</span>;
@@ -95,37 +83,31 @@ export function People({ list, kind }) {
   );
 }
 
-function Section({ section, people }) {
-  const peopleKind = sectionPeopleKind[section.kind];
-  const list = peopleKind ? people.filter((p) => p.kind === peopleKind) : [];
-  const empty = !section.body?.trim() && !list.length && !section.link_url;
-  return (
-    <Reveal as="section" id={`s-${section.id}`} className="scroll-mt-28 rounded-3xl bg-surface p-6 ring-1 ring-ink/[0.06] md:p-10">
-      <h2 className="font-display text-3xl leading-tight md:text-4xl">{section.title}</h2>
-      {section.body?.trim() && <p className="mt-4 max-w-3xl whitespace-pre-line text-ink-soft">{section.body}</p>}
-      {empty && <p className="mt-4 text-ink-mute">Details coming soon.</p>}
-      {peopleKind && <People list={list} kind={peopleKind} />}
-      <SectionButton section={section} />
-    </Reveal>
-  );
+/** One headed list per kind of person that has entries: speakers, partners, alumni. Empty kinds are skipped. */
+export function PeopleGroups({ people }) {
+  return peopleKinds.map((k) => {
+    const list = people.filter((p) => p.kind === k.value);
+    if (!list.length) return null;
+    return (
+      <Reveal as="section" key={k.value} id={`p-${k.value}`} className="scroll-mt-28 rounded-3xl bg-surface p-6 ring-1 ring-ink/[0.06] md:p-10">
+        <h2 className="font-display text-3xl leading-tight md:text-4xl">{k.heading}</h2>
+        <People list={list} kind={k.value} />
+      </Reveal>
+    );
+  });
 }
 
 /**
  * Page for a featured programme (e.g. EMIRISE): header with registration status,
- * admin-managed sections, people lists and the events inside it.
+ * people lists (speakers, partners, alumni) and the events inside it.
  * `editionHref` builds the link for each year; it differs between /emirise and /event/:id.
  */
 export default function ProgrammePage({ event, all, editionHref }) {
-  const sectionsQ = useSupabaseQuery(
-    (supabase) => supabase.from("event_sections").select("*").eq("event_id", event.id).eq("visible", true).order("sort"),
-    [event.id],
-  );
   const peopleQ = useSupabaseQuery(
     (supabase) => supabase.from("event_people").select("*").eq("event_id", event.id).order("sort"),
     [event.id],
   );
-  // If the content tables are missing the page still shows the event itself.
-  const sections = sectionsQ.data || [];
+  // If the people table is missing the page still shows the event itself.
   const people = peopleQ.data || [];
 
   const children = all
@@ -196,28 +178,7 @@ export default function ProgrammePage({ event, all, editionHref }) {
         </nav>
       )}
 
-      {(sections.length > 0 || children.length > 0) && (
-        <nav aria-label="On this page" className="shell mt-10 flex flex-wrap gap-2">
-          {sections.map((s) => (
-            <a key={s.id} href={`#s-${s.id}`} className="rounded-full border border-ink/15 px-3.5 py-1.5 text-sm text-ink-soft transition-colors hover:border-moss hover:text-ink">
-              {s.title}
-            </a>
-          ))}
-          {children.length > 0 && (
-            <a href="#schedule" className="rounded-full border border-ink/15 px-3.5 py-1.5 text-sm text-ink-soft transition-colors hover:border-moss hover:text-ink">
-              Events & registration
-            </a>
-          )}
-        </nav>
-      )}
-
-      {sections.length > 0 && (
-        <div className="shell mt-8 space-y-6">
-          {sections.map((s) => (
-            <Section key={s.id} section={s} people={people} />
-          ))}
-        </div>
-      )}
+      {people.length > 0 && <div className="shell mt-12 space-y-6"><PeopleGroups people={people} /></div>}
 
       <section id="schedule" className="shell mt-20 scroll-mt-24">
         <div className="border-t border-ink pt-5">
