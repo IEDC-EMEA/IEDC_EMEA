@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -47,38 +48,51 @@ export function Facts({ event }) {
 
 function Initials({ name }) {
   const letters = (name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
-  return <span className="font-display text-3xl text-ink-mute">{letters}</span>;
+  return <span className="font-display text-4xl text-moss">{letters}</span>;
+}
+
+/** Photo (or initials when there is none). With an "about" text, hover, focus or a tap shows it over the card. */
+function PersonCard({ person: p, logos }) {
+  const [open, setOpen] = useState(false);
+  const about = p.description?.trim();
+  const media = p.image_url ? (
+    <img src={p.image_url} alt="" loading="lazy" className={`h-full w-full ${logos ? "object-contain" : "object-cover object-[center_18%]"}`} />
+  ) : (
+    <Initials name={p.name} />
+  );
+  const frame = `relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl ${logos ? "bg-surface p-4 ring-1 ring-ink/[0.06]" : p.image_url ? "bg-paper-deep" : "bg-moss-tint"}`;
+  const label = (
+    <>
+      <p className="mt-3 font-medium leading-snug">{p.name}</p>
+      {p.role && <p className="text-sm text-ink-soft">{p.role}</p>}
+    </>
+  );
+
+  if (about) {
+    return (
+      <div className="group">
+        <button type="button" aria-expanded={open} aria-label={`About ${p.name}`} onClick={() => setOpen((o) => !o)} className={`${frame} text-left`}>
+          {media}
+          <span className={`absolute inset-0 overflow-y-auto bg-moss-deep/95 p-4 text-sm leading-relaxed text-paper transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 ${open ? "opacity-100" : "opacity-0"}`}>
+            {about}
+          </span>
+        </button>
+        {label}
+        {p.link_url && <a href={p.link_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-moss underline">Visit</a>}
+      </div>
+    );
+  }
+  const inner = <><div className={frame}>{media}</div>{label}</>;
+  return p.link_url ? <a href={p.link_url} target="_blank" rel="noopener noreferrer" className="block hover:opacity-90">{inner}</a> : <div>{inner}</div>;
 }
 
 export function People({ list, kind }) {
   if (!list.length) return null;
-  const logos = kind === "partner";
   return (
-    <Stagger className={`mt-8 grid gap-4 ${logos ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`}>
-      {list.map((p) => {
-        const inner = (
-          <>
-            <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-2xl ${logos ? "bg-surface p-4 ring-1 ring-ink/[0.06]" : "bg-paper-deep"}`}>
-              {p.image_url ? (
-                <img src={p.image_url} alt="" loading="lazy" className={`h-full w-full ${logos ? "object-contain" : "object-cover object-[center_18%]"}`} />
-              ) : (
-                <Initials name={p.name} />
-              )}
-            </div>
-            <p className="mt-3 font-medium leading-snug">{p.name}</p>
-            {p.role && <p className="text-sm text-ink-soft">{p.role}</p>}
-          </>
-        );
-        return (
-          <StaggerItem key={p.id}>
-            {p.link_url ? (
-              <a href={p.link_url} target="_blank" rel="noopener noreferrer" className="block hover:opacity-90">{inner}</a>
-            ) : (
-              inner
-            )}
-          </StaggerItem>
-        );
-      })}
+    <Stagger className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {list.map((p) => (
+        <StaggerItem key={p.id}><PersonCard person={p} logos={kind === "partner"} /></StaggerItem>
+      ))}
     </Stagger>
   );
 }

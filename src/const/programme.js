@@ -9,9 +9,9 @@ export const emirise = {
 
 /** Headings for the people lists on the public page. */
 export const peopleKinds = [
-  { value: "speaker", label: "Speakers", heading: "Our speakers", roleHint: "Founder, Acme Ltd" },
-  { value: "partner", label: "Industry partners", heading: "Industry partners", roleHint: "Sponsor, mentor partner..." },
-  { value: "alumni", label: "Alumni", heading: "Alumni taking part", roleHint: "Batch, current company" },
+  { value: "speaker", label: "Guest / speaker", heading: "Guests & speakers", roleHint: "Founder, Acme Ltd" },
+  { value: "partner", label: "Industry partner", heading: "Industry partners", roleHint: "Sponsor, mentor partner..." },
+  { value: "alumni", label: "Alumni", heading: "Alumni", roleHint: "Batch, current company" },
 ];
 
 export const registrationOptions = [

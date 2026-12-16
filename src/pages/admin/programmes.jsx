@@ -8,6 +8,7 @@ import { formatDay, registrationLabel, registrationState } from "@/lib/events";
 import { peopleKinds, registrationOptions } from "@/const/programme";
 import { Button } from "@/components2/ui/button";
 import { Input } from "@/components2/ui/input";
+import { Textarea } from "@/components2/ui/textarea";
 import { Label } from "@/components2/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components2/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components2/ui/tabs";
@@ -24,7 +25,7 @@ import {
 } from "@/components2/ui/alert-dialog";
 
 const missingTables = (error) => /event_sections|event_people|relation .* does not exist/i.test(error?.message || "");
-const emptyPerson = { kind: "speaker", name: "", role: "", link_url: "", image_url: null };
+const emptyPerson = { kind: "speaker", name: "", role: "", description: "", link_url: "", image_url: null };
 
 /** Reusable delete confirmation. */
 function ConfirmDelete({ open, onOpenChange, title, onConfirm }) {
@@ -74,13 +75,13 @@ function EventsTab({ programme, events }) {
 }
 
 function PeopleTab({ eventId, people, reload }) {
-  const [kind, setKind] = useState("speaker");
+  const [filter, setFilter] = useState("all");
   const [editing, setEditing] = useState(null);
   const [file, setFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const [toDelete, setToDelete] = useState(null);
-  const list = people.filter((p) => p.kind === kind);
-  const meta = peopleKinds.find((k) => k.value === kind);
+  const list = filter === "all" ? people : people.filter((p) => p.kind === filter);
+  const metaOf = (k) => peopleKinds.find((x) => x.value === k);
 
   const pick = (e) => {
     const f = e.target.files?.[0];
@@ -100,6 +101,8 @@ function PeopleTab({ eventId, people, reload }) {
         kind: editing.kind,
         name: editing.name.trim(),
         role: editing.role?.trim() || null,
+        // Sent only when used, so saving still works before the description migration.
+        ...(editing.description?.trim() || editing.had_description ? { description: editing.description?.trim() || null } : {}),
         link_url: editing.link_url?.trim() || null,
         image_url,
       };
@@ -129,25 +132,25 @@ function PeopleTab({ eventId, people, reload }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl bg-paper-deep p-1" role="tablist" aria-label="People type">
-          {peopleKinds.map((k) => (
+        <div className="inline-flex flex-wrap rounded-xl bg-paper-deep p-1" role="tablist" aria-label="Filter by type">
+          {[{ value: "all", label: "Everyone" }, ...peopleKinds].map((k) => (
             <button
               key={k.value}
               type="button"
               role="tab"
-              aria-selected={kind === k.value}
-              onClick={() => setKind(k.value)}
-              className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${kind === k.value ? "bg-surface shadow-sm" : "text-ink-soft hover:text-ink"}`}
+              aria-selected={filter === k.value}
+              onClick={() => setFilter(k.value)}
+              className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${filter === k.value ? "bg-surface shadow-sm" : "text-ink-soft hover:text-ink"}`}
             >
-              {k.label} · {people.filter((p) => p.kind === k.value).length}
+              {k.label} · {k.value === "all" ? people.length : people.filter((p) => p.kind === k.value).length}
             </button>
           ))}
         </div>
-        <Button onClick={() => { setFile(null); setEditing({ ...emptyPerson, kind }); }}><Plus className="h-4 w-4" /> Add</Button>
+        <Button onClick={() => { setFile(null); setEditing({ ...emptyPerson, kind: filter === "all" ? "speaker" : filter }); }}><Plus className="h-4 w-4" /> Add person</Button>
       </div>
 
       {list.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink-soft">Nobody added under {meta.label.toLowerCase()} yet. They show on the page in the matching section.</p>
+        <p className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink-soft">Nobody added yet. Guests, speakers, partners and alumni show on the programme page, grouped by type.</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((p) => (
@@ -158,8 +161,9 @@ function PeopleTab({ eventId, people, reload }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{p.name}</p>
                 <p className="truncate text-sm text-ink-soft">{p.role || "No role"}</p>
+                <span className="mt-1 inline-block rounded-full bg-paper-deep px-2 py-0.5 text-xs text-ink-soft">{metaOf(p.kind)?.label}</span>
               </div>
-              <Button variant="ghost" size="icon" aria-label={`Edit ${p.name}`} onClick={() => { setFile(null); setEditing({ ...p, role: p.role || "", link_url: p.link_url || "" }); }}><Pencil className="h-4 w-4" /></Button>
+              <Button variant="ghost" size="icon" aria-label={`Edit ${p.name}`} onClick={() => { setFile(null); setEditing({ ...p, had_description: Boolean(p.description), role: p.role || "", description: p.description || "", link_url: p.link_url || "" }); }}><Pencil className="h-4 w-4" /></Button>
               <Button variant="ghost" size="icon" aria-label={`Remove ${p.name}`} onClick={() => setToDelete(p)}><Trash2 className="h-4 w-4 text-signal" /></Button>
             </li>
           ))}
@@ -171,17 +175,30 @@ function PeopleTab({ eventId, people, reload }) {
           {editing && (
             <>
               <SheetHeader>
-                <SheetTitle>{editing.id ? "Edit" : "Add"} {peopleKinds.find((k) => k.value === editing.kind)?.label.toLowerCase().replace(/s$/, "")}</SheetTitle>
-                <SheetDescription>Photos are resized and compressed automatically.</SheetDescription>
+                <SheetTitle>{editing.id ? "Edit person" : "Add person"}</SheetTitle>
+                <SheetDescription>Only the name is required. Photos are resized and compressed automatically.</SheetDescription>
               </SheetHeader>
               <form onSubmit={save} className="mt-6 space-y-4">
+                <div>
+                  <Label htmlFor="p-kind">Type</Label>
+                  <Select value={editing.kind} onValueChange={(v) => setEditing({ ...editing, kind: v })}>
+                    <SelectTrigger id="p-kind" className="mt-1"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {peopleKinds.map((k) => <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div>
                   <Label htmlFor="p-name">Name *</Label>
                   <Input id="p-name" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} required />
                 </div>
                 <div>
                   <Label htmlFor="p-role">Role / organisation</Label>
-                  <Input id="p-role" value={editing.role} onChange={(e) => setEditing({ ...editing, role: e.target.value })} placeholder={meta.roleHint} />
+                  <Input id="p-role" value={editing.role} onChange={(e) => setEditing({ ...editing, role: e.target.value })} placeholder={metaOf(editing.kind)?.roleHint} />
+                </div>
+                <div>
+                  <Label htmlFor="p-desc">About (optional)</Label>
+                  <Textarea id="p-desc" rows={4} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} placeholder="A short line or two. Visitors see it when they hover over or tap the card." />
                 </div>
                 <div>
                   <Label htmlFor="p-link">Link (optional)</Label>
@@ -343,7 +360,7 @@ export default function AdminProgrammes() {
       <Tabs defaultValue="events">
         <TabsList className="w-full max-w-md">
           <TabsTrigger value="events" className="flex-1">Events</TabsTrigger>
-          <TabsTrigger value="people" className="flex-1">Speakers & partners</TabsTrigger>
+          <TabsTrigger value="people" className="flex-1">Guests & partners</TabsTrigger>
         </TabsList>
         <TabsContent value="events" className="mt-6">
           <EventsTab key={event.id} programme={event} events={children} />
