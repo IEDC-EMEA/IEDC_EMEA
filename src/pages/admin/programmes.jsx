@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ExternalLink, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/createClient";
 import { uploadImage } from "@/lib/images";
 import { formatDay, registrationLabel, registrationState } from "@/lib/events";
@@ -44,18 +44,18 @@ function ConfirmDelete({ open, onOpenChange, title, onConfirm }) {
   );
 }
 
-/** The events that belong to this programme. They are created and edited under Events. */
+const toEvents = (query, programmeId) => `/dashboard/events?${query}&back=${encodeURIComponent(`/dashboard/programmes?p=${programmeId}`)}`;
+
+/** The events that belong to this programme. They open in the event form and come back here after saving. */
 function EventsTab({ programme, events }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-sm text-ink-soft">
-          These events appear on the programme page. To add one, create an event and choose {programme.name} under “Part of programme”.
-        </p>
-        <Button asChild><Link to="/dashboard/events?new=1"><Plus className="h-4 w-4" /> Add event</Link></Button>
+        <p className="max-w-2xl text-sm text-ink-soft">These events appear on the {programme.name} page.</p>
+        <Button asChild><Link to={toEvents(`new=1&programme=${programme.id}`, programme.id)}><Plus className="h-4 w-4" /> Add event</Link></Button>
       </div>
       {events.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink-soft">No events in this programme yet.</p>
+        <p className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink-soft">No events in this programme yet. Add the first one.</p>
       ) : (
         <ul className="grid gap-3 xl:grid-cols-2">
           {events.map((e) => (
@@ -64,7 +64,7 @@ function EventsTab({ programme, events }) {
                 <p className="truncate font-medium">{e.name}{e.status === "draft" && <span className="ml-2 rounded-full bg-sun/30 px-2 py-0.5 text-xs">Draft</span>}</p>
                 <p className="text-sm text-ink-soft">{e.start_at ? formatDay(e.start_at) : "No date"}</p>
               </div>
-              <Button variant="outline" asChild><Link to="/dashboard/events">Edit</Link></Button>
+              <Button variant="outline" asChild><Link to={toEvents(`edit=${e.id}`, programme.id)}><Pencil className="h-4 w-4" /> Edit</Link></Button>
             </li>
           ))}
         </ul>
@@ -213,20 +213,65 @@ function PeopleTab({ eventId, people, reload }) {
   );
 }
 
-/** Admin page for programme pages such as EMIRISE: pick a year, then manage its registration status, events and speakers. */
+/** Every programme (featured event), newest first. Open one to manage its events, speakers and registration. */
+function ProgrammeList({ editions, counts, open }) {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-2xl text-sm text-ink-soft">A programme is a flagship like EMIRISE. Each year or edition is its own programme, with its own events, speakers and registration.</p>
+        <Button asChild><Link to="/dashboard/events?new=1&featured=1&back=%2Fdashboard%2Fprogrammes"><Plus className="h-4 w-4" /> New programme</Link></Button>
+      </div>
+      {editions.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-ink/20 p-10 text-center text-sm text-ink-soft">No programmes yet. Create the first one.</p>
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {editions.map((e) => {
+            const state = registrationState(e);
+            return (
+              <li key={e.id}>
+                <button type="button" onClick={() => open(e.id)} className="flex w-full items-center gap-4 rounded-2xl bg-surface p-4 text-left ring-1 ring-ink/[0.06] transition-shadow hover:shadow-md">
+                  <span className="flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-paper-deep text-ink-mute">
+                    {e.image_url ? <img src={e.image_url} alt="" className="h-full w-full object-cover" /> : <ImageIcon className="h-5 w-5" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{e.name}</span>
+                    <span className="block text-sm text-ink-soft">{e.start_at ? formatDay(e.start_at) : "No date"} · {counts[e.id] || 0} events</span>
+                    <span className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                      <span className={`rounded-full px-2 py-0.5 ${e.status === "published" ? "bg-moss-tint text-moss-deep" : "bg-sun/30"}`}>{e.status === "published" ? "Live" : e.status === "draft" ? "Draft" : "Cancelled"}</span>
+                      {state !== "none" && <span className="rounded-full bg-paper-deep px-2 py-0.5">{registrationLabel[state]}</span>}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Admin page for programmes such as EMIRISE: the list of programmes, then one programme's registration, events and speakers. */
 export default function AdminProgrammes() {
+  const [params, setParams] = useSearchParams();
+  const eventId = params.get("p") || "";
   const [editions, setEditions] = useState(null);
-  const [eventId, setEventId] = useState("");
+  const [counts, setCounts] = useState({});
   const [children, setChildren] = useState([]);
   const [people, setPeople] = useState([]);
   const [tablesMissing, setTablesMissing] = useState(false);
   const event = editions?.find((e) => String(e.id) === eventId);
 
   const loadEditions = useCallback(async () => {
-    const { data, error } = await supabase.from("events").select("*").eq("is_featured", true).order("start_at", { ascending: false });
-    if (error) return toast.error("Couldn’t load programmes. Has the programmes migration been run?");
-    setEditions(data || []);
-    setEventId((cur) => cur || (data?.[0] ? String(data[0].id) : ""));
+    const [f, c] = await Promise.all([
+      supabase.from("events").select("*").eq("is_featured", true).order("start_at", { ascending: false }),
+      supabase.from("events").select("id,parent_id").not("parent_id", "is", null),
+    ]);
+    if (f.error) return toast.error("Couldn’t load programmes. Has the programmes migration been run?");
+    setEditions(f.data || []);
+    const n = {};
+    (c.data || []).forEach((r) => { n[r.parent_id] = (n[r.parent_id] || 0) + 1; });
+    setCounts(n);
   }, []);
 
   const loadContent = useCallback(async () => {
@@ -250,84 +295,63 @@ export default function AdminProgrammes() {
     loadEditions();
   };
 
-  if (!editions) return <p className="text-ink-soft">Loading...</p>;
+  if (!editions) return <div role="status" aria-label="Loading" className="grid gap-4 md:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-ink/[0.07]" />)}</div>;
+  if (!event) return <ProgrammeList editions={editions} counts={counts} open={(id) => setParams({ p: String(id) })} />;
 
-  if (editions.length === 0) {
-    return (
-      <div className="max-w-xl rounded-2xl bg-surface p-8 ring-1 ring-ink/[0.06]">
-        <h2 className="font-display text-2xl">No programmes yet</h2>
-        <p className="mt-2 text-ink-soft">A programme is a featured event, like EMIRISE 2026. Create the event, tick “Featured programme”, and it appears here.</p>
-        <Button asChild className="mt-5"><Link to="/dashboard/events?new=1">Create an event</Link></Button>
-      </div>
-    );
-  }
-
-  const state = event ? registrationState(event) : "none";
+  const state = registrationState(event);
 
   return (
     <div className="space-y-6">
+      <Button variant="ghost" onClick={() => setParams({})} className="-ml-3"><ArrowLeft className="h-4 w-4" /> All programmes</Button>
       <section className="rounded-2xl bg-surface p-6 ring-1 ring-ink/[0.06]">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <Label htmlFor="edition">Programme / year</Label>
-            <Select value={eventId} onValueChange={setEventId}>
-              <SelectTrigger id="edition" className="mt-1 w-72"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {editions.map((e) => (
-                  <SelectItem key={e.id} value={String(e.id)}>{e.name}{e.start_at ? ` · ${formatDay(e.start_at)}` : ""}{e.status === "draft" ? " (draft)" : ""}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <h2 className="font-display text-2xl">{event.name}</h2>
+            <p className="text-sm text-ink-soft">{event.start_at ? formatDay(event.start_at) : "No date"}{event.status === "draft" ? " · Draft, not on the website" : ""}</p>
           </div>
-          {event && (
-            <div className="flex gap-2">
-              <Button variant="outline" asChild><Link to="/dashboard/events">Edit event details</Link></Button>
-              <Button variant="outline" asChild><a href={`/event/${event.id}`} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> View page</a></Button>
-            </div>
-          )}
+          <div className="flex gap-2">
+            <Button variant="outline" asChild><Link to={toEvents(`edit=${event.id}`, event.id)}><Pencil className="h-4 w-4" /> Edit programme details</Link></Button>
+            <Button variant="outline" asChild><a href={`/event/${event.id}`} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> View page</a></Button>
+          </div>
         </div>
 
-        {event && (
-          <div className="mt-6 grid gap-6 border-t border-ink/10 pt-6 md:grid-cols-2">
-            <div>
-              <Label htmlFor="reg-status">Registration</Label>
-              <Select value={event.registration_status || "auto"} onValueChange={setRegistration}>
-                <SelectTrigger id="reg-status" className="mt-1"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {registrationOptions.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <p className="mt-1 text-xs text-ink-soft">{registrationOptions.find((o) => o.value === (event.registration_status || "auto"))?.help}</p>
-            </div>
-            <div className="text-sm">
-              <p className="label">Visitors see</p>
-              <p className="mt-1 font-medium">{state === "none" ? "No registration notice" : registrationLabel[state]}</p>
-              <p className="mt-1 text-ink-soft">
-                {event.registration_link ? <>Registration link: <a className="underline" href={event.registration_link} target="_blank" rel="noopener noreferrer">{event.registration_link}</a></> : "No registration link set. Add one under Edit event details."}
-              </p>
-            </div>
+        <div className="mt-6 grid gap-6 border-t border-ink/10 pt-6 md:grid-cols-2">
+          <div>
+            <Label htmlFor="reg-status">Registration</Label>
+            <Select value={event.registration_status || "auto"} onValueChange={setRegistration}>
+              <SelectTrigger id="reg-status" className="mt-1"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {registrationOptions.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <p className="mt-1 text-xs text-ink-soft">{registrationOptions.find((o) => o.value === (event.registration_status || "auto"))?.help}</p>
           </div>
-        )}
+          <div className="text-sm">
+            <p className="label">Visitors see</p>
+            <p className="mt-1 font-medium">{state === "none" ? "No registration notice" : registrationLabel[state]}</p>
+            <p className="mt-1 text-ink-soft">
+              {event.registration_link ? <>Registration link: <a className="underline" href={event.registration_link} target="_blank" rel="noopener noreferrer">{event.registration_link}</a></> : "No registration link set. Add one under Edit programme details."}
+            </p>
+          </div>
+        </div>
       </section>
 
       {tablesMissing && (
         <p className="rounded-xl bg-sun/30 px-4 py-3 text-sm">Speakers and partners need the programme pages migration: run <code>supabase/migrations/20261214_programme_pages.sql</code> in the Supabase SQL Editor.</p>
       )}
 
-      {event && (
-        <Tabs defaultValue="events">
-          <TabsList className="w-full max-w-md">
-            <TabsTrigger value="events" className="flex-1">Events</TabsTrigger>
-            <TabsTrigger value="people" className="flex-1">Speakers & partners</TabsTrigger>
-          </TabsList>
-          <TabsContent value="events" className="mt-6">
-            <EventsTab key={event.id} programme={event} events={children} />
-          </TabsContent>
-          <TabsContent value="people" className="mt-6">
-            <PeopleTab key={event.id} eventId={event.id} people={people} reload={loadContent} />
-          </TabsContent>
-        </Tabs>
-      )}
+      <Tabs defaultValue="events">
+        <TabsList className="w-full max-w-md">
+          <TabsTrigger value="events" className="flex-1">Events</TabsTrigger>
+          <TabsTrigger value="people" className="flex-1">Speakers & partners</TabsTrigger>
+        </TabsList>
+        <TabsContent value="events" className="mt-6">
+          <EventsTab key={event.id} programme={event} events={children} />
+        </TabsContent>
+        <TabsContent value="people" className="mt-6">
+          <PeopleTab key={event.id} eventId={event.id} people={people} reload={loadContent} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

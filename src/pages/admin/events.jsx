@@ -1,6 +1,6 @@
 import { compressImage, IMAGE_CACHE_SECONDS } from "@/lib/images";
-import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Calendar, Clock, MapPin, Plus, Trash2, Image as ImageIcon, Edit, X, Eye, EyeOff, Link, CheckCircle, XCircle, Globe, Building, Smartphone } from 'lucide-react';
 import { supabase } from '@/lib/createClient';
 import { toast } from 'sonner';
@@ -49,6 +49,11 @@ function FieldError({ id, message }) {
 function Events() {
     const [events, setEvents] = useState([]);
     const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
+    // The Programmes page opens this form with: ?edit=ID, or ?new=1&programme=ID (an event inside it),
+    // or ?new=1&featured=1 (a new programme). `back` is where Save and Cancel return to.
+    const back = searchParams.get('back');
+    const done = useRef(false);
     // Dashboard "New event" links here with ?new=1 to open the form directly.
     const [activeTab, setActiveTab] = useState(searchParams.get("new") ? "add" : "view");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -64,8 +69,6 @@ function Events() {
     const [sheetOpen, setSheetOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [statusFilter, setStatusFilter] = useState('all');
-    // all | flagship | standalone | p:<programme id> (a flagship and the events under it)
-    const [kindFilter, setKindFilter] = useState('all');
 
     const [formData, setFormData] = useState({
         name: '',
@@ -188,6 +191,23 @@ function Events() {
     useEffect(() => {
         fetchEvents();
     }, []);
+
+    // Programmes page: start a new programme or a new event inside one.
+    useEffect(() => {
+        const programme = searchParams.get('programme');
+        if (programme) setFormData((f) => ({ ...f, parent_id: programme }));
+        if (searchParams.get('featured')) setFormData((f) => ({ ...f, is_featured: true }));
+    }, []);
+
+    // Programmes page: open an existing event straight in the edit form.
+    useEffect(() => {
+        const id = searchParams.get('edit');
+        if (!id || done.current || events.length === 0) return;
+        const found = events.find((ev) => String(ev.id) === id);
+        if (found) { done.current = true; setEditingEvent(found); }
+    }, [events]);
+
+    const leave = () => { if (back) navigate(back); };
 
     // Set form data when editing an event
     useEffect(() => {
@@ -353,6 +373,7 @@ function Events() {
             setThumbnail_Img(null);
             setEditingEvent(null);
             setActiveTab("view");
+            leave();
 
         } catch (error) {
             console.error("Error saving event: ", error);
@@ -463,6 +484,7 @@ function Events() {
         setFormData({ ...initialFormData });
         setThumbnail_Img(null);
         setActiveTab("view");
+        leave();
     };
 
     const getTypeIcon = (type) => {
@@ -475,15 +497,9 @@ function Events() {
         return typeObj ? typeObj.label : 'Online';
     };
 
-    const programmes = events.filter((ev) => ev.is_featured && ev.id !== editingEvent?.id);
-    const programmeName = (id) => events.find((ev) => ev.id === id)?.name;
-    const programmeId = kindFilter.startsWith('p:') ? kindFilter.slice(2) : null;
-    const visibleEvents = events.filter((ev) =>
-        (statusFilter === 'all' || ev.status === statusFilter) &&
-        (kindFilter === 'all' ||
-            (kindFilter === 'flagship' && ev.is_featured) ||
-            (kindFilter === 'standalone' && !ev.is_featured && ev.parent_id == null) ||
-            (programmeId !== null && (String(ev.id) === programmeId || String(ev.parent_id) === programmeId))));
+    // Programmes and the events inside them are managed under Programmes, so this list is standalone events only.
+    const standalone = events.filter((ev) => !ev.is_featured && ev.parent_id == null);
+    const visibleEvents = standalone.filter((ev) => statusFilter === 'all' || ev.status === statusFilter);
 
     return (
         <div className="">
@@ -521,23 +537,10 @@ function Events() {
                         <TabsContent value="view" className="p-4 md:p-6">
                             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
                                 <h2 className="text-lg font-semibold text-gray-900">
-                                    Events ({visibleEvents.length}{visibleEvents.length !== events.length ? ` of ${events.length}` : ''})
+                                    Events ({visibleEvents.length}{visibleEvents.length !== standalone.length ? ` of ${standalone.length}` : ''})
                                 </h2>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <span className="text-sm text-gray-500">Filter:</span>
-                                    <Select value={kindFilter} onValueChange={setKindFilter}>
-                                        <SelectTrigger className="h-9 w-52" aria-label="Filter events by programme">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="all">All kinds</SelectItem>
-                                            <SelectItem value="flagship">Flagship programmes</SelectItem>
-                                            <SelectItem value="standalone">Standalone events</SelectItem>
-                                            {events.filter((ev) => ev.is_featured).map((p) => (
-                                                <SelectItem key={p.id} value={`p:${p.id}`}>{p.name} and its events</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
                                     <Select value={statusFilter} onValueChange={setStatusFilter}>
                                         <SelectTrigger className="h-9 w-40" aria-label="Filter events by status">
                                             <SelectValue />
@@ -552,7 +555,7 @@ function Events() {
                                 </div>
                             </div>
 
-                            {events.length === 0 ? (
+                            {standalone.length === 0 ? (
                                 loading ? (
                                     <div className="text-center py-8">
                                         <p className="text-gray-500 text-lg">Loading events...</p>
@@ -602,12 +605,6 @@ function Events() {
                                                                 <div>
                                                                     <div className="text-sm font-medium text-gray-900 flex flex-wrap items-center gap-2">
                                                                         {event.name}
-                                                                        {event.is_featured && (
-                                                                            <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-200">★ Flagship</Badge>
-                                                                        )}
-                                                                        {event.parent_id != null && programmeName(event.parent_id) && (
-                                                                            <Badge variant="outline" className="text-gray-600">Part of {programmeName(event.parent_id)}</Badge>
-                                                                        )}
                                                                     </div>
                                                                     <div className="text-sm text-gray-500 truncate max-w-xs">
                                                                         {event.description?.substring(0, 60)}...
@@ -827,35 +824,16 @@ function Events() {
                                         </div>
                                     </section>
 
-                                    <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-3">
-                                        <div><h3 className="text-base font-semibold text-ink">Programme</h3></div>
-                                        <label className="flex cursor-pointer items-start gap-3">
-                                            <input type="checkbox" className="mt-1 h-4 w-4 rounded accent-moss" checked={formData.is_featured} onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked, parent_id: 'none' })} />
-                                            <span>
-                                                <span className="block text-sm font-medium text-ink">This is a featured programme</span>
-                                                <span className="block text-xs text-ink-mute">A flagship like EMIRISE. It gets a large block on the home and events pages, with its events listed under it.</span>
-                                            </span>
-                                        </label>
-                                        {formData.is_featured ? (
+                                    {formData.is_featured && (
+                                        <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-3">
+                                            <div><h3 className="text-base font-semibold text-ink">Programme</h3></div>
                                             <div>
                                                 <Label htmlFor="tagline" className="mb-1.5">Tagline</Label>
                                                 <Input id="tagline" name="tagline" value={formData.tagline} onChange={handleInputChange} placeholder="Entrepreneurs Meet for Idea Revamp, Innovation & Start-up at EMEA" />
-                                                <p className="mt-1.5 text-xs text-ink-mute">Shown under the programme name. Sections, speakers and partners are managed in Programmes.</p>
+                                                <p className="mt-1.5 text-xs text-ink-mute">Shown under the programme name. Events, speakers and partners are managed in Programmes.</p>
                                             </div>
-                                        ) : (
-                                            <div>
-                                                <Label htmlFor="parent_id" className="mb-1.5">Part of programme</Label>
-                                                <Select value={formData.parent_id} onValueChange={(value) => setFormData({ ...formData, parent_id: value })}>
-                                                    <SelectTrigger id="parent_id"><SelectValue placeholder="None" /></SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="none">None (standalone event)</SelectItem>
-                                                        {programmes.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
-                                                    </SelectContent>
-                                                </Select>
-                                                {programmes.length === 0 && <p className="mt-1.5 text-xs text-ink-mute">Mark an event as a featured programme first to group events under it.</p>}
-                                            </div>
-                                        )}
-                                    </section>
+                                        </section>
+                                    )}
 
                                     <div className="flex gap-3">
                                         <Button type="submit" disabled={isSubmitting} className="flex-1">
