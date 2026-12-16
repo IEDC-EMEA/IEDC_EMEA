@@ -12,6 +12,8 @@ import { GuestLayout } from "@/layout";
 import AdminLayout from "@/layout/adminLayout";
 import AdminFeedback from "@/pages/admin/feedback";
 import Dashboard from "@/pages/admin/dashboard";
+import Emirise from "./pages/Emirise";
+import AdminProgrammes from "./pages/admin/programmes";
 import AdminSettings from "./pages/admin/settings";
 import Events from "./pages/admin/events";
 import AdminEntrepreneurs from "./pages/admin/entrepreneurs";
@@ -34,6 +36,7 @@ const router = createBrowserRouter([
       { path: "/", element: <Home /> },
       { path: "/team", element: <Team /> },
       { path: "/events", element: <Event /> },
+      { path: "/emirise", element: <Emirise /> },
       { path: "/event/:id", element: <SingleEvent /> },
       { path: "/entrepreneurs", element: <Entrepreneurs /> },
       { path: "/reports", element: <Reports /> },
@@ -76,6 +79,7 @@ const router = createBrowserRouter([
       },
       { path: "feedback", element: <AdminFeedback /> },
       { path: "ideas", element: <AdminIdeas /> },
+      { path: "programmes", element: <AdminProgrammes /> },
 
     ],
   },

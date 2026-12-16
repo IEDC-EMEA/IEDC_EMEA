@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components2/ui/button"
 import { Input } from "@/components2/ui/input"
 import { DateTimePicker, toLocalInput } from "@/components2/ui/date-time-picker"
+import { registrationOptions } from "@/const/programme"
 import { Textarea } from "@/components2/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components2/ui/tabs"
 import {
@@ -67,6 +68,8 @@ function Events() {
         status: 'draft', // draft, published, cancelled
         image_url: null,
         is_featured: false, // featured programme, e.g. EMIRISE
+        registration_status: 'auto', // auto, open, coming_soon, closed
+        tagline: '',
         parent_id: 'none' // programme this event belongs to
     });
 
@@ -81,6 +84,8 @@ function Events() {
         status: 'draft',
         image_url: null,
         is_featured: false,
+        registration_status: 'auto',
+        tagline: '',
         parent_id: 'none'
     };
 
@@ -186,6 +191,8 @@ function Events() {
                 status: editingEvent.status || 'draft',
                 image_url: editingEvent.image_url || null,
                 is_featured: Boolean(editingEvent.is_featured),
+                registration_status: editingEvent.registration_status || 'auto',
+                tagline: editingEvent.tagline || '',
                 parent_id: editingEvent.parent_id != null ? String(editingEvent.parent_id) : 'none'
             });
             setThumbnail_Img(null);
@@ -264,6 +271,9 @@ function Events() {
                 status: formData.status,
                 image_url: image_url,
                 is_featured: formData.is_featured,
+                // Sent only when used, so saving still works before the programme-pages migration.
+                ...(formData.registration_status !== 'auto' || editingEvent?.registration_status ? { registration_status: formData.registration_status } : {}),
+                ...(formData.is_featured && (formData.tagline.trim() || editingEvent?.tagline) ? { tagline: formData.tagline.trim() || null } : {}),
                 // Programmes are top level; map the select's string back to the real id type.
                 parent_id: formData.is_featured || formData.parent_id === 'none'
                     ? null
@@ -320,7 +330,7 @@ function Events() {
 
         } catch (error) {
             console.error("Error saving event: ", error);
-            const missingColumns = /is_featured|parent_id/.test(error.message || '');
+            const missingColumns = /is_featured|parent_id|registration_status|tagline/.test(error.message || '');
             toast.error(missingColumns
                 ? "Database needs the programmes migration (supabase/migrations). Ask the site maintainer to run it."
                 : error.message || "Failed to save event");
@@ -736,7 +746,28 @@ function Events() {
                                             onChange={handleInputChange}
                                             placeholder="Google Form, website or any registration URL"
                                         />
-                                        <p className="text-xs text-gray-500 mt-1">Shows a Register button on the site until the event ends.</p>
+                                        <p className="text-xs text-gray-500 mt-1">The Register button opens this link while registration is open.</p>
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="registration_status" className="mb-1">
+                                            Registration
+                                        </Label>
+                                        <Select
+                                            value={formData.registration_status}
+                                            onValueChange={(value) => setFormData({ ...formData, registration_status: value })}
+                                        >
+                                            <SelectTrigger id="registration_status">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {registrationOptions.map((o) => (
+                                                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            {registrationOptions.find((o) => o.value === formData.registration_status)?.help}
+                                        </p>
                                     </div>
                                     <div>
                                         <Label htmlFor="status" className="mb-1">
@@ -774,6 +805,19 @@ function Events() {
                                             <span className="block text-xs text-gray-500">A flagship like EMIRISE. It gets a large block on the home and events pages, with its sub-events listed under it.</span>
                                         </span>
                                     </label>
+                                    {formData.is_featured && (
+                                        <div className="md:col-span-2">
+                                            <Label htmlFor="tagline" className="mb-1">Tagline</Label>
+                                            <Input
+                                                id="tagline"
+                                                name="tagline"
+                                                value={formData.tagline}
+                                                onChange={handleInputChange}
+                                                placeholder="Entrepreneurs Meet for Idea Revamp, Innovation & Start-up at EMEA"
+                                            />
+                                            <p className="text-xs text-gray-500 mt-1">Shown under the programme name. Sections, speakers and partners are managed in Programmes.</p>
+                                        </div>
+                                    )}
                                     {!formData.is_featured && (
                                         <div>
                                             <Label htmlFor="parent_id" className="mb-1">Part of programme</Label>

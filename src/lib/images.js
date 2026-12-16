@@ -36,3 +36,14 @@ function checkSize(file) {
 
 /** Uploaded files get unique names, so browsers and the CDN can cache them for a year. */
 export const IMAGE_CACHE_SECONDS = "31536000";
+
+/** Compresses an image and uploads it to the public "portfolio" bucket. Returns its public URL. */
+export async function uploadImage(file, folder) {
+  const { supabase } = await import("@/lib/createClient");
+  const small = await compressImage(file);
+  const ext = small.name.split(".").pop();
+  const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await supabase.storage.from("portfolio").upload(path, small, { cacheControl: IMAGE_CACHE_SECONDS, upsert: false });
+  if (error) throw new Error("Failed to upload image");
+  return supabase.storage.from("portfolio").getPublicUrl(path).data.publicUrl;
+}

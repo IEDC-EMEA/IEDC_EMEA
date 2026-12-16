@@ -9,7 +9,8 @@ import { EventRow, PhaseTag, ProgrammeFeature, RegisterLink } from "@/components
 import { faculty, faqs, ksumRegister, pillars, studentLeads, tracks } from "@/const/site";
 import ContactSection from "./ContactSection";
 import { Enter, Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
-import emiriseImg from "@/assets/home/emirise.png";
+import emiriseImg from "@/assets/home/emirise.webp";
+import { emirise } from "@/const/programme";
 import ksumLogo from "@/assets/support/KSM.png";
 import iedcLogo from "@/assets/support/IEDC-Logo.png";
 import keralaLogo from "@/assets/support/GovtKerala.png";
@@ -160,21 +161,20 @@ function Tracks() {
 function EmiriseFallback() {
   return (
     <article className="grid overflow-hidden rounded-2xl bg-moss-deep text-paper md:grid-cols-12">
-      <div className="bg-paper md:col-span-5">
-        <img src={emiriseImg} alt="EMIRISE 2025 poster" className="h-full w-full object-contain" />
+      <div className="flex items-center justify-center p-5 md:col-span-5 md:p-6">
+        <img src={emiriseImg} alt="EMIRISE poster" className="w-full rounded-3xl" />
       </div>
       <div className="flex flex-col p-6 md:col-span-7 md:p-10">
-        <p className="label text-paper/60">Flagship programme · 24–25 Feb 2025</p>
-        <h3 className="mt-3 font-display text-5xl leading-none md:text-6xl">EMIRISE</h3>
-        <p className="mt-2 text-paper/80">Student Entrepreneurs’ Summit & Idea Presentation</p>
-        <p className="mt-5 max-w-xl text-paper/70">
-          EMIRISE is IEDC EMEA’s flagship innovation and entrepreneurship programme. It finds student ideas,
-          gives them structured mentoring and hands-on workshops, and puts them in front of industry people on
-          stage.
-        </p>
-        <div className="mt-8">
-          <Link to="/entrepreneurs" className="btn bg-sun text-ink hover:bg-paper">
-            Meet the entrepreneurs <ArrowRight size={15} aria-hidden />
+        <p className="label text-paper/60">Flagship programme</p>
+        <h3 className="mt-3 font-display text-5xl leading-none md:text-6xl">{emirise.name}</h3>
+        <p className="mt-2 text-paper/85">{emirise.tagline}</p>
+        <p className="mt-5 max-w-xl text-paper/70">{emirise.about}</p>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <Link to="/emirise" className="btn bg-sun text-ink hover:bg-paper">
+            Explore EMIRISE <ArrowRight size={15} aria-hidden />
+          </Link>
+          <Link to="/entrepreneurs" className="btn border border-paper/40 text-paper hover:border-paper">
+            Meet the entrepreneurs
           </Link>
         </div>
       </div>
