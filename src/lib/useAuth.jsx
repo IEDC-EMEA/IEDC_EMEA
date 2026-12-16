@@ -4,11 +4,11 @@ import { supabase } from "@/lib/createClient";
 const AuthContext = createContext({ user: null, loading: true });
 
 /**
- * Role of a Supabase auth user: "superadmin", "admin" or undefined. app_metadata is
- * checked first because users cannot edit it themselves; user_metadata is kept for
- * existing admins. Must match public.iedc_role() in supabase/migrations.
+ * Role of a Supabase auth user: "superadmin", "admin" or undefined. Only app_metadata
+ * counts: users can edit their own user_metadata, so a role there proves nothing.
+ * Must match public.iedc_role() in supabase/migrations.
  */
-export const roleOf = (user) => user?.app_metadata?.role ?? user?.user_metadata?.role;
+export const roleOf = (user) => user?.app_metadata?.role;
 
 /** Admins and super admins can use the dashboard. */
 export const isAdmin = (user) => ["admin", "superadmin"].includes(roleOf(user));
