@@ -19,11 +19,33 @@ export function eventPhase(event, now = new Date()) {
   return "past";
 }
 
-/** Registration is open while the event has not ended and has a link. */
-export function canRegister(event) {
+/**
+ * "open" | "soon" | "closed" | "none". An admin can set registration_status to
+ * open / coming_soon / closed. "auto" (the default) means open while the event has a
+ * link and has not ended, closed once it has, and none without a link.
+ */
+export function registrationState(event) {
+  if (!event) return "none";
   const phase = eventPhase(event);
-  return Boolean(event?.registration_link) && (phase === "upcoming" || phase === "live");
+  if (phase === "cancelled") return "closed";
+  const mode = event.registration_status || "auto";
+  if (mode === "open") return "open";
+  if (mode === "coming_soon") return "soon";
+  if (mode === "closed") return "closed";
+  if (event.registration_link) return phase === "past" ? "closed" : "open";
+  return "none";
 }
+
+/** The Register button shows only while registration is open and a link is set. */
+export function canRegister(event) {
+  return registrationState(event) === "open" && Boolean(event?.registration_link);
+}
+
+export const registrationLabel = {
+  open: "Registration open",
+  soon: "Registration opens soon",
+  closed: "Registration closed",
+};
 
 export const phaseLabel = {
   upcoming: "Upcoming",

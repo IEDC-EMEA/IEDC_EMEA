@@ -9,6 +9,8 @@ import {
   formatDateTime,
   formatRange,
   phaseLabel,
+  registrationLabel,
+  registrationState,
   typeLabel,
 } from "@/lib/events";
 
@@ -25,6 +27,24 @@ export function PhaseTag({ event, className = "" }) {
     <span className={`label inline-flex items-center gap-1.5 ${phaseStyle[phase]} ${className}`}>
       {phase === "live" && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-signal" aria-hidden />}
       {phaseLabel[phase]}
+    </span>
+  );
+}
+
+const registrationStyle = {
+  open: "bg-moss text-paper",
+  soon: "bg-sun text-ink",
+  closed: "bg-ink/10 text-ink-soft",
+};
+
+/** "Registration open / opens soon / closed" pill. Nothing when the event has no registration. */
+export function RegistrationBadge({ event, className = "", onDark = false }) {
+  const state = registrationState(event);
+  if (state === "none") return null;
+  const style = onDark && state === "closed" ? "bg-paper/15 text-paper/80" : registrationStyle[state];
+  return (
+    <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${style} ${className}`}>
+      {registrationLabel[state]}
     </span>
   );
 }
@@ -124,21 +144,27 @@ export function ProgrammeFeature({ programme, maxChildren = 4 }) {
   return (
     <Reveal as="article" className="group/prog grid gap-0 overflow-hidden rounded-2xl bg-moss-deep text-paper md:grid-cols-12">
       {showPoster && (
-      <div className="flex min-h-[260px] items-center justify-center bg-paper-deep md:col-span-5">
+      <div className="flex items-center justify-center p-5 md:col-span-5 md:p-6">
         {programme.image_url ? (
-          <img src={programme.image_url} alt={`${programme.name} poster`} className="max-h-[520px] w-full object-contain transition-transform duration-700 ease-out group-hover/prog:scale-[1.03]" />
+          <div className="overflow-hidden rounded-3xl">
+            <img src={programme.image_url} alt={`${programme.name} poster`} className="max-h-[520px] w-full object-contain transition-transform duration-700 ease-out group-hover/prog:scale-[1.03]" />
+          </div>
         ) : (
-          <span className="font-display text-6xl text-ink-mute">{programme.name}</span>
+          <span className="flex min-h-[220px] w-full items-center justify-center rounded-3xl bg-paper-deep px-4 text-center font-display text-5xl text-ink-mute">{programme.name}</span>
         )}
       </div>
       )}
       <div className={`flex flex-col p-6 md:p-10 ${showPoster ? "md:col-span-7" : "md:col-span-12"}`}>
-        <p className="label text-paper/60">
-          Featured programme · {formatRange(programme.start_at, programme.end_at || lastChild?.end_at || lastChild?.start_at)}
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="label text-paper/60">
+            Flagship programme · {formatRange(programme.start_at, programme.end_at || lastChild?.end_at || lastChild?.start_at)}
+          </span>
+          <RegistrationBadge event={programme} onDark />
         </p>
         <h3 className="mt-3 font-display text-5xl leading-none md:text-6xl">{programme.name}</h3>
+        {programme.tagline && <p className="mt-2 text-paper/85">{programme.tagline}</p>}
         {programme.description && (
-          <p className="mt-4 line-clamp-4 max-w-xl whitespace-pre-line text-paper/75">{programme.description}</p>
+          <p className="mt-4 line-clamp-[7] max-w-xl whitespace-pre-line text-paper/75">{programme.description}</p>
         )}
 
         {shown.length > 0 && (

@@ -5,6 +5,7 @@ import {
   Briefcase,
   CalendarDays,
   FileText,
+  Layers,
   LayoutDashboard,
   Lightbulb,
   LogOut,
@@ -42,6 +43,7 @@ const navGroups = [
     label: "Website",
     items: [
       { name: "Events", route: "/dashboard/events", icon: CalendarDays },
+      { name: "Programmes", route: "/dashboard/programmes", icon: Layers },
       { name: "Entrepreneurs", route: "/dashboard/entrepreneurs", icon: Briefcase },
       { name: "Reports", route: "/dashboard/reports", icon: FileText },
     ],

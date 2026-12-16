@@ -2,9 +2,10 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { canRegister, eventPhase, formatDateTime, formatRange, phaseLabel, publicEventsQuery, typeLabel } from "@/lib/events";
+import { eventPhase, formatDateTime, phaseLabel, publicEventsQuery, typeLabel } from "@/lib/events";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/site/Layout";
-import { EventRow, PhaseTag, RegisterLink } from "@/components/site/EventBits";
+import { PhaseTag, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
+import ProgrammePage from "@/pages/Programme";
 
 async function share(event) {
   const url = window.location.href;
@@ -62,11 +63,8 @@ export default function SingleEvent() {
   }
 
   const parent = event.parent_id != null ? all.find((e) => e.id === event.parent_id) : null;
-  const children = all
-    .filter((e) => e.parent_id === event.id)
-    .sort((a, b) => new Date(a.start_at || 0) - new Date(b.start_at || 0));
-  const isProgramme = Boolean(event.is_featured) || children.length > 0;
-  const openChildren = children.filter(canRegister);
+  const hasChildren = all.some((e) => e.parent_id === event.id);
+  if (event.is_featured || hasChildren) return <ProgrammePage event={event} all={all} editionHref={(e) => `/event/${e.id}`} />;
 
   return (
     <article className="pb-24">
@@ -87,31 +85,19 @@ export default function SingleEvent() {
       <header className="shell grid gap-10 pt-8 md:grid-cols-12 md:pt-12">
         <div className="md:col-span-7">
           <p className="flex flex-wrap items-center gap-3">
-            {isProgramme && <span className="label text-ink">Flagship programme</span>}
             {parent && <span className="label">Part of {parent.name}</span>}
             <PhaseTag event={event} />
           </p>
           <h1 className="mt-4 font-display text-5xl leading-[0.98] tracking-tight md:text-7xl">{event.name}</h1>
-          <p className="mt-4 font-mono text-sm text-ink-soft">
-            {isProgramme
-              ? formatRange(event.start_at, event.end_at || children[children.length - 1]?.start_at)
-              : formatDateTime(event.start_at)}
-          </p>
+          <p className="mt-4 font-mono text-sm text-ink-soft">{formatDateTime(event.start_at)}</p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <RegisterLink event={event} variant="ink" />
-            {isProgramme && openChildren.length > 0 && (
-              <a href="#schedule" className="btn-moss">
-                {openChildren.length} event{openChildren.length > 1 ? "s" : ""} open for registration
-              </a>
-            )}
             <button type="button" onClick={() => share(event)} className="btn-line">
               <Share2 size={15} aria-hidden /> Share
             </button>
           </div>
-          {!canRegister(event) && event.registration_link && eventPhase(event) === "past" && (
-            <p className="mt-4 text-sm text-ink-mute">Registration for this event has closed.</p>
-          )}
+          <p className="mt-4"><RegistrationBadge event={event} /></p>
 
           {event.description && <div className="prose-plain mt-10 max-w-2xl">{event.description}</div>}
         </div>
@@ -124,25 +110,6 @@ export default function SingleEvent() {
         </aside>
       </header>
 
-      {isProgramme && (
-        <section id="schedule" className="shell mt-20 scroll-mt-24">
-          <div className="border-t border-ink pt-5">
-            <p className="label">Inside {event.name}</p>
-            <h2 className="mt-3 font-display text-4xl">Events & registration</h2>
-          </div>
-          <div className="mt-6">
-            {children.length === 0 ? (
-              <EmptyBlock title="Events will be announced soon.">Check back here for the schedule and registration links.</EmptyBlock>
-            ) : (
-              <ul className="border-b border-ink/15">
-                {children.map((c) => (
-                  <EventRow key={c.id} event={c} />
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-      )}
     </article>
   );
 }
