@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { eventPhase, groupEvents, publicEventsQuery } from "@/lib/events";
+import { eventPhase, groupEvents, publicEventsQuery, splitEmirise } from "@/lib/events";
 import { EmptyBlock, ErrorBlock, LoadingBlock, PageIntro, SectionHead } from "@/components/site/Layout";
 import { EventRow, ProgrammeFeature } from "@/components/site/EventBits";
 
@@ -17,7 +17,7 @@ export default function Events() {
   const [filter, setFilter] = useState(null);
 
   const { programmes, list, counts } = useMemo(() => {
-    const all = events.data || [];
+    const all = splitEmirise(events.data || []).rest;
     const { programmes } = groupEvents(all);
     const nonProgramme = all.filter((e) => !e.is_featured);
     const upcoming = nonProgramme.filter(isOpen).sort((a, b) => new Date(a.start_at || 0) - new Date(b.start_at || 0));

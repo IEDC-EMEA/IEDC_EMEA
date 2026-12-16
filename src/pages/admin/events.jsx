@@ -453,14 +453,14 @@ function Events() {
 
     return (
         <div className="">
-            <div className="max-w-7xl mx-auto">
+            <div className="w-full">
                 <div className="bg-surface rounded-lg shadow-sm ring-1 ring-ink/[0.06] overflow-hidden">
                     {/* Header */}
                     <div className="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div className="flex items-center gap-3">
                             <Calendar className="h-8 w-8 text-emerald-600" />
                             <div>
-                                <h1 className="font-display text-2xl md:text-3xl text-ink">Events Manager</h1>
+                                <h2 className="font-display text-2xl md:text-3xl text-ink">Events Manager</h2>
                                 <p className="text-sm text-gray-500">Create and manage your events</p>
                             </div>
                         </div>

@@ -122,9 +122,9 @@ function SectionsTab({ eventId, sections, reload }) {
           <Button className="mt-4" onClick={addStandard}><Plus className="h-4 w-4" /> Add standard sections</Button>
         </div>
       ) : (
-        <ul className="divide-y divide-ink/10 rounded-2xl bg-surface ring-1 ring-ink/[0.06]">
+        <ul className="grid gap-3 xl:grid-cols-2">
           {sections.map((s, i) => (
-            <li key={s.id} className="flex items-center gap-3 p-4">
+            <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.06]">
               <div className="flex flex-col">
                 <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)} className="text-ink-mute hover:text-ink disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
                 <button type="button" aria-label="Move down" disabled={i === sections.length - 1} onClick={() => move(i, 1)} className="text-ink-mute hover:text-ink disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
@@ -269,7 +269,7 @@ function PeopleTab({ eventId, people, reload }) {
       {list.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink-soft">Nobody added under {meta.label.toLowerCase()} yet. They show on the page in the matching section.</p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((p) => (
             <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3 ring-1 ring-ink/[0.06]">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-paper-deep text-ink-mute">
@@ -385,7 +385,7 @@ export default function AdminProgrammes() {
   const state = event ? registrationState(event) : "none";
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="space-y-6">
       <section className="rounded-2xl bg-surface p-6 ring-1 ring-ink/[0.06]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -436,7 +436,7 @@ export default function AdminProgrammes() {
 
       {event && (
         <Tabs defaultValue="sections">
-          <TabsList className="w-full max-w-sm">
+          <TabsList className="w-full max-w-md">
             <TabsTrigger value="sections" className="flex-1">Sections</TabsTrigger>
             <TabsTrigger value="people" className="flex-1">People</TabsTrigger>
           </TabsList>
