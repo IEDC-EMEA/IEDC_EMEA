@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/createClient";
-import { isSuperAdmin, useAuth } from "@/lib/useAuth";
+import { can, useAuth } from "@/lib/useAuth";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components2/ui/select";
 
 const things = {
@@ -12,7 +12,7 @@ const things = {
 const tone = { created: "bg-moss-tint text-moss-deep", updated: "bg-sun/30 text-ink", deleted: "bg-signal/15 text-signal" };
 const when = (d) => new Date(d).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 
-/** Super admin only: who changed what, newest first. Written by database triggers. */
+/** Super admins and admins they allow: who changed what, newest first. Written by database triggers. */
 export default function AdminActivity() {
   const { user } = useAuth();
   const [rows, setRows] = useState(null);
@@ -21,7 +21,7 @@ export default function AdminActivity() {
   const [person, setPerson] = useState("all");
 
   useEffect(() => {
-    if (!isSuperAdmin(user)) return;
+    if (!can(user, "activity")) return;
     supabase.from("activity_log").select("*").order("at", { ascending: false }).limit(300)
       .then(({ data, error: e }) => { setError(e); setRows(data || []); });
   }, [user]);
@@ -29,8 +29,8 @@ export default function AdminActivity() {
   const people = useMemo(() => [...new Set((rows || []).map((r) => r.actor_email).filter(Boolean))], [rows]);
   const shown = (rows || []).filter((r) => (entity === "all" || r.entity === entity) && (person === "all" || r.actor_email === person));
 
-  if (!isSuperAdmin(user)) {
-    return <p className="flex items-center gap-2 rounded-xl bg-surface px-4 py-3 text-sm text-ink-soft ring-1 ring-ink/[0.06]"><ShieldCheck className="h-4 w-4 text-moss" aria-hidden /> Only super admins can see the activity log.</p>;
+  if (!can(user, "activity")) {
+    return <p className="flex items-center gap-2 rounded-xl bg-surface px-4 py-3 text-sm text-ink-soft ring-1 ring-ink/[0.06]"><ShieldCheck className="h-4 w-4 text-moss" aria-hidden /> You do not have access to the activity log. Ask a super admin.</p>;
   }
 
   return (

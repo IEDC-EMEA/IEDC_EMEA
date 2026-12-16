@@ -16,6 +16,14 @@ export const isAdmin = (user) => ["admin", "superadmin"].includes(roleOf(user));
 /** Only super admins can change site-wide settings such as saver mode. */
 export const isSuperAdmin = (user) => roleOf(user) === "superadmin";
 
+/**
+ * Super admins can do everything. Admins can use the Team page or the Activity log only when a
+ * super admin ticked that permission ("team" / "activity") on their account. app_metadata only.
+ * Must match public.iedc_has() in supabase/migrations.
+ */
+export const can = (user, perm) =>
+  isSuperAdmin(user) || (roleOf(user) === "admin" && Array.isArray(user?.app_metadata?.perms) && user.app_metadata.perms.includes(perm));
+
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     // True until the stored session has been read, so guards don't redirect too early.
