@@ -20,7 +20,7 @@ import {
 import { toast } from "sonner";
 import AuthRoleRequire from "@/components2/router/AuthRoleRequire";
 import { supabase } from "@/lib/createClient";
-import { isSuperAdmin, useAuth } from "@/lib/useAuth";
+import { can, isSuperAdmin, useAuth } from "@/lib/useAuth";
 import { usePause } from "@/lib/siteSettings";
 import PauseScreen from "@/components/site/PauseScreen";
 import {
@@ -61,8 +61,8 @@ const navGroups = [
     label: "Accounts",
     items: [
       { name: "Fund transactions", route: "/dashboard/transactions", icon: Wallet },
-      { name: "Team", route: "/dashboard/team", icon: Users, superOnly: true },
-      { name: "Activity log", route: "/dashboard/activity", icon: History, superOnly: true },
+      { name: "Team", route: "/dashboard/team", icon: Users, perm: "team" },
+      { name: "Activity log", route: "/dashboard/activity", icon: History, perm: "activity" },
       { name: "Settings", route: "/dashboard/settings", icon: Settings },
     ],
   },
@@ -117,7 +117,7 @@ function Sidebar({ onNavigate }) {
           <div key={group.label}>
             <p className="label px-3 pb-2">{group.label}</p>
             <ul className="space-y-0.5">
-              {group.items.filter((i) => !i.superOnly || isSuperAdmin(user)).map(({ name, route, icon: Icon, end }) => (
+              {group.items.filter((i) => !i.perm || can(user, i.perm)).map(({ name, route, icon: Icon, end }) => (
                 <li key={route}>
                   <NavLink
                     to={route}
