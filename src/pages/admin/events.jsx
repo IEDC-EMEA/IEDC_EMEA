@@ -40,12 +40,20 @@ import {
 import { Badge } from "@/components2/ui/badge"
 import ImagePreview from '../../components2/ImagePreview';
 
+/** Red message shown right under a field that failed validation. */
+function FieldError({ id, message }) {
+    if (!message) return null;
+    return <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm font-medium text-signal">{message}</p>;
+}
+
 function Events() {
     const [events, setEvents] = useState([]);
     const [searchParams] = useSearchParams();
     // Dashboard "New event" links here with ?new=1 to open the form directly.
     const [activeTab, setActiveTab] = useState(searchParams.get("new") ? "add" : "view");
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [errors, setErrors] = useState({});
+    const clearError = (key) => setErrors((cur) => (cur[key] ? { ...cur, [key]: undefined } : cur));
     const [editingEvent, setEditingEvent] = useState(null);
     const [thumbnail_img, setThumbnail_Img] = useState(null);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -204,6 +212,7 @@ function Events() {
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
+        clearError(name);
         setFormData({
             ...formData,
             [name]: value
@@ -222,6 +231,7 @@ function Events() {
                 return;
             }
             setThumbnail_Img(file);
+            clearError("image");
 
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -244,16 +254,21 @@ function Events() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!formData.start_at || !formData.end_at) {
-            toast.error('Pick a start and an end date and time.');
-            return;
-        }
-        if (new Date(formData.end_at) < new Date(formData.start_at)) {
-            toast.error('The end must be after the start.');
-            return;
-        }
-        if (!formData.image_url && !thumbnail_img) {
-            toast.error('Upload an event poster.');
+        const found = {};
+        if (!formData.name.trim()) found.name = 'Enter the event name.';
+        if (!formData.description.trim()) found.description = 'Add a short description.';
+        if (!formData.start_at) found.start_at = 'Pick a start date and time.';
+        if (!formData.end_at) found.end_at = 'Pick an end date and time.';
+        else if (formData.start_at && new Date(formData.end_at) < new Date(formData.start_at)) found.end_at = 'The end must be after the start.';
+        if (!formData.venue.trim()) found.venue = formData.type === 'online' ? 'Enter the platform, for example Google Meet.' : 'Enter the venue.';
+        if (!formData.image_url && !thumbnail_img) found.image = 'Upload an event poster.';
+        setErrors(found);
+        const first = Object.keys(found)[0];
+        if (first) {
+            toast.error('Some fields need attention. They are marked in red.');
+            const field = document.getElementById(first === 'image' ? 'image-upload-area' : first);
+            field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            field?.focus?.({ preventScroll: true });
             return;
         }
         setIsSubmitting(true);
@@ -677,7 +692,7 @@ function Events() {
 
                         {/* Add/Edit Event Tab */}
                         <TabsContent value="add" className="p-4 md:p-6">
-                            <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+                            <form onSubmit={handleSubmit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
                                 <div className="space-y-6">
                                     <div>
                                         <h2 className="font-display text-2xl text-ink">{editingEvent ? 'Edit event' : 'New event'}</h2>
@@ -688,11 +703,13 @@ function Events() {
                                         <div><h3 className="text-base font-semibold text-ink">Event details</h3><p className="mt-0.5 text-sm text-ink-soft">What people see first on the website.</p></div>
                                         <div>
                                             <Label htmlFor="name" className="mb-1.5">Event name *</Label>
-                                            <Input id="name" type="text" name="name" value={formData.name} onChange={handleInputChange} placeholder="e.g. Startup Bootcamp 2027" required />
+                                            <Input id="name" type="text" name="name" value={formData.name} onChange={handleInputChange} placeholder="e.g. Startup Bootcamp 2027" aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
+                                            <FieldError id="name" message={errors.name} />
                                         </div>
                                         <div>
                                             <Label htmlFor="description" className="mb-1.5">Description *</Label>
-                                            <Textarea id="description" name="description" value={formData.description} onChange={handleInputChange} className="min-h-[140px]" placeholder="What happens, who it is for, what to bring..." rows="5" required />
+                                            <Textarea id="description" name="description" value={formData.description} onChange={handleInputChange} className="min-h-[140px]" placeholder="What happens, who it is for, what to bring..." rows="5" aria-invalid={!!errors.description} aria-describedby={errors.description ? "description-error" : undefined} />
+                                            <FieldError id="description" message={errors.description} />
                                         </div>
                                     </section>
 
@@ -701,11 +718,13 @@ function Events() {
                                         <div className="grid gap-4 sm:grid-cols-2">
                                             <div>
                                                 <Label htmlFor="start_at" className="mb-1.5">Starts *</Label>
-                                                <DateTimePicker id="start_at" name="start_at" withTime required value={formData.start_at} onChange={handleInputChange} />
+                                                <div data-invalid={!!errors.start_at}><DateTimePicker id="start_at" name="start_at" withTime value={formData.start_at} onChange={handleInputChange} /></div>
+                                                <FieldError id="start_at" message={errors.start_at} />
                                             </div>
                                             <div>
                                                 <Label htmlFor="end_at" className="mb-1.5">Ends *</Label>
-                                                <DateTimePicker id="end_at" name="end_at" withTime required fallback={formData.start_at} value={formData.end_at} onChange={handleInputChange} />
+                                                <div data-invalid={!!errors.end_at}><DateTimePicker id="end_at" name="end_at" withTime fallback={formData.start_at} value={formData.end_at} onChange={handleInputChange} /></div>
+                                                <FieldError id="end_at" message={errors.end_at} />
                                             </div>
                                             <div>
                                                 <Label htmlFor="type" className="mb-1.5">Event type *</Label>
@@ -725,7 +744,8 @@ function Events() {
                                             </div>
                                             <div>
                                                 <Label htmlFor="venue" className="mb-1.5">{formData.type === 'online' ? 'Platform *' : 'Venue *'}</Label>
-                                                <Input id="venue" type="text" name="venue" value={formData.venue} onChange={handleInputChange} placeholder={formData.type === 'online' ? 'e.g. Google Meet' : 'e.g. Seminar Hall, EMEA College'} required />
+                                                <Input id="venue" type="text" name="venue" value={formData.venue} onChange={handleInputChange} placeholder={formData.type === 'online' ? 'e.g. Google Meet' : 'e.g. Seminar Hall, EMEA College'} aria-invalid={!!errors.venue} aria-describedby={errors.venue ? "venue-error" : undefined} />
+                                                <FieldError id="venue" message={errors.venue} />
                                             </div>
                                         </div>
                                     </section>
@@ -770,11 +790,14 @@ function Events() {
                                                 </Label>
                                             </div>
                                         ) : (
-                                            <Label htmlFor="image-upload" className="flex aspect-[4/5] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/15 bg-ink/[0.02] text-center transition-colors hover:border-moss hover:bg-moss-tint/30">
+                                            <Label id="image-upload-area" htmlFor="image-upload" data-invalid={!!errors.image} className="flex aspect-[4/5] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/15 bg-ink/[0.02] text-center transition-colors hover:border-moss hover:bg-moss-tint/30">
                                                 <ImageIcon className="h-8 w-8 text-ink-mute" />
                                                 <span className="text-sm font-medium text-ink">Upload poster</span>
                                                 <span className="text-xs text-ink-mute">Click to choose an image</span>
                                             </Label>
+                                        )}
+                                        {errors.image && !formData.image_url && (
+                                            <FieldError id="image" message={errors.image} />
                                         )}
                                     </section>
 

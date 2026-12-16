@@ -96,3 +96,13 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Fields that failed validation: red border and ring, with the message right under them. */
+:is(input, textarea, button, label)[aria-invalid="true"],
+[data-invalid="true"] :is(button, input),
+label[data-invalid="true"] {
+  border-color: #D9481C !important;
+  box-shadow: 0 0 0 3px rgb(217 72 28 / 0.14);
+}
+label[data-invalid="true"] { background-color: rgb(217 72 28 / 0.05); }
