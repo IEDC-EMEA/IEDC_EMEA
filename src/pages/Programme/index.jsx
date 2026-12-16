@@ -9,7 +9,7 @@ import { EventRow, PhaseTag, RegisterLink, RegistrationBadge } from "@/component
 import { Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
 import IedcStructure from "@/components/site/IedcStructure";
 
-async function share(event) {
+export async function share(event) {
   const url = window.location.href;
   try {
     if (navigator.share) return await navigator.share({ title: event.name, url });
@@ -26,7 +26,7 @@ const baseName = (name = "") => name.replace(/\s*(19|20)\d{2}\s*$/, "").trim().t
 const editionLabel = (e) =>
   e.name.match(/(19|20)\d{2}\s*$/)?.[0] || (e.start_at ? String(new Date(e.start_at).getFullYear()) : e.name);
 
-function Facts({ event }) {
+export function Facts({ event }) {
   const rows = [
     ["When", formatDateTime(event.start_at)],
     event.end_at && ["Ends", formatDateTime(event.end_at)],
@@ -46,10 +46,9 @@ function Facts({ event }) {
   );
 }
 
-function SectionButton({ section }) {
+export function SectionButton({ section, className = "btn-moss mt-6 inline-flex" }) {
   if (!section.link_url) return null;
   const label = section.link_label?.trim() || "Open";
-  const className = "btn-moss mt-6 inline-flex";
   return section.link_url.startsWith("/") ? (
     <Link to={section.link_url} className={className}>{label} <ArrowUpRight size={15} aria-hidden /></Link>
   ) : (
@@ -64,7 +63,7 @@ function Initials({ name }) {
   return <span className="font-display text-3xl text-ink-mute">{letters}</span>;
 }
 
-function People({ list, kind }) {
+export function People({ list, kind }) {
   if (!list.length) return null;
   const logos = kind === "partner";
   return (

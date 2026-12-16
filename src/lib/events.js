@@ -128,3 +128,28 @@ export function formatRange(start, end) {
   }
   return `${formatDay(start)} – ${formatDay(end)}`;
 }
+
+/** EMIRISE has its own page and section; it never appears in the general events lists. */
+export const isEmirise = (e) => /emirise/i.test(e?.name || "");
+
+/** Splits events into EMIRISE editions and everything else (EMIRISE sub-events stay with EMIRISE). */
+export function splitEmirise(events = []) {
+  const editions = events.filter((e) => e.is_featured && isEmirise(e));
+  const ids = new Set(editions.map((e) => e.id));
+  const rest = events.filter((e) => !ids.has(e.id) && !ids.has(e.parent_id));
+  return { editions, rest };
+}
+
+/** The edition to feature: soonest upcoming or live, else the most recent. */
+export function currentEdition(editions = []) {
+  const byStart = (a, b) => new Date(a.start_at || 0) - new Date(b.start_at || 0);
+  return (
+    editions.filter((e) => ["upcoming", "live"].includes(eventPhase(e))).sort(byStart)[0] ||
+    [...editions].sort(byStart).pop() ||
+    null
+  );
+}
+
+/** "EMIRISE 3.0" -> "3.0", "EMIRISE 2026" -> "2026". Falls back to the start year. */
+export const editionTag = (e) =>
+  e.name.replace(/^\s*emirise\s*/i, "").trim() || (e.start_at ? String(new Date(e.start_at).getFullYear()) : "");

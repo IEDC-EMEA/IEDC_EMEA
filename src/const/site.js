@@ -15,6 +15,7 @@ export const contact = {
 export const ksumRegister = "https://innovate.startupmission.in/#/register";
 
 export const navItems = [
+  { label: "EMIRISE", to: "/emirise" },
   { label: "Events", to: "/events" },
   { label: "Team", to: "/team" },
   { label: "Entrepreneurs", to: "/entrepreneurs" },
