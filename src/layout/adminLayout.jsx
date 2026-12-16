@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import * as Dialog from "@radix-ui/react-dialog";
 import AuthRoleRequire from "@/components2/router/AuthRoleRequire";
 import { supabase } from "@/lib/createClient";
 import { can, isSuperAdmin, useAuth } from "@/lib/useAuth";
@@ -165,17 +166,20 @@ export default function AdminLayout() {
           <Sidebar />
         </aside>
 
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Admin menu">
-            <button type="button" className="absolute inset-0 bg-ink/40" aria-label="Close menu" onClick={() => setMobileOpen(false)} />
-            <aside className="relative h-full w-72 bg-paper-deep shadow-sm ring-1 ring-ink/[0.06]">
-              <button type="button" className="absolute right-3 top-4 p-1 text-ink-soft" aria-label="Close menu" onClick={() => setMobileOpen(false)}>
+        {/* Mobile menu: a side sheet sliding in from the left, animated like the public site's menu. */}
+        <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:hidden" />
+            <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[86%] bg-paper-deep shadow-2xl duration-500 ease-out data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-left md:hidden">
+              <Dialog.Title className="sr-only">Admin menu</Dialog.Title>
+              <Dialog.Description className="sr-only">Admin panel navigation</Dialog.Description>
+              <Dialog.Close className="absolute right-3 top-4 z-10 rounded-full p-1 text-ink-soft hover:bg-ink/[0.06]" aria-label="Close menu">
                 <X className="h-5 w-5" />
-              </button>
+              </Dialog.Close>
               <Sidebar onNavigate={() => setMobileOpen(false)} />
-            </aside>
-          </div>
-        )}
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-16 shrink-0 items-center gap-3 border-b border-ink/10 px-4 md:px-8">
