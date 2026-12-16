@@ -356,12 +356,13 @@ function Events() {
 
         } catch (error) {
             console.error("Error saving event: ", error);
-            const missingColumns = /is_featured|parent_id|registration_status|registration_closes_at|tagline/.test(error.message || '');
+            // 42703 = column missing, PGRST204 = column missing from the API's schema cache.
+            const missingColumns = ['42703', 'PGRST204'].includes(error.code);
             toast.error(missingColumns
                 ? "Database needs the programmes migration (supabase/migrations). Ask the site maintainer to run it."
                 : error.code === '23502'
                     ? 'A required field is empty. Check the form and try again.'
-                    : "Could not save the event. Try again.");
+                    : `Could not save the event${error.message ? `: ${error.message}` : '. Try again.'}`);
         } finally {
             setIsSubmitting(false);
         }
