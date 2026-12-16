@@ -5,6 +5,7 @@ import {
   Briefcase,
   CalendarDays,
   FileText,
+  History,
   Layers,
   LayoutDashboard,
   Lightbulb,
@@ -12,6 +13,7 @@ import {
   Menu,
   MessageSquare,
   Settings,
+  Users,
   Wallet,
   X,
 } from "lucide-react";
@@ -59,6 +61,8 @@ const navGroups = [
     label: "Accounts",
     items: [
       { name: "Fund transactions", route: "/dashboard/transactions", icon: Wallet },
+      { name: "Team", route: "/dashboard/team", icon: Users, superOnly: true },
+      { name: "Activity log", route: "/dashboard/activity", icon: History, superOnly: true },
       { name: "Settings", route: "/dashboard/settings", icon: Settings },
     ],
   },
@@ -113,7 +117,7 @@ function Sidebar({ onNavigate }) {
           <div key={group.label}>
             <p className="label px-3 pb-2">{group.label}</p>
             <ul className="space-y-0.5">
-              {group.items.map(({ name, route, icon: Icon, end }) => (
+              {group.items.filter((i) => !i.superOnly || isSuperAdmin(user)).map(({ name, route, icon: Icon, end }) => (
                 <li key={route}>
                   <NavLink
                     to={route}

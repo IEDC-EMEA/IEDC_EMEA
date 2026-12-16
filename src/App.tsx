@@ -15,6 +15,8 @@ import Dashboard from "@/pages/admin/dashboard";
 import Emirise from "./pages/Emirise";
 import AdminProgrammes from "./pages/admin/programmes";
 import AdminSettings from "./pages/admin/settings";
+import AdminTeam from "./pages/admin/team";
+import AdminActivity from "./pages/admin/activity";
 import Events from "./pages/admin/events";
 import AdminEntrepreneurs from "./pages/admin/entrepreneurs";
 import AdminReports from "./pages/admin/reports";
@@ -80,6 +82,8 @@ const router = createBrowserRouter([
       { path: "feedback", element: <AdminFeedback /> },
       { path: "ideas", element: <AdminIdeas /> },
       { path: "programmes", element: <AdminProgrammes /> },
+      { path: "team", element: <AdminTeam /> },
+      { path: "activity", element: <AdminActivity /> },
 
     ],
   },
