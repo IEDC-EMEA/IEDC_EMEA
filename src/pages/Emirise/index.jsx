@@ -2,38 +2,12 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CalendarDays, MapPin, Share2 } from "lucide-react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
 import { canRegister, currentEdition, editionTag, eventPhase, formatRange, isEmirise, phaseLabel, publicEventsQuery } from "@/lib/events";
-import { emirise, sectionPeopleKind } from "@/const/programme";
+import { emirise } from "@/const/programme";
 import { ErrorBlock, LoadingBlock } from "@/components/site/Layout";
 import { EventRow, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
-import { Reveal } from "@/components/site/Motion";
-import { People, SectionButton, share } from "@/pages/Programme";
+import { PeopleGroups, share } from "@/pages/Programme";
 import posterImg from "@/assets/home/emirise.webp";
 import buildingImg from "@/assets/home/emea-building.webp";
-
-// Section cards cycle through these tones so the page has rhythm.
-const tones = [
-  "bg-surface ring-1 ring-ink/[0.06]",
-  "bg-moss-tint text-ink",
-  "bg-sun/25 ring-1 ring-sun/40",
-];
-const wide = new Set(["speakers", "partners", "alumni", "entrepreneurs"]);
-
-function Card({ section, people, index }) {
-  const peopleKind = sectionPeopleKind[section.kind];
-  const list = peopleKind ? people.filter((p) => p.kind === peopleKind) : [];
-  const empty = !section.body?.trim() && !list.length && !section.link_url;
-  const span = wide.has(section.kind) ? "md:col-span-2" : "md:[&:last-child:nth-child(odd)]:col-span-2";
-  return (
-    <Reveal as="section" id={`s-${section.id}`} className={`scroll-mt-28 rounded-3xl p-6 md:p-9 ${tones[index % tones.length]} ${span}`}>
-      <span className="font-mono text-sm text-moss">{String(index + 1).padStart(2, "0")}</span>
-      <h2 className="mt-2 font-display text-3xl leading-tight md:text-4xl">{section.title}</h2>
-      {section.body?.trim() && <p className="mt-4 max-w-3xl whitespace-pre-line text-ink-soft">{section.body}</p>}
-      {empty && <p className="mt-4 text-ink-mute">Details coming soon.</p>}
-      {peopleKind && <People list={list} kind={peopleKind} />}
-      <SectionButton section={section} />
-    </Reveal>
-  );
-}
 
 function Hero({ event, children }) {
   const tag = event ? editionTag(event) : "";
@@ -84,15 +58,10 @@ function Hero({ event, children }) {
 
 /** The EMIRISE page for one edition (or the static preview when `event` is null). */
 export function EmiriseView({ event, all = [] }) {
-  const sectionsQ = useSupabaseQuery(
-    (supabase) => supabase.from("event_sections").select("*").eq("event_id", event?.id).eq("visible", true).order("sort"),
-    [event?.id],
-  );
   const peopleQ = useSupabaseQuery(
     (supabase) => supabase.from("event_people").select("*").eq("event_id", event?.id).order("sort"),
     [event?.id],
   );
-  const sections = event ? sectionsQ.data || [] : [];
   const people = event ? peopleQ.data || [] : [];
   const children = event
     ? all.filter((e) => e.parent_id === event.id).sort((a, b) => new Date(a.start_at || 0) - new Date(b.start_at || 0))
@@ -136,20 +105,7 @@ export function EmiriseView({ event, all = [] }) {
         )}
       </section>
 
-      {sections.length > 0 && (
-        <>
-          <nav aria-label="On this page" className="shell mt-12 flex flex-wrap gap-2">
-            {sections.map((s) => (
-              <a key={s.id} href={`#s-${s.id}`} className="rounded-full border border-ink/15 px-3.5 py-1.5 text-sm text-ink-soft transition-colors hover:border-moss hover:text-ink">
-                {s.title}
-              </a>
-            ))}
-          </nav>
-          <div className="shell mt-6 grid gap-6 md:grid-cols-2">
-            {sections.map((s, i) => <Card key={s.id} section={s} people={people} index={i} />)}
-          </div>
-        </>
-      )}
+      {people.length > 0 && <div className="shell mt-12 space-y-6"><PeopleGroups people={people} /></div>}
 
       {children.length > 0 && (
         <section id="schedule" className="shell mt-20 scroll-mt-24">
