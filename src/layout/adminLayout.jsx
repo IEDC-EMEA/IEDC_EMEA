@@ -156,7 +156,7 @@ export default function AdminLayout() {
   return (
     <AuthRoleRequire>
       <PanelPauseGate>
-      <div className="flex h-screen w-full overflow-clip bg-paper text-ink">
+      <div className="fixed inset-0 flex overflow-clip bg-paper text-ink">
         <aside className="hidden w-60 shrink-0 border-r border-ink/10 bg-paper-deep md:block">
           <Sidebar />
         </aside>
