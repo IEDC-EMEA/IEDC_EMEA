@@ -9,9 +9,17 @@ import { PeopleGroups, share } from "@/pages/Programme";
 import posterImg from "@/assets/home/emirise.webp";
 import buildingImg from "@/assets/home/emea-building.webp";
 
+/** Large title: "EMIRISE" with an edition badge, or the programme's own name. */
+function heading(event) {
+  if (!event || isEmirise(event)) return { title: emirise.name, tag: event ? editionTag(event) : "" };
+  return { title: event.name, tag: "" };
+}
+
 function Hero({ event, children }) {
-  const tag = event ? editionTag(event) : "";
-  const poster = event?.image_url || posterImg;
+  const { title, tag } = heading(event);
+  const emiriseLike = !event || isEmirise(event);
+  // The EMIRISE poster is only the fallback for EMIRISE itself.
+  const poster = event?.image_url || (emiriseLike ? posterImg : null);
   return (
     <header className="relative isolate overflow-hidden bg-moss-deep text-paper">
       <div aria-hidden className="absolute -left-32 top-10 -z-10 h-96 w-96 rounded-full bg-moss/50 blur-3xl" />
@@ -22,11 +30,11 @@ function Hero({ event, children }) {
             <span className="label text-paper/60">Flagship programme · IEDC EMEA</span>
             {event && <RegistrationBadge event={event} onDark />}
           </p>
-          <h1 className="mt-5 flex flex-wrap items-end gap-x-5 font-display text-7xl font-bold leading-[0.88] md:text-[9rem]">
-            {emirise.name}
+          <h1 className={`mt-5 flex flex-wrap items-end gap-x-5 font-display font-bold leading-[0.9] ${title.length > 12 ? "text-5xl md:text-7xl" : "text-7xl leading-[0.88] md:text-[9rem]"}`}>
+            {title}
             {tag && <span className="mb-2 rounded-2xl bg-sun px-4 py-1 text-4xl text-ink md:mb-4 md:text-6xl">{tag}</span>}
           </h1>
-          <p className="mt-6 max-w-xl text-xl text-paper/85">{event?.tagline || emirise.tagline}</p>
+          {(event ? event.tagline : emirise.tagline) && <p className="mt-6 max-w-xl text-xl text-paper/85">{event ? event.tagline : emirise.tagline}</p>}
           {event && (
             <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-paper/80">
               <span className="inline-flex items-center gap-2"><CalendarDays size={16} aria-hidden /> {formatRange(event.start_at, event.end_at)}</span>
@@ -35,7 +43,7 @@ function Hero({ event, children }) {
           )}
           <div className="mt-9 flex flex-wrap items-center gap-3">
             {event ? <RegisterLink event={event} /> : <span className="rounded-full bg-sun px-5 py-2.5 text-sm font-semibold text-ink">Next edition coming soon</span>}
-            <Link to="/entrepreneurs" className="btn border border-paper/40 text-paper hover:border-paper">Meet the entrepreneurs <ArrowRight size={15} aria-hidden /></Link>
+            {emiriseLike && <Link to="/entrepreneurs" className="btn border border-paper/40 text-paper hover:border-paper">Meet the entrepreneurs <ArrowRight size={15} aria-hidden /></Link>}
             {event && (
               <button type="button" onClick={() => share(event)} className="btn border border-paper/40 text-paper hover:border-paper">
                 <Share2 size={15} aria-hidden /> Share
@@ -43,9 +51,9 @@ function Hero({ event, children }) {
             )}
           </div>
         </div>
-        <div className="flex justify-center md:col-span-5 md:justify-end">
+        {poster && <div className="flex justify-center md:col-span-5 md:justify-end">
           <img src={poster} alt={`${event?.name || emirise.name} poster`} className="w-64 rotate-[3deg] self-start rounded-3xl shadow-2xl ring-4 ring-paper/90 md:w-80" />
-        </div>
+        </div>}
       </div>
       <div className="relative mt-4">
         <img src={buildingImg} alt="EMEA College of Arts and Science, Kondotty" className="mx-auto w-full max-w-5xl" />
@@ -56,7 +64,7 @@ function Hero({ event, children }) {
   );
 }
 
-/** The EMIRISE page for one edition (or the static preview when `event` is null). */
+/** The page for a featured programme: one EMIRISE edition, any other programme, or the static EMIRISE preview when `event` is null. */
 export function EmiriseView({ event, all = [] }) {
   const peopleQ = useSupabaseQuery(
     (supabase) => supabase.from("event_people").select("*").eq("event_id", event?.id).order("sort"),
@@ -66,7 +74,8 @@ export function EmiriseView({ event, all = [] }) {
   const children = event
     ? all.filter((e) => e.parent_id === event.id).sort((a, b) => new Date(a.start_at || 0) - new Date(b.start_at || 0))
     : [];
-  const editions = all.filter((e) => e.is_featured && isEmirise(e)).sort((a, b) => new Date(b.start_at || 0) - new Date(a.start_at || 0));
+  const { title } = heading(event);
+  const editions = (event && !isEmirise(event) ? [] : all.filter((e) => e.is_featured && isEmirise(e))).sort((a, b) => new Date(b.start_at || 0) - new Date(a.start_at || 0));
 
   return (
     <article className="pb-24">
@@ -90,8 +99,8 @@ export function EmiriseView({ event, all = [] }) {
 
       <section className="shell mt-14 grid gap-10 md:grid-cols-12">
         <div className="md:col-span-7">
-          <p className="label text-ink">About EMIRISE</p>
-          <p className="mt-4 whitespace-pre-line font-display text-2xl leading-snug md:text-3xl">{event?.description || emirise.about}</p>
+          <p className="label text-ink">About {title}</p>
+          <p className="mt-4 whitespace-pre-line font-display text-2xl leading-snug md:text-3xl">{event ? event.description : emirise.about}</p>
         </div>
         {event && (
           <dl className="grid grid-cols-2 gap-3 self-start md:col-span-5">
