@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import * as Dialog from "@radix-ui/react-dialog";
 import AuthRoleRequire from "@/components2/router/AuthRoleRequire";
 import { supabase } from "@/lib/createClient";
-import { can, isSuperAdmin, useAuth } from "@/lib/useAuth";
+import { can, canEdit, isSuperAdmin, useAuth } from "@/lib/useAuth";
 import { usePause } from "@/lib/siteSettings";
 import PauseScreen from "@/components/site/PauseScreen";
 import {
@@ -153,10 +153,18 @@ function Sidebar({ onNavigate }) {
 
 export default function AdminLayout() {
   const { pathname } = useLocation();
+  const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const current = [...allItems].sort((a, b) => b.route.length - a.route.length).find((i) => pathname.startsWith(i.route));
 
   useEffect(() => setMobileOpen(false), [pathname]);
+
+  // Hide add, edit and delete controls from view-only people (see the CSS rule in index.css).
+  const viewOnly = Boolean(user) && !canEdit(user);
+  useEffect(() => {
+    document.body.classList.toggle("view-only", viewOnly);
+    return () => document.body.classList.remove("view-only");
+  }, [viewOnly]);
 
   return (
     <AuthRoleRequire>
@@ -191,6 +199,11 @@ export default function AdminLayout() {
 
           <main className="flex-1 overflow-y-auto px-4 py-6 md:px-8 md:py-8">
             <div className="mx-auto max-w-[1600px]">
+              {user && !canEdit(user) && (
+                <p role="status" className="mb-6 rounded-xl bg-sun/25 px-4 py-3 text-sm text-ink">
+                  <strong className="font-medium">View only.</strong> You can look at everything you have access to, but not change anything. Ask a super admin if you need to edit.
+                </p>
+              )}
               <Outlet />
             </div>
           </main>

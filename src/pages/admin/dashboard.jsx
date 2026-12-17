@@ -92,7 +92,7 @@ export default function Dashboard() {
           <p className="mt-1 text-ink-soft">{user?.email}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to="/dashboard/events?new=1" className="btn-moss">
+          <Link data-edit to="/dashboard/events?new=1" className="btn-moss">
             <CalendarPlus className="h-4 w-4" aria-hidden /> New event
           </Link>
           <Link to="/dashboard/ideas" className="btn-line">

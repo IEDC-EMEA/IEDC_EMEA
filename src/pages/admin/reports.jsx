@@ -269,7 +269,7 @@ function Reports() {
               <h2 className="font-display text-2xl md:text-3xl text-ink">Reports Manager</h2>
               <p className="text-gray-600 mt-1">Manage and organize your reports and documents</p>
             </div>
-            <Button
+            <Button data-edit
               onClick={() => {
                 resetForm();
                 setSheetOpen(true);
@@ -482,7 +482,7 @@ function Reports() {
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
-                          <Button
+                          <Button data-edit
                             variant="ghost"
                             size="sm"
                             onClick={() => {
@@ -504,7 +504,7 @@ function Reports() {
                               <ExternalLink className="w-4 h-4" />
                             </a>
                           )}
-                          <Button
+                          <Button data-edit
                             variant="ghost"
                             size="sm"
                             onClick={() => openDeleteDialog(report)}
@@ -688,7 +688,7 @@ function Reports() {
                 <SheetClose asChild>
                   <Button variant="outline">Close</Button>
                 </SheetClose>
-                <Button
+                <Button data-edit
                   onClick={() => {
                     setEditingReport(viewReport);
                     setViewReport(null);

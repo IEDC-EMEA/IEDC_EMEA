@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft, ExternalLink, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/createClient";
+import { canEdit, useAuth } from "@/lib/useAuth";
 import { uploadImage } from "@/lib/images";
 import { formatDay, registrationLabel, registrationState } from "@/lib/events";
 import { peopleKinds, registrationOptions } from "@/const/programme";
@@ -53,7 +54,7 @@ function EventsTab({ programme, events, openForm }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-ink-soft">These events appear on the {programme.name} page.</p>
-        <Button onClick={() => openForm({ parentId: programme.id })}><Plus className="h-4 w-4" /> Add event</Button>
+        <Button data-edit onClick={() => openForm({ parentId: programme.id })}><Plus className="h-4 w-4" /> Add event</Button>
       </div>
       {events.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink-soft">No events in this programme yet. Add the first one.</p>
@@ -65,7 +66,7 @@ function EventsTab({ programme, events, openForm }) {
                 <p className="truncate font-medium">{e.name}{e.status === "draft" && <span className="ml-2 rounded-full bg-sun/30 px-2 py-0.5 text-xs">Draft</span>}</p>
                 <p className="text-sm text-ink-soft">{e.start_at ? formatDay(e.start_at) : "No date"}</p>
               </div>
-              <Button variant="outline" onClick={() => openForm({ event: e })}><Pencil className="h-4 w-4" /> Edit</Button>
+              <Button data-edit variant="outline" onClick={() => openForm({ event: e })}><Pencil className="h-4 w-4" /> Edit</Button>
             </li>
           ))}
         </ul>
@@ -146,7 +147,7 @@ function PeopleTab({ eventId, people, reload }) {
             </button>
           ))}
         </div>
-        <Button onClick={() => { setFile(null); setEditing({ ...emptyPerson, kind: filter === "all" ? "speaker" : filter }); }}><Plus className="h-4 w-4" /> Add person</Button>
+        <Button data-edit onClick={() => { setFile(null); setEditing({ ...emptyPerson, kind: filter === "all" ? "speaker" : filter }); }}><Plus className="h-4 w-4" /> Add person</Button>
       </div>
 
       {list.length === 0 ? (
@@ -163,8 +164,8 @@ function PeopleTab({ eventId, people, reload }) {
                 <p className="truncate text-sm text-ink-soft">{p.role || "No role"}</p>
                 <span className="mt-1 inline-block rounded-full bg-paper-deep px-2 py-0.5 text-xs text-ink-soft">{metaOf(p.kind)?.label}</span>
               </div>
-              <Button variant="ghost" size="icon" aria-label={`Edit ${p.name}`} onClick={() => { setFile(null); setEditing({ ...p, had_description: Boolean(p.description), role: p.role || "", description: p.description || "", link_url: p.link_url || "" }); }}><Pencil className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="icon" aria-label={`Remove ${p.name}`} onClick={() => setToDelete(p)}><Trash2 className="h-4 w-4 text-signal" /></Button>
+              <Button data-edit variant="ghost" size="icon" aria-label={`Edit ${p.name}`} onClick={() => { setFile(null); setEditing({ ...p, had_description: Boolean(p.description), role: p.role || "", description: p.description || "", link_url: p.link_url || "" }); }}><Pencil className="h-4 w-4" /></Button>
+              <Button data-edit variant="ghost" size="icon" aria-label={`Remove ${p.name}`} onClick={() => setToDelete(p)}><Trash2 className="h-4 w-4 text-signal" /></Button>
             </li>
           ))}
         </ul>
@@ -236,7 +237,7 @@ function ProgrammeList({ editions, counts, open, openForm }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-ink-soft">A programme is a flagship like EMIRISE. Each year or edition is its own programme, with its own events, speakers and registration.</p>
-        <Button onClick={() => openForm({ featured: true })}><Plus className="h-4 w-4" /> New programme</Button>
+        <Button data-edit onClick={() => openForm({ featured: true })}><Plus className="h-4 w-4" /> New programme</Button>
       </div>
       {editions.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-ink/20 p-10 text-center text-sm text-ink-soft">No programmes yet. Create the first one.</p>
@@ -270,6 +271,7 @@ function ProgrammeList({ editions, counts, open, openForm }) {
 
 /** Admin page for programmes such as EMIRISE: the list of programmes, then one programme's registration, events and speakers. */
 export default function AdminProgrammes() {
+  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const eventId = params.get("p") || "";
   const [editions, setEditions] = useState(null);
@@ -370,16 +372,16 @@ export default function AdminProgrammes() {
             <p className="text-sm text-ink-soft">{event.start_at ? formatDay(event.start_at) : "No date"}{event.status === "draft" ? " · Draft, not on the website" : ""}</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setForm({ event })}><Pencil className="h-4 w-4" /> Edit programme details</Button>
+            <Button data-edit variant="outline" onClick={() => setForm({ event })}><Pencil className="h-4 w-4" /> Edit programme details</Button>
             <Button variant="outline" asChild><a href={`/event/${event.id}`} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> View page</a></Button>
-            <Button variant="outline" onClick={() => setConfirmDelete(true)} className="text-signal"><Trash2 className="h-4 w-4" /> Delete</Button>
+            <Button data-edit variant="outline" onClick={() => setConfirmDelete(true)} className="text-signal"><Trash2 className="h-4 w-4" /> Delete</Button>
           </div>
         </div>
 
         <div className="mt-6 grid gap-6 border-t border-ink/10 pt-6 md:grid-cols-2">
           <div>
             <Label htmlFor="reg-status">Registration</Label>
-            <Select value={event.registration_status || "auto"} onValueChange={setRegistration}>
+            <Select value={event.registration_status || "auto"} onValueChange={setRegistration} disabled={!canEdit(user)}>
               <SelectTrigger id="reg-status" className="mt-1"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {registrationOptions.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}

@@ -17,12 +17,16 @@ export const isAdmin = (user) => ["admin", "superadmin"].includes(roleOf(user));
 export const isSuperAdmin = (user) => roleOf(user) === "superadmin";
 
 /**
- * Super admins can do everything. Admins can use the Team page or the Activity log only when a
- * super admin ticked that permission ("team" / "activity") on their account. app_metadata only.
+ * Super admins can do everything. Other team members have permissions ticked by a super admin, in
+ * app_metadata.perms: "edit" (create and change things; without it they are view only), "funds",
+ * "activity" and "team" (the pages of the same name). app_metadata only.
  * Must match public.iedc_has() in supabase/migrations.
  */
 export const can = (user, perm) =>
   isSuperAdmin(user) || (roleOf(user) === "admin" && Array.isArray(user?.app_metadata?.perms) && user.app_metadata.perms.includes(perm));
+
+/** False for view-only team members. The database enforces this too (public.iedc_can_write()). */
+export const canEdit = (user) => can(user, "edit");
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
