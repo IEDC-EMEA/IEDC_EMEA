@@ -26,6 +26,7 @@ import AdminIdeas from "./pages/admin/ideas";
 // import FormData from "@/pages/admin/formdata";
 
 import Login from "./pages/admin/login";
+import ResetPassword from "./pages/admin/resetPassword";
 import NotFound from "./pages/NotFound";
 
 
@@ -90,6 +91,10 @@ const router = createBrowserRouter([
   {
     path: "/signin",
     element: <Login />,
+  },
+  {
+    path: "/reset-password",
+    element: <ResetPassword />,
   },
 ]);
 
