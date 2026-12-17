@@ -36,9 +36,10 @@ const makePassword = () => {
   return Array.from(bytes, (b) => chars[b % chars.length]).join("");
 };
 
-/** View only or Can edit, plus the extra pages. Shown to super admins only. */
-function AccessFields({ perms, onChange }) {
+/** View only or Can edit, plus the extra pages. `allowed`: what the signed-in person may give (null = anything). */
+function AccessFields({ perms, onChange, allowed = null }) {
   const has = (k) => perms.includes(k);
+  const may = (k) => !allowed || allowed.includes(k);
   const set = (k, on) => onChange(on ? [...new Set([...perms, k])] : perms.filter((p) => p !== k));
   return (
     <fieldset className="space-y-4">
@@ -49,7 +50,7 @@ function AccessFields({ perms, onChange }) {
           { edit: true, label: "Can edit", help: "Can also add, change and delete events, programmes, entrepreneurs, reports and ideas." },
         ].map((o) => (
           <label key={o.label} className={`flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 transition-colors ${has("edit") === o.edit ? "bg-moss-tint ring-moss" : "ring-ink/15 hover:bg-ink/[0.03]"}`}>
-            <input type="radio" name="level" className="mt-1 accent-moss" checked={has("edit") === o.edit} onChange={() => set("edit", o.edit)} />
+            <input type="radio" name="level" className="mt-1 accent-moss" checked={has("edit") === o.edit} disabled={o.edit && !may("edit")} onChange={() => set("edit", o.edit)} />
             <span><span className="block text-sm font-medium">{o.label}</span><span className="block text-xs text-ink-soft">{o.help}</span></span>
           </label>
         ))}
@@ -58,11 +59,12 @@ function AccessFields({ perms, onChange }) {
         <p className="text-sm font-medium">Also allow</p>
         {pages.map((p) => (
           <label key={p.key} className="flex cursor-pointer items-start gap-3">
-            <input type="checkbox" className="mt-1 h-4 w-4 rounded accent-moss" checked={has(p.key)} onChange={(e) => set(p.key, e.target.checked)} />
+            <input type="checkbox" className="mt-1 h-4 w-4 rounded accent-moss" checked={has(p.key)} disabled={!may(p.key)} onChange={(e) => set(p.key, e.target.checked)} />
             <span><span className="block text-sm font-medium">{p.label}</span><span className="block text-xs text-ink-soft">{p.help}</span></span>
           </label>
         ))}
       </div>
+      {allowed && <p className="text-xs text-ink-soft">You can only give access you have yourself.</p>}
     </fieldset>
   );
 }
@@ -115,7 +117,7 @@ function PasswordField({ id, label, value, onChange }) {
   );
 }
 
-function AddPerson({ open, onOpenChange, superAdmin, onDone }) {
+function AddPerson({ open, onOpenChange, allowed, onDone }) {
   const [form, setForm] = useState(emptyForm);
   const [busy, setBusy] = useState(false);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
@@ -126,7 +128,7 @@ function AddPerson({ open, onOpenChange, superAdmin, onDone }) {
     setBusy(true);
     const { error } = await supabase.rpc("team_create", {
       p_email: form.email, p_password: form.password, p_name: form.name, p_title: form.title,
-      p_phone: form.phone, p_department: form.department, p_perms: superAdmin ? form.perms : [],
+      p_phone: form.phone, p_department: form.department, p_perms: form.perms,
     });
     setBusy(false);
     if (error) return toast.error(error.message);
@@ -145,11 +147,7 @@ function AddPerson({ open, onOpenChange, superAdmin, onDone }) {
         <form onSubmit={submit} className="mt-6 space-y-6">
           <DetailFields form={form} set={set} emailEditable />
           <PasswordField id="t-pass" label="Password *" value={form.password} onChange={(password) => set({ password })} />
-          {superAdmin ? (
-            <AccessFields perms={form.perms} onChange={(perms) => set({ perms })} />
-          ) : (
-            <p className="rounded-xl bg-paper-deep p-3 text-sm text-ink-soft">New people start as <strong>view only</strong>. A super admin can give them more access.</p>
-          )}
+          <AccessFields perms={form.perms} onChange={(perms) => set({ perms })} allowed={allowed} />
           <Button type="submit" disabled={busy} className="w-full">{busy ? "Adding…" : "Add person"}</Button>
         </form>
       </SheetContent>
@@ -157,7 +155,7 @@ function AddPerson({ open, onOpenChange, superAdmin, onDone }) {
   );
 }
 
-function EditPerson({ person, isYou, onClose, onDone }) {
+function EditPerson({ person, isYou, allowed, onClose, onDone }) {
   const [form, setForm] = useState(emptyForm);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(null); // "delete" | null
@@ -210,7 +208,7 @@ function EditPerson({ person, isYou, onClose, onDone }) {
                   Super admin: full access to everything. This is set in Supabase, never here, so it cannot be changed, disabled or deleted from this page.
                 </p>
               ) : hasAccess ? (
-                <AccessFields perms={form.perms} onChange={(perms) => set({ perms })} />
+                <AccessFields perms={form.perms} onChange={(perms) => set({ perms })} allowed={allowed} />
               ) : (
                 <p className="rounded-xl bg-paper-deep p-3 text-sm text-ink-soft">This account has no dashboard access. You can delete it.</p>
               )}
@@ -254,7 +252,7 @@ function EditPerson({ person, isYou, onClose, onDone }) {
 
 const chip = "rounded-full px-2 py-0.5 text-xs";
 
-function PersonCard({ person, isYou, superAdmin, onEdit }) {
+function PersonCard({ person, isYou, canManage, onEdit }) {
   const owner = person.role === "superadmin";
   const level = owner ? "Super admin" : person.role !== "admin" ? "No access" : person.perms.includes("edit") ? "Can edit" : "View only";
   const extras = pages.filter((p) => person.perms.includes(p.key)).map((p) => p.label);
@@ -274,7 +272,7 @@ function PersonCard({ person, isYou, superAdmin, onEdit }) {
         </p>
         <p className="text-xs text-ink-mute">Last sign in: {when(person.last_sign_in_at)}</p>
       </div>
-      {superAdmin && (
+      {canManage && (
         <Button variant="ghost" size="icon" aria-label={`Edit ${person.name || person.email}`} onClick={() => onEdit(person)}><Pencil className="h-4 w-4" /></Button>
       )}
     </li>
@@ -285,6 +283,11 @@ function PersonCard({ person, isYou, superAdmin, onEdit }) {
 export default function AdminTeam() {
   const { user } = useAuth();
   const superAdmin = isSuperAdmin(user);
+  // What this person may give to others: anything for a super admin, otherwise only what they have themselves.
+  const allowed = superAdmin ? null : user?.app_metadata?.perms || [];
+  // Super admins edit everyone (never the access of a super admin). Others manage only people whose access is
+  // no greater than theirs, never themselves and never a super admin. The database enforces the same rules.
+  const canManage = (p) => superAdmin || (p.id !== user.id && p.role !== "superadmin" && (p.perms || []).every((x) => allowed.includes(x)));
   const [people, setPeople] = useState(null);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -310,17 +313,17 @@ export default function AdminTeam() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <p className="max-w-2xl text-sm text-ink-soft">
           Everyone with an account on this dashboard. Add a person with their email and a password, then share it with them privately.
-          {superAdmin ? " Open someone to change what they can do, disable them or delete them." : " Only a super admin can change access."}
+          {superAdmin ? " Open someone to change what they can do, disable them or delete them." : " You can manage people whose access is no greater than yours."}
         </p>
         <Button onClick={() => setAdding(true)}><UserPlus className="h-4 w-4" /> Add a person</Button>
       </div>
 
       <ul className="grid gap-3 lg:grid-cols-2">
-        {people.map((p) => <PersonCard key={p.id} person={p} isYou={p.id === user.id} superAdmin={superAdmin} onEdit={setEditing} />)}
+        {people.map((p) => <PersonCard key={p.id} person={p} isYou={p.id === user.id} canManage={canManage(p)} onEdit={setEditing} />)}
       </ul>
 
-      <AddPerson open={adding} onOpenChange={setAdding} superAdmin={superAdmin} onDone={load} />
-      <EditPerson person={current || null} isYou={current?.id === user.id} onClose={() => setEditing(null)} onDone={load} />
+      <AddPerson open={adding} onOpenChange={setAdding} allowed={allowed} onDone={load} />
+      <EditPerson person={current || null} isYou={current?.id === user.id} allowed={allowed} onClose={() => setEditing(null)} onDone={load} />
     </div>
   );
 }

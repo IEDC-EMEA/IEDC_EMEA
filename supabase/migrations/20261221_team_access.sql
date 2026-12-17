@@ -9,7 +9,7 @@
 --                   messages, fund transactions). Without it the person is view only.
 --       'funds'     open the Fund transactions page
 --       'activity'  open the Activity log
---       'team'      open the Team page and add view-only people
+--       'team'      open the Team page and manage people whose access is no greater than their own
 --   * Name, job title, mobile and department are display-only and live in user_metadata.
 --   * Disabling bans the account (it can no longer sign in); deleting removes it.
 
@@ -117,7 +117,7 @@ begin
 end $$;
 
 -- Always creates a team member (role 'admin'). Super admins cannot be created here.
--- Super admins choose the permissions; anyone else with the 'team' permission creates view-only people.
+-- You can only give access you have yourself (super admins can give any).
 create or replace function public.team_create(
   p_email text, p_password text, p_name text, p_title text, p_phone text, p_department text, p_perms text[]
 ) returns uuid
@@ -134,8 +134,10 @@ begin
   if exists (select 1 from jsonb_array_elements_text(perms) x where x not in ('edit', 'funds', 'activity', 'team')) then
     raise exception 'Unknown permission';
   end if;
-  if public.iedc_role() is distinct from 'superadmin' and perms <> '[]'::jsonb then
-    raise exception 'Only a super admin can give access. New people start as view only';
+  if public.iedc_role() is distinct from 'superadmin'
+     and exists (select 1 from jsonb_array_elements_text(perms) x
+                 where not (coalesce(auth.jwt() -> 'app_metadata' -> 'perms', '[]'::jsonb) ? x)) then
+    raise exception 'You can only give access you have yourself';
   end if;
   if exists (select 1 from auth.users where lower(email) = mail) then
     raise exception 'That email already has an account';
@@ -166,20 +168,46 @@ begin
   return uid;
 end $$;
 
--- Super admins only. Details can be edited for anyone; access only for team members, never for a super admin.
+-- Who may manage whom. Super admins can manage anyone except that super admins are protected (see each
+-- function). Everyone else with the 'team' permission can only manage team members whose access is no greater
+-- than their own, never themselves and never a super admin. Returns the target's email and role.
+create or replace function public.team_guard(target uuid, out who text, out cur text)
+language plpgsql security definer set search_path = public, auth as $$
+declare
+  tperms jsonb;
+  mine jsonb := coalesce(auth.jwt() -> 'app_metadata' -> 'perms', '[]'::jsonb);
+begin
+  if not public.iedc_has('team') then raise exception 'You do not have access to the team'; end if;
+  select u.email::text, u.raw_app_meta_data ->> 'role', coalesce(u.raw_app_meta_data -> 'perms', '[]'::jsonb)
+    into who, cur, tperms from auth.users u where u.id = target;
+  if not found then raise exception 'No such user'; end if;
+  if public.iedc_role() = 'superadmin' then return; end if;
+  if target = auth.uid() then raise exception 'You cannot change your own account here'; end if;
+  if cur = 'superadmin' then raise exception 'Only a super admin can change a super admin'; end if;
+  if exists (select 1 from jsonb_array_elements_text(tperms) x where not (mine ? x)) then
+    raise exception 'You can only manage people whose access is no greater than yours';
+  end if;
+end $$;
+
+-- Details for anyone; access (permissions) only for team members. You can only give access you have yourself.
 create or replace function public.team_update(
   target uuid, p_name text, p_title text, p_phone text, p_department text, p_perms text[]
 ) returns void
 language plpgsql security definer set search_path = public, auth as $$
-declare who text; cur text; perms jsonb := to_jsonb(coalesce(p_perms, '{}'::text[]));
+declare
+  who text; cur text;
+  perms jsonb := to_jsonb(coalesce(p_perms, '{}'::text[]));
+  mine jsonb := coalesce(auth.jwt() -> 'app_metadata' -> 'perms', '[]'::jsonb);
 begin
-  if public.iedc_role() is distinct from 'superadmin' then raise exception 'Only super admins can edit people'; end if;
+  select g.who, g.cur into who, cur from public.team_guard(target) g;
   if length(trim(coalesce(p_name, ''))) = 0 then raise exception 'Enter the person''s name'; end if;
   if exists (select 1 from jsonb_array_elements_text(perms) x where x not in ('edit', 'funds', 'activity', 'team')) then
     raise exception 'Unknown permission';
   end if;
-  select email, raw_app_meta_data ->> 'role' into who, cur from auth.users where id = target;
-  if not found then raise exception 'No such user'; end if;
+  if public.iedc_role() <> 'superadmin'
+     and exists (select 1 from jsonb_array_elements_text(perms) x where not (mine ? x)) then
+    raise exception 'You can only give access you have yourself';
+  end if;
 
   update auth.users
   set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
@@ -202,10 +230,8 @@ returns void
 language plpgsql security definer set search_path = public, auth as $$
 declare who text; cur text;
 begin
-  if public.iedc_role() is distinct from 'superadmin' then raise exception 'Only super admins can disable people'; end if;
+  select g.who, g.cur into who, cur from public.team_guard(target) g;
   if target = auth.uid() then raise exception 'You cannot disable yourself'; end if;
-  select email, raw_app_meta_data ->> 'role' into who, cur from auth.users where id = target;
-  if not found then raise exception 'No such user'; end if;
   if cur = 'superadmin' then raise exception 'A super admin cannot be disabled here'; end if;
 
   update auth.users set banned_until = case when p_active then null else 'infinity'::timestamptz end where id = target;
@@ -222,10 +248,8 @@ returns void
 language plpgsql security definer set search_path = public, auth as $$
 declare who text; cur text;
 begin
-  if public.iedc_role() is distinct from 'superadmin' then raise exception 'Only super admins can delete people'; end if;
+  select g.who, g.cur into who, cur from public.team_guard(target) g;
   if target = auth.uid() then raise exception 'You cannot delete yourself'; end if;
-  select email, raw_app_meta_data ->> 'role' into who, cur from auth.users where id = target;
-  if not found then raise exception 'No such user'; end if;
   if cur = 'superadmin' then raise exception 'A super admin cannot be deleted here'; end if;
 
   insert into public.activity_log (actor_id, actor_email, action, entity, entity_id, entity_name)
@@ -233,22 +257,21 @@ begin
   delete from auth.users where id = target;
 end $$;
 
--- A new password for someone (super admins only). Another super admin's password cannot be set here.
+-- A new password for someone. Another super admin's password cannot be set here.
 create or replace function public.team_set_password(target uuid, p_password text)
 returns void
 language plpgsql security definer set search_path = public, auth, extensions as $$
 declare who text; cur text;
 begin
-  if public.iedc_role() is distinct from 'superadmin' then raise exception 'Only super admins can set a password'; end if;
+  select g.who, g.cur into who, cur from public.team_guard(target) g;
   if length(coalesce(p_password, '')) < 8 then raise exception 'The password needs at least 8 characters'; end if;
-  select email, raw_app_meta_data ->> 'role' into who, cur from auth.users where id = target;
-  if not found then raise exception 'No such user'; end if;
   if cur = 'superadmin' and target <> auth.uid() then raise exception 'Another super admin''s password cannot be set here'; end if;
   update auth.users set encrypted_password = crypt(p_password, gen_salt('bf')), updated_at = now() where id = target;
   insert into public.activity_log (actor_id, actor_email, action, entity, entity_id, entity_name)
   values (auth.uid(), auth.jwt() ->> 'email', 'password reset', 'team', target::text, who);
 end $$;
 
+revoke all on function public.team_guard(uuid) from public, anon, authenticated;
 revoke all on function public.team_list() from public, anon;
 revoke all on function public.team_create(text, text, text, text, text, text, text[]) from public, anon;
 revoke all on function public.team_update(uuid, text, text, text, text, text[]) from public, anon;
