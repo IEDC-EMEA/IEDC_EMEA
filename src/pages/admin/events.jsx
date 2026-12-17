@@ -2,7 +2,7 @@ import { ListSkeleton } from "@/components/admin/Skeletons";
 import EventForm, { statusOptions } from "@/components/admin/EventForm";
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Image as ImageIcon, Calendar, Clock, MapPin, Plus, Trash2, Edit, Eye, EyeOff, Link, Globe, Building, Smartphone } from 'lucide-react';
+import { ArrowLeft, Search, Image as ImageIcon, Calendar, Clock, MapPin, Plus, Trash2, Edit, Eye, EyeOff, Link, Globe, Building, Smartphone } from 'lucide-react';
 import { supabase } from '@/lib/createClient';
 import { toast } from 'sonner';
 import {
@@ -42,6 +42,9 @@ function Events() {
     const [sheetOpen, setSheetOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [statusFilter, setStatusFilter] = useState('all');
+    const [query, setQuery] = useState('');
+    const [typeFilter, setTypeFilter] = useState('all');
+    const [sort, setSort] = useState('newest');
 
     // Event types
     const eventTypes = [
@@ -210,7 +213,13 @@ function Events() {
 
     // Programmes and the events inside them are managed under Programmes, so this list is standalone events only.
     const standalone = events.filter((ev) => !ev.is_featured && ev.parent_id == null);
-    const visibleEvents = standalone.filter((ev) => statusFilter === 'all' || ev.status === statusFilter);
+    const q = query.trim().toLowerCase();
+    const visibleEvents = standalone
+        .filter((ev) => statusFilter === 'all' || ev.status === statusFilter)
+        .filter((ev) => typeFilter === 'all' || ev.type === typeFilter)
+        .filter((ev) => !q || [ev.name, ev.venue, ev.description].some((t) => t?.toLowerCase().includes(q)))
+        .sort((a, b) => (sort === 'newest' ? 1 : -1) * (new Date(b.start_at) - new Date(a.start_at)));
+    const filtering = Boolean(q) || typeFilter !== 'all' || statusFilter !== 'all';
 
     const counts = (v) => standalone.filter((ev) => ev.status === v).length;
     const chips = [
@@ -262,13 +271,30 @@ function Events() {
                         ))}
                     </div>
 
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="relative min-w-60 flex-1 sm:max-w-sm">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-mute" aria-hidden />
+                            <input type="search" aria-label="Search events" placeholder="Search name, venue or description" value={query} onChange={(e) => setQuery(e.target.value)} className="field pl-9" />
+                        </div>
+                        <select aria-label="Filter by type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="field w-auto">
+                            <option value="all">Online and offline</option>
+                            <option value="online">Online</option>
+                            <option value="offline">Offline</option>
+                        </select>
+                        <select aria-label="Sort events" value={sort} onChange={(e) => setSort(e.target.value)} className="field w-auto">
+                            <option value="newest">Newest first</option>
+                            <option value="oldest">Oldest first</option>
+                        </select>
+                        <p className="text-sm text-ink-soft" aria-live="polite">{filtering ? `${visibleEvents.length} of ${standalone.length}` : ''}</p>
+                    </div>
+
                     {loading && standalone.length === 0 ? (
                         <ListSkeleton rows={4} />
                     ) : visibleEvents.length === 0 ? (
                         <div className="rounded-2xl border border-dashed border-ink/20 p-10 text-center">
                             <Calendar className="mx-auto mb-3 h-10 w-10 text-ink-mute" aria-hidden />
-                            <p className="font-medium text-ink">{standalone.length === 0 ? 'No events yet' : 'No events with this status'}</p>
-                            <p className="mt-1 text-sm text-ink-soft">{standalone.length === 0 ? 'Add your first event. Programme events live under Programmes.' : 'Pick another filter above.'}</p>
+                            <p className="font-medium text-ink">{standalone.length === 0 ? 'No events yet' : 'No events match'}</p>
+                            <p className="mt-1 text-sm text-ink-soft">{standalone.length === 0 ? 'Add your first event. Programme events live under Programmes.' : 'Change the search or filters above.'}</p>
                         </div>
                     ) : (
                         <ul className="grid gap-4 xl:grid-cols-2">
