@@ -329,12 +329,15 @@ function Events() {
                             </SheetHeader>
                             <div className="grid gap-4 py-4">
                                 {viewEvent.image_url && (
+                                    <div className="flex items-center gap-3 rounded-xl bg-paper-deep p-3 text-sm text-ink-soft">
                                     <ImagePreview
                                         src={viewEvent.image_url}
                                         alt={viewEvent.name}
-                                        size="w-full aspect-[4/5] max-h-[70vh] bg-ink/5"
+                                        size="h-44 w-36 shrink-0 bg-ink/5"
                                         fit="object-contain"
                                     />
+                                    <p>Poster. Hover it and tap the eye to see it full size.</p>
+                                    </div>
                                 )}
                                 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
