@@ -2,7 +2,7 @@ import { ListSkeleton } from "@/components/admin/Skeletons";
 import EventForm, { statusOptions } from "@/components/admin/EventForm";
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Calendar, Clock, MapPin, Plus, Trash2, Edit, Eye, EyeOff, Link, XCircle, Globe, Building, Smartphone } from 'lucide-react';
+import { ArrowLeft, Image as ImageIcon, Calendar, Clock, MapPin, Plus, Trash2, Edit, Eye, EyeOff, Link, Globe, Building, Smartphone } from 'lucide-react';
 import { supabase } from '@/lib/createClient';
 import { toast } from 'sonner';
 import {
@@ -26,14 +26,6 @@ import {
     SheetTitle,
 } from "@/components2/ui/sheet"
 import { Button } from "@/components2/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components2/ui/tabs"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components2/ui/select"
 import { Badge } from "@/components2/ui/badge"
 import ImagePreview from '../../components2/ImagePreview';
 
@@ -41,7 +33,7 @@ function Events() {
     const [events, setEvents] = useState([]);
     const [searchParams] = useSearchParams();
     // Dashboard "New event" links here with ?new=1 to open the form directly.
-    const [activeTab, setActiveTab] = useState(searchParams.get("new") ? "add" : "view");
+    const [showForm, setShowForm] = useState(Boolean(searchParams.get("new")));
     const [editingEvent, setEditingEvent] = useState(null);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [statusDialogOpen, setStatusDialogOpen] = useState(false);
@@ -133,6 +125,7 @@ function Events() {
     };
 
     const handleEdit = (event) => {
+        setShowForm(true);
         setEditingEvent(event);
     };
 
@@ -197,7 +190,7 @@ function Events() {
 
     const cancelEdit = () => {
         setEditingEvent(null);
-        setActiveTab("view");
+        setShowForm(false);
     };
 
     const handleSaved = (row) => {
@@ -219,207 +212,109 @@ function Events() {
     const standalone = events.filter((ev) => !ev.is_featured && ev.parent_id == null);
     const visibleEvents = standalone.filter((ev) => statusFilter === 'all' || ev.status === statusFilter);
 
+    const counts = (v) => standalone.filter((ev) => ev.status === v).length;
+    const chips = [
+        { value: 'all', label: 'All', n: standalone.length },
+        { value: 'published', label: 'Live', n: counts('published') },
+        { value: 'draft', label: 'Draft', n: counts('draft') },
+        { value: 'cancelled', label: 'Cancelled', n: counts('cancelled') },
+    ];
+    const statusChip = {
+        published: 'bg-moss-tint text-moss-deep',
+        draft: 'bg-sun/30 text-ink',
+        cancelled: 'bg-signal/15 text-signal',
+    };
+
     return (
-        <div className="">
-            <div className="w-full">
-                <div className="bg-surface rounded-lg shadow-sm ring-1 ring-ink/[0.06] overflow-hidden">
-                    {/* Header */}
-                    <div className="px-4 md:px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                        <div className="flex items-center gap-3">
-                            <Calendar className="h-8 w-8 text-emerald-600" />
-                            <div>
-                                <h2 className="font-display text-2xl md:text-3xl text-ink">Events Manager</h2>
-                                <p className="text-sm text-gray-500">Create and manage your events</p>
-                            </div>
-                        </div>
-                        <Button data-edit
-                            onClick={() => {
-                                setEditingEvent(null);
-                                setActiveTab("add");
-                            }}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
-                        >
-                            <Plus className="h-4 w-4" />
-                            Add Event
+        <div>
+            {showForm ? (
+                <div className="space-y-4">
+                    <Button variant="ghost" onClick={cancelEdit} className="-ml-3"><ArrowLeft className="h-4 w-4" /> All events</Button>
+                    <EventForm
+                        key={editingEvent?.id ?? 'new'}
+                        event={editingEvent}
+                        onSaved={handleSaved}
+                        onCancel={cancelEdit}
+                    />
+                </div>
+            ) : (
+                <div className="space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="max-w-2xl text-sm text-ink-soft">
+                            One-off events. Events that belong to a programme such as EMIRISE are managed under Programmes.
+                        </p>
+                        <Button data-edit onClick={() => { setEditingEvent(null); setShowForm(true); }}>
+                            <Plus className="h-4 w-4" /> Add event
                         </Button>
                     </div>
 
-                    {/* Tabs for View Events and Add Event */}
-                    <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                        <TabsList className="mx-4 mt-4 grid grid-cols-2 md:mx-6">
-                            <TabsTrigger value="view">View Events</TabsTrigger>
-                            <TabsTrigger data-edit value="add">{editingEvent ? 'Edit Event' : 'Add Event'}</TabsTrigger>
-                        </TabsList>
+                    <div role="group" aria-label="Filter events by status" className="flex flex-wrap gap-2">
+                        {chips.map((c) => (
+                            <button
+                                key={c.value}
+                                type="button"
+                                aria-pressed={statusFilter === c.value}
+                                onClick={() => setStatusFilter(c.value)}
+                                className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${statusFilter === c.value ? 'bg-moss text-paper' : 'bg-surface text-ink-soft ring-1 ring-ink/10 hover:text-ink'}`}
+                            >
+                                {c.label} <span className="opacity-70">{c.n}</span>
+                            </button>
+                        ))}
+                    </div>
 
-                        {/* View Events Tab */}
-                        <TabsContent value="view" className="p-4 md:p-6">
-                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
-                                <h2 className="text-lg font-semibold text-gray-900">
-                                    Events ({visibleEvents.length}{visibleEvents.length !== standalone.length ? ` of ${standalone.length}` : ''})
-                                </h2>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-sm text-gray-500">Filter:</span>
-                                    <Select value={statusFilter} onValueChange={setStatusFilter}>
-                                        <SelectTrigger className="h-9 w-40" aria-label="Filter events by status">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="all">Any status</SelectItem>
-                                            <SelectItem value="published">Published</SelectItem>
-                                            <SelectItem value="draft">Draft</SelectItem>
-                                            <SelectItem value="cancelled">Cancelled</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-
-                            {standalone.length === 0 ? (
-                                loading ? (
-                                    <div className="p-4"><ListSkeleton rows={4} /></div>
-                                ) : (
-                                    <div className="text-center py-8">
-                                        <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                                        <p className="text-gray-500 text-lg">No events created yet</p>
-                                        <p className="text-gray-400">Click "Add Event" to create your first event</p>
-                                    </div>
-                                )) : (
-                                <div className="overflow-x-auto">
-                                    <table className="w-full table-auto">
-                                        <thead>
-                                            <tr className="bg-gray-50">
-                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                    Event
-                                                </th>
-                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                    Type
-                                                </th>
-                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                    Date & Time
-                                                </th>
-                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                    Status
-                                                </th>
-                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                    Actions
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="bg-surface divide-y divide-gray-200">
-                                            {visibleEvents.map((event) => {
-                                                const TypeIcon = getTypeIcon(event.type);
-                                                return (
-                                                    <tr key={event.id} className="hover:bg-gray-50">
-                                                        <td className="px-4 py-4">
-                                                            <div className="flex items-center">
-                                                                {event.image_url && (
-                                                                    <ImagePreview
-                                                                        src={event.image_url}
-                                                                        alt={event.name}
-                                                                        size="h-12 w-12 object-cover rounded mr-3"
-                                                                    />
-                                                                )}
-                                                                <div>
-                                                                    <div className="text-sm font-medium text-gray-900 flex flex-wrap items-center gap-2">
-                                                                        {event.name}
-                                                                    </div>
-                                                                    <div className="text-sm text-gray-500 truncate max-w-xs">
-                                                                        {event.description?.substring(0, 60)}...
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td className="px-4 py-4">
-                                                            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 flex items-center gap-1">
-                                                                <TypeIcon className="h-3 w-3" />
-                                                                {getTypeLabel(event.type)}
-                                                            </Badge>
-                                                        </td>
-                                                        <td className="px-4 py-4 whitespace-nowrap">
-                                                            <div className="text-sm text-gray-900">
-                                                                <div className="flex items-center">
-                                                                    <Calendar className="h-4 w-4 text-gray-400 mr-1" />
-                                                                    {formatDateTime(event.start_at)}
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td className="px-4 py-4">
-                                                            <div className="flex items-center">
-                                                                <Badge
-                                                                    variant="outline"
-                                                                    className={statusOptions.find(s => s.value === event.status)?.color}
-                                                                >
-                                                                    {event.status === 'published' && <Eye className="h-3 w-3 mr-1" />}
-                                                                    {event.status === 'draft' && <EyeOff className="h-3 w-3 mr-1" />}
-                                                                    {event.status === 'cancelled' && <XCircle className="h-3 w-3 mr-1" />}
-                                                                    {statusOptions.find(s => s.value === event.status)?.label || event.status}
-                                                                </Badge>
-                                                                {event.status !== 'cancelled' && (
-                                                                    <Button data-edit
-                                                                        variant="ghost"
-                                                                        size="sm"
-                                                                        onClick={() => openStatusDialog(
-                                                                            event,
-                                                                            event.status === 'published' ? 'draft' : 'published'
-                                                                        )}
-                                                                        className="ml-2 text-gray-400 hover:text-gray-600"
-                                                                    >
-                                                                        {event.status === 'published' ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                                                    </Button>
-                                                                )}
-                                                            </div>
-                                                        </td>
-                                                        <td className="px-4 py-4 whitespace-nowrap text-sm font-medium">
-                                                            <div className="flex items-center gap-2">
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() => handleViewEvent(event)}
-                                                                    className="text-emerald-600 hover:text-emerald-900 flex items-center gap-1"
-                                                                >
-                                                                    <Eye className="h-4 w-4" />
-                                                                    View
-                                                                </Button>
-                                                                <Button data-edit
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() => handleEdit(event)}
-                                                                    className="text-blue-600 hover:text-blue-900 flex items-center gap-1"
-                                                                >
-                                                                    <Edit className="h-4 w-4" />
-                                                                    Edit
-                                                                </Button>
-                                                                <Button data-edit
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() => openDeleteDialog(event)}
-                                                                    className="text-red-600 hover:text-red-900 flex items-center gap-1"
-                                                                >
-                                                                    <Trash2 className="h-4 w-4" />
-                                                                    Delete
-                                                                </Button>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            })}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            )}
-                        </TabsContent>
-
-                        {/* Add/Edit Event Tab */}
-                        <TabsContent value="add" className="p-4 md:p-6">
-                            <EventForm
-                                key={editingEvent?.id ?? 'new'}
-                                event={editingEvent}
-                                onSaved={handleSaved}
-                                onCancel={cancelEdit}
-                            />
-                        </TabsContent>
-                    </Tabs>
+                    {loading && standalone.length === 0 ? (
+                        <ListSkeleton rows={4} />
+                    ) : visibleEvents.length === 0 ? (
+                        <div className="rounded-2xl border border-dashed border-ink/20 p-10 text-center">
+                            <Calendar className="mx-auto mb-3 h-10 w-10 text-ink-mute" aria-hidden />
+                            <p className="font-medium text-ink">{standalone.length === 0 ? 'No events yet' : 'No events with this status'}</p>
+                            <p className="mt-1 text-sm text-ink-soft">{standalone.length === 0 ? 'Add your first event. Programme events live under Programmes.' : 'Pick another filter above.'}</p>
+                        </div>
+                    ) : (
+                        <ul className="grid gap-4 xl:grid-cols-2">
+                            {visibleEvents.map((event) => {
+                                const TypeIcon = getTypeIcon(event.type);
+                                return (
+                                    <li key={event.id} className="flex gap-4 rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.06]">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleViewEvent(event)}
+                                            aria-label={`View ${event.name}`}
+                                            className="flex h-32 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-paper-deep text-ink-mute"
+                                        >
+                                            {event.image_url ? <img src={event.image_url} alt="" className="h-full w-full object-contain" /> : <ImageIcon className="h-6 w-6" aria-hidden />}
+                                        </button>
+                                        <div className="flex min-w-0 flex-1 flex-col">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <h3 className="truncate font-medium text-ink">{event.name}</h3>
+                                                <span className={`rounded-full px-2 py-0.5 text-xs ${statusChip[event.status] || 'bg-paper-deep'}`}>
+                                                    {statusOptions.find((o) => o.value === event.status)?.label || event.status}
+                                                </span>
+                                            </div>
+                                            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
+                                                <span className="inline-flex items-center gap-1"><Calendar className="h-3.5 w-3.5" aria-hidden /> {formatDateTime(event.start_at)}</span>
+                                                <span className="inline-flex items-center gap-1"><TypeIcon className="h-3.5 w-3.5" aria-hidden /> {getTypeLabel(event.type)}</span>
+                                                {event.venue && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden /> {event.venue}</span>}
+                                            </p>
+                                            <p className="mt-2 line-clamp-2 text-sm text-ink-soft">{event.description}</p>
+                                            <div className="mt-auto flex flex-wrap items-center gap-1 pt-3">
+                                                <Button variant="outline" size="sm" onClick={() => handleViewEvent(event)}><Eye className="h-4 w-4" /> View</Button>
+                                                <Button data-edit variant="outline" size="sm" onClick={() => handleEdit(event)}><Edit className="h-4 w-4" /> Edit</Button>
+                                                {event.status !== 'cancelled' && (
+                                                    <Button data-edit variant="ghost" size="sm" onClick={() => openStatusDialog(event, event.status === 'published' ? 'draft' : 'published')}>
+                                                        {event.status === 'published' ? <><EyeOff className="h-4 w-4" /> Unpublish</> : <><Eye className="h-4 w-4" /> Publish</>}
+                                                    </Button>
+                                                )}
+                                                <Button data-edit variant="ghost" size="sm" onClick={() => openDeleteDialog(event)} className="ml-auto text-signal"><Trash2 className="h-4 w-4" /> Delete</Button>
+                                            </div>
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
                 </div>
-            </div>
+            )}
 
             {/* View Event Sheet */}
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
@@ -437,7 +332,8 @@ function Events() {
                                     <ImagePreview
                                         src={viewEvent.image_url}
                                         alt={viewEvent.name}
-                                        size="w-full h-48 object-cover rounded-md"
+                                        size="w-full aspect-[4/5] max-h-[70vh] bg-ink/5"
+                                        fit="object-contain"
                                     />
                                 )}
                                 

@@ -317,205 +317,86 @@ function Entrepreneurs() {
   return (
     <div className="">
       <div className="w-full">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
-            <div>
-              <h2 className="font-display text-2xl md:text-3xl text-ink">Entrepreneurs Directory</h2>
-              <p className="text-gray-600 mt-1">Manage and showcase entrepreneurs</p>
-            </div>
-            <Button data-edit
-              onClick={() => {
-                resetForm();
-                setSheetOpen(true);
-              }}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              Add Entrepreneur
-            </Button>
+        {/* Top bar: search, count and the Add button */}
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <div className="relative min-w-60 flex-1 sm:max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-mute" aria-hidden />
+            <Input
+              id="search"
+              type="search"
+              aria-label="Search entrepreneurs"
+              placeholder="Search by name or designation"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9"
+            />
           </div>
+          <p className="text-sm text-ink-soft" aria-live="polite">
+            {loading ? '' : searchTerm
+              ? `${filteredEntrepreneurs.length} of ${entrepreneurs.length}`
+              : `${entrepreneurs.length} ${entrepreneurs.length === 1 ? 'entrepreneur' : 'entrepreneurs'}`}
+          </p>
+          <Button data-edit
+            onClick={() => {
+              resetForm();
+              setSheetOpen(true);
+            }}
+            className="ml-auto"
+          >
+            <Plus className="h-4 w-4" /> Add entrepreneur
+          </Button>
         </div>
 
-        {/* Search Section */}
-        <div className="bg-surface rounded-lg shadow-sm border p-4 md:p-6 mb-8">
-          <div>
-            <Label htmlFor="search" className="mb-1 font-medium text-gray-700">Search Entrepreneurs</Label>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <Input
-                id="search"
-                type="text"
-                placeholder="Search by name or designation..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-surface rounded-lg shadow-sm p-6 border">
-            <h3 className="text-sm font-medium text-gray-500 mb-2">Total Entrepreneurs</h3>
-            <p className="font-display text-3xl text-emerald-700">{entrepreneurs.length}</p>
-          </div>
-          <div className="bg-surface rounded-lg shadow-sm p-6 border">
-            <h3 className="text-sm font-medium text-gray-500 mb-2">With Profile Images</h3>
-            <p className="font-display text-3xl text-blue-600">
-              {entrepreneurs.filter(e => e.image_url).length}
+        {loading ? (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="status" aria-label="Loading">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <li key={i} className="overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.06]">
+                <div className="aspect-[4/3] animate-pulse bg-ink/[0.07]" />
+                <div className="space-y-2 p-4"><div className="h-4 w-2/3 animate-pulse rounded bg-ink/[0.07]" /><div className="h-3 w-1/2 animate-pulse rounded bg-ink/[0.07]" /></div>
+              </li>
+            ))}
+          </ul>
+        ) : filteredEntrepreneurs.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-ink/20 p-10 text-center">
+            <User className="mx-auto mb-3 h-10 w-10 text-ink-mute" aria-hidden />
+            <p className="font-medium text-ink">{entrepreneurs.length === 0 ? 'No entrepreneurs yet' : 'No entrepreneurs found'}</p>
+            <p className="mt-1 text-sm text-ink-soft">
+              {entrepreneurs.length === 0
+                ? 'Add the entrepreneurs you want to feature on the website.'
+                : 'Try a different name or designation.'}
             </p>
           </div>
-          <div className="bg-surface rounded-lg shadow-sm p-6 border">
-            <h3 className="text-sm font-medium text-gray-500 mb-2">Filtered Results</h3>
-            <p className="font-display text-3xl text-ink">{filteredEntrepreneurs.length}</p>
-          </div>
-        </div>
-
-        {/* Results Count */}
-        {searchTerm && (
-          <div className="mb-6">
-            <p className="text-gray-600">
-              Showing {filteredEntrepreneurs.length} of {entrepreneurs.length} entrepreneurs
-              {searchTerm && ` matching "${searchTerm}"`}
-            </p>
-          </div>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredEntrepreneurs.map((entrepreneur) => (
+              <li key={entrepreneur.id} className="flex flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.06] transition-shadow hover:shadow-md">
+                <button
+                  type="button"
+                  onClick={() => handleViewEntrepreneur(entrepreneur)}
+                  aria-label={`View ${entrepreneur.name}`}
+                  className="block aspect-[4/3] w-full overflow-hidden bg-moss-tint"
+                >
+                  {entrepreneur.image_url ? (
+                    <img src={entrepreneur.image_url} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center font-display text-5xl text-moss-deep/60" aria-hidden>
+                      {(entrepreneur.name || '?').trim().charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </button>
+                <div className="flex flex-1 flex-col p-4">
+                  <h3 className="truncate font-medium text-ink">{entrepreneur.name}</h3>
+                  <p className="mt-0.5 line-clamp-2 text-sm text-ink-soft">{entrepreneur.designation || 'No designation'}</p>
+                  <div className="mt-auto flex items-center gap-1 pt-3">
+                    <Button variant="outline" size="sm" onClick={() => handleViewEntrepreneur(entrepreneur)}><Eye className="h-4 w-4" /> View</Button>
+                    <Button data-edit variant="outline" size="sm" onClick={() => setEditingEntrepreneur(entrepreneur)}><Edit className="h-4 w-4" /> Edit</Button>
+                    <Button data-edit variant="ghost" size="icon" aria-label={`Delete ${entrepreneur.name}`} onClick={() => openDeleteDialog(entrepreneur)} className="ml-auto text-signal"><Trash2 className="h-4 w-4" /></Button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
-
-        {/* Entrepreneurs Table - Using HTML Table */}
-        <div className="bg-surface rounded-lg shadow-sm border overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-16">
-                    Image
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Name
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Designation
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Added On
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-right">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-surface divide-y divide-gray-200">
-                {loading ? (
-                  Array.from({ length: 5 }).map((_, index) => (
-                    <tr key={index} className="animate-pulse">
-                      <td className="px-6 py-4">
-                        <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="h-4 bg-gray-200 rounded w-1/3"></div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="h-8 bg-gray-200 rounded w-24 ml-auto"></div>
-                      </td>
-                    </tr>
-                  ))
-                ) : filteredEntrepreneurs.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-6 py-8 text-center">
-                      <div className="text-gray-400 mb-2">
-                        <User className="w-12 h-12 mx-auto" />
-                      </div>
-                      <h3 className="text-lg font-medium text-gray-600 mb-1">
-                        {entrepreneurs.length === 0 ? 'No entrepreneurs yet' : 'No entrepreneurs found'}
-                      </h3>
-                      <p className="text-gray-500">
-                        {entrepreneurs.length === 0 
-                          ? 'Click "Add Entrepreneur" to get started' 
-                          : 'Try adjusting your search term'}
-                      </p>
-                    </td>
-                  </tr>
-                ) : (
-                  filteredEntrepreneurs.map((entrepreneur) => (
-                    <tr key={entrepreneur.id} className="hover:bg-gray-50 group">
-                      <td className="px-6 py-4">
-                        <div className="w-10 h-10 rounded-full overflow-hidden bg-emerald-100">
-                          {entrepreneur.image_url ? (
-                            <img
-                              src={entrepreneur.image_url}
-                              alt={entrepreneur.name}
-                              className="w-full h-full object-cover"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center">
-                              <User className="w-5 h-5 text-emerald-600" />
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="font-medium text-gray-900">{entrepreneur.name}</div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm text-gray-500">{entrepreneur.designation || '-'}</div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm text-gray-500">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3" />
-                            {formatDate(entrepreneur.created_at)}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleViewEntrepreneur(entrepreneur)}
-                            className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
-                            title="View Details"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          <Button data-edit
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              setEditingEntrepreneur(entrepreneur);
-                            }}
-                            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                            title="Edit"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button data-edit
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => openDeleteDialog(entrepreneur)}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
 
       {/* Add/Edit Entrepreneur Sheet */}
