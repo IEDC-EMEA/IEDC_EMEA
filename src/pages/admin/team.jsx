@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { ListSkeleton } from "@/components/admin/Skeletons";
 import { toast } from "sonner";
-import { Copy, Pencil, ShieldCheck, Trash2, UserPlus, Wand2 } from "lucide-react";
+import { Copy, Mail, Pencil, ShieldCheck, Trash2, UserPlus, Wand2 } from "lucide-react";
 import { supabase } from "@/lib/createClient";
 import { can, isSuperAdmin, useAuth } from "@/lib/useAuth";
+import { sendPasswordEmail } from "@/lib/passwordEmail";
 import { Button } from "@/components2/ui/button";
 import { Input } from "@/components2/ui/input";
 import { Label } from "@/components2/ui/label";
@@ -112,7 +113,7 @@ function PasswordField({ id, label, value, onChange }) {
           <Copy className="h-4 w-4" />
         </Button>
       </div>
-      <p className="mt-1 text-xs text-ink-soft">No email is sent. Share it with them privately. They can change it in Settings.</p>
+      <p className="mt-1 text-xs text-ink-soft">Not emailed. Share it with them privately. They can change it in Settings.</p>
     </div>
   );
 }
@@ -120,8 +121,9 @@ function PasswordField({ id, label, value, onChange }) {
 function AddPerson({ open, onOpenChange, allowed, onDone }) {
   const [form, setForm] = useState(emptyForm);
   const [busy, setBusy] = useState(false);
+  const [invite, setInvite] = useState(true); // email them a link to set their own password
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
-  useEffect(() => { if (open) setForm({ ...emptyForm, password: makePassword() }); }, [open]);
+  useEffect(() => { if (open) { setForm({ ...emptyForm, password: makePassword() }); setInvite(true); } }, [open]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -130,9 +132,13 @@ function AddPerson({ open, onOpenChange, allowed, onDone }) {
       p_email: form.email, p_password: form.password, p_name: form.name, p_title: form.title,
       p_phone: form.phone, p_department: form.department, p_perms: form.perms,
     });
+    if (error) { setBusy(false); return toast.error(error.message); }
+    // Invite: the password above is a throwaway nobody sees; they choose their own from the emailed link.
+    const sent = invite ? await sendPasswordEmail(form.email) : null;
     setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success(`${form.name} added. Share their password privately.`);
+    if (!invite) toast.success(`${form.name} added. Share their password privately.`);
+    else if (!sent.error) toast.success(`${form.name} added. An email with a link to set their password is on its way.`);
+    else toast.warning(`${form.name} was added, but the email did not go out: ${sent.error} Open them and use “Send password link” to try again.`, { duration: 10000 });
     onOpenChange(false);
     onDone();
   };
@@ -142,13 +148,25 @@ function AddPerson({ open, onOpenChange, allowed, onDone }) {
       <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>Add a person</SheetTitle>
-          <SheetDescription>They sign in at the Admin page with this email and password.</SheetDescription>
+          <SheetDescription>They sign in at the Admin page with their email and the password they choose.</SheetDescription>
         </SheetHeader>
         <form onSubmit={submit} className="mt-6 space-y-6">
           <DetailFields form={form} set={set} emailEditable />
-          <PasswordField id="t-pass" label="Password *" value={form.password} onChange={(password) => set({ password })} />
+          <fieldset className="space-y-3">
+            <legend className="label mb-2">Sign-in</legend>
+            {[
+              { value: true, label: "Email them a link to set their own password", help: "Recommended. Nobody has to share a password." },
+              { value: false, label: "I’ll set a password and share it", help: "Use this if email is not working yet." },
+            ].map((o) => (
+              <label key={String(o.value)} className={`flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 transition-colors ${invite === o.value ? "bg-moss-tint ring-moss" : "ring-ink/15 hover:bg-ink/[0.03]"}`}>
+                <input type="radio" name="signin-mode" className="mt-1 accent-moss" checked={invite === o.value} onChange={() => setInvite(o.value)} />
+                <span><span className="block text-sm font-medium">{o.label}</span><span className="block text-xs text-ink-soft">{o.help}</span></span>
+              </label>
+            ))}
+            {!invite && <PasswordField id="t-pass" label="Password *" value={form.password} onChange={(password) => set({ password })} />}
+          </fieldset>
           <AccessFields perms={form.perms} onChange={(perms) => set({ perms })} allowed={allowed} />
-          <Button type="submit" disabled={busy} className="w-full">{busy ? "Adding…" : "Add person"}</Button>
+          <Button type="submit" disabled={busy} className="w-full">{busy ? "Adding…" : invite ? "Add and send invite" : "Add person"}</Button>
         </form>
       </SheetContent>
     </Sheet>
@@ -188,6 +206,13 @@ function EditPerson({ person, isYou, allowed, onClose, onDone }) {
     if (saved) onClose();
   };
 
+  const sendLink = async () => {
+    setBusy(true);
+    const { error } = await sendPasswordEmail(person.email);
+    setBusy(false);
+    if (error) return toast.error(error);
+    toast.success(`A link to set a password was emailed to ${person.email}.`);
+  };
   const toggleActive = () => run(() => supabase.rpc("team_set_active", { target: person.id, p_active: person.disabled }), person.disabled ? "Enabled" : "Disabled. They can no longer sign in.").then((ok) => ok && onClose());
   const remove = () => run(() => supabase.rpc("team_delete", { target: person.id }), "Deleted").then((ok) => { setConfirm(null); if (ok) onClose(); });
 
@@ -211,6 +236,12 @@ function EditPerson({ person, isYou, allowed, onClose, onDone }) {
                 <AccessFields perms={form.perms} onChange={(perms) => set({ perms })} allowed={allowed} />
               ) : (
                 <p className="rounded-xl bg-paper-deep p-3 text-sm text-ink-soft">This account has no dashboard access. You can delete it.</p>
+              )}
+              {!person.disabled && (!owner || isYou) && (
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-paper-deep p-3">
+                  <p className="text-sm text-ink-soft">Email {isYou ? "yourself" : "them"} a link to set a new password.</p>
+                  <Button type="button" variant="outline" disabled={busy} onClick={sendLink}><Mail className="h-4 w-4" /> Send password link</Button>
+                </div>
               )}
               {(!owner || isYou) && <PasswordField id="t-newpass" label={isYou ? "New password (optional)" : "Set a new password (optional)"} value={form.password} onChange={(password) => set({ password })} />}
               <Button type="submit" disabled={busy} className="w-full">{busy ? "Saving…" : "Save changes"}</Button>
@@ -312,7 +343,7 @@ export default function AdminTeam() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <p className="max-w-2xl text-sm text-ink-soft">
-          Everyone with an account on this dashboard. Add a person with their email and a password, then share it with them privately.
+          Everyone with an account on this dashboard. Add a person and they get an email with a link to set their own password.
           {superAdmin ? " Open someone to change what they can do, disable them or delete them." : " You can manage people whose access is no greater than yours."}
         </p>
         <Button onClick={() => setAdding(true)}><UserPlus className="h-4 w-4" /> Add a person</Button>
