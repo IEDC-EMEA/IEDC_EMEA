@@ -324,7 +324,7 @@ function Entrepreneurs() {
               <h2 className="font-display text-2xl md:text-3xl text-ink">Entrepreneurs Directory</h2>
               <p className="text-gray-600 mt-1">Manage and showcase entrepreneurs</p>
             </div>
-            <Button
+            <Button data-edit
               onClick={() => {
                 resetForm();
                 setSheetOpen(true);
@@ -487,7 +487,7 @@ function Entrepreneurs() {
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
-                          <Button
+                          <Button data-edit
                             variant="ghost"
                             size="sm"
                             onClick={() => {
@@ -498,7 +498,7 @@ function Entrepreneurs() {
                           >
                             <Edit className="w-4 h-4" />
                           </Button>
-                          <Button
+                          <Button data-edit
                             variant="ghost"
                             size="sm"
                             onClick={() => openDeleteDialog(entrepreneur)}
@@ -688,7 +688,7 @@ function Entrepreneurs() {
                 <SheetClose asChild>
                   <Button variant="outline">Close</Button>
                 </SheetClose>
-                <Button
+                <Button data-edit
                   onClick={() => {
                     setEditingEntrepreneur(viewEntrepreneur);
                     setViewEntrepreneur(null);

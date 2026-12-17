@@ -106,3 +106,7 @@ label[data-invalid="true"] {
   box-shadow: 0 0 0 3px rgb(217 72 28 / 0.14);
 }
 label[data-invalid="true"] { background-color: rgb(217 72 28 / 0.05); }
+
+/* View-only team members: controls that add, change or delete things are hidden. Set on <body> by the
+   admin layout, so it also reaches dialogs and sheets. The database enforces the same rule. */
+body.view-only [data-edit] { display: none !important; }

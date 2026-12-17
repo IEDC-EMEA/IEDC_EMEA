@@ -348,7 +348,7 @@ function AdminFeedback() {
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
-                          <Button
+                          <Button data-edit
                             variant="ghost"
                             size="sm"
                             onClick={() => openDeleteDialog(feedback)}
@@ -488,7 +488,7 @@ function AdminFeedback() {
                 <SheetClose asChild>
                   <Button variant="outline">Close</Button>
                 </SheetClose>
-                <Button
+                <Button data-edit
                   onClick={() => {
                     openDeleteDialog(viewFeedback);
                     setSheetOpen(false);

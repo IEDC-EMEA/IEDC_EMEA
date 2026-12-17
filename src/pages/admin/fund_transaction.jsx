@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/createClient';
 import { toast } from 'sonner';
+import { can, useAuth } from '@/lib/useAuth';
 
 // Form and Dialog Components
 import {
@@ -313,7 +314,7 @@ function FundTransactions() {
               <h2 className="font-display text-2xl md:text-3xl text-ink">Fund Transactions</h2>
               <p className="text-gray-600 mt-1">Manage and track all fund transactions</p>
             </div>
-            <Button
+            <Button data-edit
               onClick={() => {
                 resetForm();
                 setSheetOpen(true);
@@ -566,7 +567,7 @@ function FundTransactions() {
                             >
                               <Eye className="w-4 h-4" />
                             </Button>
-                            <Button
+                            <Button data-edit
                               variant="ghost"
                               size="sm"
                               onClick={() => {
@@ -577,7 +578,7 @@ function FundTransactions() {
                             >
                               <Edit className="w-4 h-4" />
                             </Button>
-                            <Button
+                            <Button data-edit
                               variant="ghost"
                               size="sm"
                               onClick={() => openDeleteDialog(transaction)}
@@ -774,7 +775,7 @@ function FundTransactions() {
                 <SheetClose asChild>
                   <Button variant="outline">Close</Button>
                 </SheetClose>
-                <Button
+                <Button data-edit
                   onClick={() => {
                     setEditingTransaction(viewTransaction);
                     setViewTransaction(null);
@@ -815,4 +816,11 @@ function FundTransactions() {
   );
 }
 
-export default FundTransactions;
+/** Only super admins and admins a super admin allowed ("funds") can open fund transactions. */
+export default function FundTransactionsGate() {
+  const { user } = useAuth();
+  if (!can(user, 'funds')) {
+    return <p className="rounded-xl bg-surface px-4 py-3 text-sm text-ink-soft ring-1 ring-ink/[0.06]">You do not have access to fund transactions. Ask a super admin.</p>;
+  }
+  return <FundTransactions />;
+}

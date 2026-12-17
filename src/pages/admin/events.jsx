@@ -232,7 +232,7 @@ function Events() {
                                 <p className="text-sm text-gray-500">Create and manage your events</p>
                             </div>
                         </div>
-                        <Button
+                        <Button data-edit
                             onClick={() => {
                                 setEditingEvent(null);
                                 setActiveTab("add");
@@ -248,7 +248,7 @@ function Events() {
                     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                         <TabsList className="mx-4 mt-4 grid grid-cols-2 md:mx-6">
                             <TabsTrigger value="view">View Events</TabsTrigger>
-                            <TabsTrigger value="add">{editingEvent ? 'Edit Event' : 'Add Event'}</TabsTrigger>
+                            <TabsTrigger data-edit value="add">{editingEvent ? 'Edit Event' : 'Add Event'}</TabsTrigger>
                         </TabsList>
 
                         {/* View Events Tab */}
@@ -354,7 +354,7 @@ function Events() {
                                                                     {statusOptions.find(s => s.value === event.status)?.label || event.status}
                                                                 </Badge>
                                                                 {event.status !== 'cancelled' && (
-                                                                    <Button
+                                                                    <Button data-edit
                                                                         variant="ghost"
                                                                         size="sm"
                                                                         onClick={() => openStatusDialog(
@@ -379,7 +379,7 @@ function Events() {
                                                                     <Eye className="h-4 w-4" />
                                                                     View
                                                                 </Button>
-                                                                <Button
+                                                                <Button data-edit
                                                                     variant="ghost"
                                                                     size="sm"
                                                                     onClick={() => handleEdit(event)}
@@ -388,7 +388,7 @@ function Events() {
                                                                     <Edit className="h-4 w-4" />
                                                                     Edit
                                                                 </Button>
-                                                                <Button
+                                                                <Button data-edit
                                                                     variant="ghost"
                                                                     size="sm"
                                                                     onClick={() => openDeleteDialog(event)}

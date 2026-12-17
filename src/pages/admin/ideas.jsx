@@ -197,7 +197,7 @@ function AdminIdeas() {
                                                 <Button variant="ghost" size="sm" onClick={() => openIdea(i)} className="text-emerald-600 hover:text-emerald-900">
                                                     <Eye className="h-4 w-4 mr-1" /> Open
                                                 </Button>
-                                                <Button variant="ghost" size="sm" onClick={() => setToDelete(i)} className="text-red-600 hover:text-red-900">
+                                                <Button data-edit variant="ghost" size="sm" onClick={() => setToDelete(i)} className="text-red-600 hover:text-red-900">
                                                     <Trash2 className="h-4 w-4" />
                                                 </Button>
                                             </td>
@@ -245,11 +245,11 @@ function AdminIdeas() {
                                     <Label className="text-gray-500">Solution</Label>
                                     <p className="mt-1 text-gray-800 whitespace-pre-wrap">{viewing.solution}</p>
                                 </div>
-                                <div>
+                                <div data-edit>
                                     <Label className="text-gray-500">Status</Label>
                                     <div className="mt-2 flex flex-wrap gap-2">
                                         {ideaStatuses.map((s) => (
-                                            <Button
+                                            <Button data-edit
                                                 key={s.value}
                                                 type="button"
                                                 size="sm"
@@ -273,7 +273,7 @@ function AdminIdeas() {
                                         placeholder="Mentor assigned, next steps, follow-up date..."
                                         className="mt-1"
                                     />
-                                    <Button
+                                    <Button data-edit
                                         type="button"
                                         className="mt-2 bg-emerald-600 hover:bg-emerald-700 text-white"
                                         disabled={saving || notes === (viewing.notes || '')}
