@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
+import FadeImg from "@/components/site/FadeImg";
 import { ArrowRight, CalendarDays, MapPin, Share2 } from "lucide-react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
 import { canRegister, currentEdition, editionTag, eventPhase, formatDay, formatRange, isEmirise, phaseLabel, publicEventsQuery, EVENTS_KEY, peopleKey, peopleQuery } from "@/lib/events";
@@ -54,7 +55,7 @@ function Hero({ event, children }) {
         {poster && <div className="flex justify-center md:col-span-5 md:justify-end">
           {/* The frame has a fixed shape, so the page does not jump while the poster loads or when editions switch. */}
           <div className="aspect-[5/7] w-64 rotate-[3deg] self-start overflow-hidden rounded-3xl bg-moss/40 shadow-2xl ring-4 ring-paper/90 md:w-80">
-            <img src={poster} alt={`${event?.name || emirise.name} poster`} fetchPriority="high" decoding="async" className="h-full w-full object-contain" />
+            <FadeImg src={poster} alt={`${event?.name || emirise.name} poster`} fetchPriority="high" decoding="async" wrapClass="h-full w-full" className="h-full w-full object-contain" />
           </div>
         </div>}
       </div>

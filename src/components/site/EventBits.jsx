@@ -1,6 +1,7 @@
 import { useSaverMode } from "@/lib/siteSettings";
 import { Link } from "react-router-dom";
 import { Reveal } from "@/components/site/Motion";
+import FadeImg from "@/components/site/FadeImg";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import {
   canRegister,
@@ -8,6 +9,7 @@ import {
   eventPhase,
   formatDateTime,
   formatRange,
+  hasPoster,
   phaseLabel,
   registrationLabel,
   registrationState,
@@ -96,7 +98,7 @@ export function EventRow({ event, compact = false, partOf }) {
       <DateBlock value={event.start_at} />
       {showThumb && (
         <div className="hidden h-20 w-28 overflow-hidden bg-paper-deep sm:block">
-          {event.image_url ? (
+          {hasPoster(event) ? (
             <img src={event.image_url} alt="" loading="lazy" className="h-full w-full object-cover grayscale transition duration-300 group-hover:grayscale-0" />
           ) : (
             <div aria-hidden className="flex h-full w-full items-center justify-center bg-[repeating-linear-gradient(135deg,transparent_0_6px,rgba(22,20,15,0.07)_6px_7px)] font-mono text-[10px] uppercase tracking-widest text-ink-mute">
@@ -144,23 +146,26 @@ export function EventCard({ event }) {
   const time = event.start_at ? new Date(event.start_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }) : "";
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.06] transition-shadow duration-300 hover:shadow-lg">
-      <div className="relative h-72 w-full overflow-hidden bg-paper-deep">
-        {event.image_url ? (
-          <>
-            <img src={event.image_url} alt="" draggable={false} loading="lazy" decoding="async" className="h-full w-full select-none object-contain" />
-            <span className="absolute left-3 top-3 rounded-xl bg-paper/95 px-3 py-2 text-center leading-none shadow-sm">
-              <span className="block font-display text-2xl">{day}</span>
-              <span className="label mt-1 block">{month}</span>
-            </span>
-          </>
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-moss-deep text-center text-paper">
-            <span className="font-display text-8xl leading-none">{day}</span>
-            <span className="mt-2 font-display text-2xl uppercase tracking-wide text-sun">{month} {year}</span>
-            {time && <span className="mt-4 rounded-full border border-paper/30 px-4 py-1 text-sm">{time}</span>}
-          </div>
-        )}
-      </div>
+      {hasPoster(event) ? (
+        <div className="relative h-72 w-full overflow-hidden bg-paper-deep">
+          <FadeImg src={event.image_url} alt="" draggable={false} loading="lazy" decoding="async" wrapClass="h-full w-full" className="h-full w-full select-none object-contain" />
+          <span className="absolute left-3 top-3 rounded-xl bg-paper/95 px-3 py-2 text-center leading-none shadow-sm">
+            <span className="block font-display text-2xl">{day}</span>
+            <span className="label mt-1 block">{month}</span>
+          </span>
+        </div>
+      ) : (
+        // No poster yet: a short date panel instead of an empty picture box.
+        <div className="relative isolate flex h-36 w-full items-end justify-between overflow-hidden bg-moss-deep p-5 text-paper">
+          <span aria-hidden className="absolute -right-10 -top-12 -z-10 h-40 w-40 rounded-full bg-moss/60" />
+          <span aria-hidden className="absolute -bottom-16 left-24 -z-10 h-32 w-32 rounded-full bg-sun/15" />
+          <span className="font-display text-7xl leading-[0.85]">{day}</span>
+          <span className="text-right">
+            <span className="block font-display text-xl uppercase tracking-wide text-sun">{month} {year}</span>
+            {time && <span className="mt-2 inline-block rounded-full border border-paper/30 px-3 py-0.5 text-xs">{time}</span>}
+          </span>
+        </div>
+      )}
       <div className="flex flex-1 flex-col p-4">
         <PhaseTag event={event} />
         <h3 className="mt-1 font-display text-2xl leading-tight">
@@ -193,7 +198,7 @@ export function ProgrammeFeature({ programme, maxChildren = 4 }) {
       <div className="flex items-center justify-center p-5 md:col-span-5 md:p-6">
         {programme.image_url ? (
           <div className="overflow-hidden rounded-3xl">
-            <img src={programme.image_url} alt={`${programme.name} poster`} className="max-h-[520px] w-full object-contain transition-transform duration-700 ease-out group-hover/prog:scale-[1.03]" />
+            <FadeImg src={programme.image_url} alt={`${programme.name} poster`} reserve="aspect-[3/4] max-h-[520px]" className="max-h-[520px] w-full object-contain transition-transform duration-700 ease-out group-hover/prog:scale-[1.03]" />
           </div>
         ) : (
           <span className="flex min-h-[220px] w-full items-center justify-center rounded-3xl bg-paper-deep px-4 text-center font-display text-5xl text-ink-mute">{programme.name}</span>
