@@ -33,7 +33,10 @@ function FieldError({ id, message }) {
 async function removeImage(url) {
     if (!url) return;
     const parts = url.split("/");
-    const path = parts.slice(parts.indexOf("events")).join("/");
+    const at = parts.indexOf("events");
+    // Only posters uploaded for an event live in events/. The shared placeholder (defaults/) is never deleted.
+    if (at < 0) return;
+    const path = parts.slice(at).join("/");
     const { error } = await supabase.storage.from("portfolio").remove([path]);
     if (error) console.error("Error deleting image:", error);
 }

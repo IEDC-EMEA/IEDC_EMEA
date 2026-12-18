@@ -1,0 +1,26 @@
+{
+  "defaults": {
+    "type": "offline",
+    "venue": "EMEA College of Arts and Science, Kondotty",
+    "status": "draft"
+  },
+  "events": [
+    {
+      "name": "EMIRISE 3.0",
+      "featured": true,
+      "tagline": "Women and Student Entrepreneurs' Summit",
+      "description": "Two days of panels, pitching and games for women and student entrepreneurs.",
+      "start": "2027-01-12 09:30",
+      "end": "2027-01-13 16:30",
+      "registration_link": "https://forms.gle/irHuHfWkZiHNu7THA"
+    },
+    {
+      "name": "Idea Pitching",
+      "programme": "EMIRISE 3.0",
+      "description": "Pitch your idea in 5 to 10 minutes. Solo participants welcome. Entry fee ₹200 per team.",
+      "start": "2027-01-13 09:30",
+      "end": "2027-01-13 12:30",
+      "registration_link": "https://forms.gle/rSxCZXDoMs6be4An8"
+    }
+  ]
+}
