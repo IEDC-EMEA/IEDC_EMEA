@@ -53,9 +53,9 @@ function Hero({ event, children }) {
           </div>
         </div>
         {poster && <div className="flex justify-center md:col-span-5 md:justify-end">
-          {/* The frame has a fixed shape, so the page does not jump while the poster loads or when editions switch. */}
-          <div className="aspect-[5/7] w-64 rotate-[3deg] self-start overflow-hidden rounded-3xl bg-moss/40 shadow-2xl ring-4 ring-paper/90 md:w-80">
-            <FadeImg src={poster} alt={`${event?.name || emirise.name} poster`} fetchPriority="high" decoding="async" wrapClass="h-full w-full" className="h-full w-full object-contain" />
+          {/* The frame takes the poster's own shape, so there is no gap around it. Until the picture loads it holds a 2:3 shape, so the page does not jump while it loads or when editions switch. */}
+          <div className="w-64 rotate-[3deg] self-start overflow-hidden rounded-3xl bg-moss/40 shadow-2xl ring-4 ring-paper/90 md:w-80">
+            <FadeImg src={poster} alt={`${event?.name || emirise.name} poster`} fetchPriority="high" decoding="async" reserve="aspect-[2/3]" className="block w-full select-none" draggable={false} />
           </div>
         </div>}
       </div>
