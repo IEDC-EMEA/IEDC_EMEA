@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { eventPhase, groupEvents, publicEventsQuery, splitEmirise } from "@/lib/events";
+import { eventPhase, groupEvents, publicEventsQuery, EVENTS_KEY, splitEmirise } from "@/lib/events";
 import { EmptyBlock, ErrorBlock, LoadingBlock, PageIntro, SectionHead } from "@/components/site/Layout";
 import { EventRow, ProgrammeFeature } from "@/components/site/EventBits";
 
@@ -13,7 +13,7 @@ const filters = [
 const isOpen = (e) => ["upcoming", "live"].includes(eventPhase(e));
 
 export default function Events() {
-  const events = useSupabaseQuery(publicEventsQuery);
+  const events = useSupabaseQuery(publicEventsQuery, [], EVENTS_KEY);
   const [filter, setFilter] = useState(null);
 
   const { programmes, list, counts } = useMemo(() => {

@@ -2,16 +2,45 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { Rocket } from "lucide-react";
+import wordmark from "@/assets/logo/wordmark.webp";
+import { prefetchQuery } from "@/lib/useSupabaseQuery";
+import { currentEdition, EVENTS_KEY, isEmirise, peopleKey, peopleQuery, publicEventsQuery } from "@/lib/events";
 
 const targets = [
   { id: "home", label: "Home", path: "/" },
   { id: "emirise", label: "EMIRISE", path: "/emirise" },
 ];
 
+const SHOW_MS = 2400; // how long the welcome card stays, at least
+const GIVE_UP_MS = 7000; // never keep anyone waiting longer than this if the network is slow
+
+const wait = (ms) => new Promise((r) => window.setTimeout(r, ms));
+const loadImage = (url) => {
+  const img = new Image();
+  img.src = url;
+  return img.decode().catch(() => {});
+};
+
+/** Fetches what the page behind the button needs, so it opens already filled in. Never throws. */
+async function warm(target) {
+  try {
+    const events = await prefetchQuery(EVENTS_KEY, publicEventsQuery);
+    if (target.id !== "emirise") return;
+    const editions = (events || []).filter((e) => e.is_featured && isEmirise(e));
+    const ids = editions.map((e) => e.id).join(",");
+    const people = ids ? await prefetchQuery(peopleKey(ids), peopleQuery(ids)) : [];
+    const chosen = currentEdition(editions);
+    const urls = [chosen?.image_url, ...(people || []).filter((p) => p.event_id === chosen?.id).map((p) => p.image_url)].filter(Boolean);
+    await Promise.all(urls.map(loadImage));
+  } catch {
+    // The page loads its own data if this failed.
+  }
+}
+
 /**
  * /launch: a full-screen page for the moment the site goes public. Pick where to land (Home or EMIRISE),
- * press Launch, a short reveal plays, and the site opens there. /launch?to=emirise preselects EMIRISE.
- * It is not linked from anywhere and search engines are asked to skip it.
+ * press Launch, a welcome card plays while the next page loads behind it, then the site opens there.
+ * /launch?to=emirise preselects EMIRISE. Not linked from anywhere; search engines are asked to skip it.
  */
 export default function Launch() {
   const navigate = useNavigate();
@@ -28,11 +57,13 @@ export default function Launch() {
     return () => meta.remove();
   }, []);
 
-  const launch = () => {
+  const launch = async () => {
     if (launching) return;
-    if (reduce) return navigate(target.path);
     setLaunching(true);
-    window.setTimeout(() => navigate(target.path), 1300);
+    // Show the card for a moment and load the next page at the same time; leave when both are done.
+    await Promise.race([Promise.all([wait(reduce ? 0 : SHOW_MS), warm(target)]), wait(GIVE_UP_MS)]);
+    // A cross-fade from the welcome card into the page, in browsers that can do it.
+    navigate(target.path, { viewTransition: !reduce });
   };
 
   return (
@@ -77,14 +108,29 @@ export default function Launch() {
         <motion.div
           role="status"
           aria-live="polite"
-          initial={{ clipPath: "circle(0% at 50% 72%)" }}
-          animate={{ clipPath: "circle(150% at 50% 72%)" }}
-          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-10 flex items-center justify-center bg-paper text-ink"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduce ? 0 : 0.35 }}
+          className="fixed inset-0 z-10 flex items-center justify-center bg-ink/60 px-5 backdrop-blur-sm"
         >
-          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.5 }} className="font-display text-4xl font-bold md:text-7xl">
-            Welcome to IEDC EMEA
-          </motion.p>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, scale: 0.92, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-sm rounded-3xl bg-paper p-8 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] md:p-10"
+          >
+            <img src={wordmark} alt="IEDC EMEA" className="mx-auto h-10 w-auto md:h-12" />
+            <h2 className="mt-6 font-display text-3xl font-bold leading-tight md:text-4xl">Welcome to IEDC&nbsp;EMEA</h2>
+            <p className="mt-2 text-ink-soft">Opening {target.label}…</p>
+            <div className="mt-7 h-1.5 overflow-hidden rounded-full bg-ink/10">
+              <motion.div
+                className="h-full rounded-full bg-moss"
+                initial={{ width: reduce ? "100%" : "0%" }}
+                animate={{ width: "100%" }}
+                transition={{ duration: reduce ? 0 : SHOW_MS / 1000, ease: "easeInOut" }}
+              />
+            </div>
+          </motion.div>
         </motion.div>
       )}
     </main>
