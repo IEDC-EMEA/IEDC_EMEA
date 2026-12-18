@@ -1,7 +1,9 @@
 // Static content for the public site. Edit here, not inside components.
 import principal from "@/assets/home/principal.webp";
 import nodal from "@/assets/home/nodal.webp";
-import { Mehrin, Fidha, Najiya, Sinan, Sanan, Rinshida, Riya, Naseef, Noureen } from "@/assets/team";
+import jaseena from "@/assets/home/jaseena.webp";
+import majid from "@/assets/home/majid.webp";
+import { Jasim, Nafla, Fidha, Risha, Arshaque, Lana, Sahal, Nihad, Fida, Hanana, Hamna } from "@/assets/team";
 
 export const contact = {
   email: "iedcemea@gmail.com",
@@ -32,23 +34,39 @@ export const faculty = [
   {
     name: "Muhammed Faisal T",
     role: "Nodal Officer, IEDC",
+    dept: "Assistant Professor, Department of Commerce",
     image: nodal,
     quote:
       "IEDC, EMEA College is your space to build. We provide the tools, mentorship, and launchpad to turn your ideas into real ventures. Let’s innovate and create impact, together.",
   },
+  {
+    name: "Dr. Jaseena PP",
+    role: "Nodal Officer, IEDC",
+    dept: "Assistant Professor, Department of Commerce",
+    image: jaseena,
+  },
+  {
+    name: "Majid KM",
+    role: "Nodal Officer, IEDC",
+    dept: "Assistant Professor, Department of Computer Science",
+    image: majid,
+  },
 ];
 
 // Student leads shown on the home page. The full team lives in the `teams` table.
+// 2026-27 execom. Names and roles follow the team poster; contact details are left off the site.
 export const studentLeads = [
-  { name: "Mohammed Sinan", role: "CEO", image: Sinan },
-  { name: "Riya Hana", role: "CEO", image: Riya },
-  { name: "Fidha Shirin", role: "COO", image: Fidha },
-  { name: "Noureen Zaineeb", role: "CFO", image: Noureen },
-  { name: "Muhammed Naseef A K", role: "CMO", image: Naseef },
-  { name: "Fathima Mehrin", role: "CTO", image: Mehrin },
-  { name: "Rinshida", role: "CWO", image: Rinshida },
-  { name: "Muhammed Sanan", role: "Community Lead", image: Sanan },
-  { name: "Najiya Nasrin", role: "Research Lead", image: Najiya },
+  { name: "Mohamed Jasim P", role: "CEO", image: Jasim },
+  { name: "Fathima Nafla P", role: "CEO", image: Nafla },
+  { name: "Fidha Sherin PK", role: "COO", image: Fidha },
+  { name: "Fathima Risha A", role: "CTO", image: Risha },
+  { name: "Muhammed Arshaque", role: "CMO", image: Arshaque },
+  { name: "Lana Fathima KM", role: "CCO", image: Lana },
+  { name: "Mohammed Sahal EK", role: "Community Lead", image: Sahal },
+  { name: "Nihad Fazal", role: "CFO", image: Nihad },
+  { name: "Fathima Fida CP", role: "Women Entrepreneurship Lead", image: Fida },
+  { name: "Fathima Hanana", role: "Research Lead", image: Hanana },
+  { name: "Hamna Salih Zubair", role: "Research Lead", image: Hamna },
 ];
 
 export const pillars = [
