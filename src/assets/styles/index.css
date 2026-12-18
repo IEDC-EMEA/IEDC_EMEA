@@ -37,13 +37,13 @@
     @apply font-sans text-xs font-semibold uppercase tracking-[0.06em] text-ink-mute;
   }
 
-  /* Section badge: rounded pill with a dot, used above section titles. */
+  /* Section kicker above a title: small uppercase text with a short rule. */
   .badge {
-    @apply inline-flex items-center gap-2 rounded-full bg-moss-tint px-3 py-1 text-[13px] font-semibold text-moss-deep;
+    @apply inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.08em] text-moss-deep;
   }
   .badge::before {
     content: "";
-    @apply h-1.5 w-1.5 rounded-full bg-moss;
+    @apply h-px w-7 bg-moss;
   }
 
   /* Marker-style highlight for a key phrase in a headline. */
