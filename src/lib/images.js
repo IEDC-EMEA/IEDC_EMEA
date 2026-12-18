@@ -50,3 +50,27 @@ export async function uploadImage(file, folder, size) {
   if (error) throw new Error("Failed to upload image");
   return supabase.storage.from("portfolio").getPublicUrl(path).data.publicUrl;
 }
+
+/** The shared "Poster coming soon" image lives at one fixed path, used by every event without a poster. */
+export const PLACEHOLDER_POSTER_PATH = "defaults/event-poster.webp";
+
+/**
+ * Public URL of the shared placeholder poster, uploading it the first time it is needed.
+ * The events table needs a poster, so an event saved without one points here.
+ */
+export async function placeholderPosterUrl() {
+  const { supabase } = await import("@/lib/createClient");
+  const bucket = supabase.storage.from("portfolio");
+  const url = bucket.getPublicUrl(PLACEHOLDER_POSTER_PATH).data.publicUrl;
+  try {
+    if ((await fetch(url, { method: "HEAD" })).ok) return url;
+  } catch {
+    // Offline or blocked: fall through and try the upload.
+  }
+  const { default: asset } = await import("@/assets/event-placeholder.webp");
+  const blob = await (await fetch(asset)).blob();
+  const { error } = await bucket.upload(PLACEHOLDER_POSTER_PATH, blob, { contentType: "image/webp", cacheControl: IMAGE_CACHE_SECONDS, upsert: false });
+  // "Already exists" is fine: someone else (or the bulk script) uploaded it first.
+  if (error && !/exist|duplicate/i.test(error.message)) throw new Error("Could not prepare the placeholder poster");
+  return url;
+}

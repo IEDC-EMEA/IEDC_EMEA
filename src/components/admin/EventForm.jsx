@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Image as ImageIcon, X, Globe, Building, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/createClient";
-import { compressImage, uploadImage } from "@/lib/images";
+import { compressImage, placeholderPosterUrl, uploadImage } from "@/lib/images";
 import { registrationOptions } from "@/const/programme";
 import { Label } from "@/components2/ui/label";
 import { Button } from "@/components2/ui/button";
@@ -107,7 +107,6 @@ export default function EventForm({ event = null, featured = false, parentId = n
         if (!formData.end_at) found.end_at = "Pick an end date and time.";
         else if (formData.start_at && new Date(formData.end_at) < new Date(formData.start_at)) found.end_at = "The end must be after the start.";
         if (!formData.venue.trim()) found.venue = formData.type === "online" ? "Enter the platform, for example Google Meet." : "Enter the venue.";
-        if (!formData.image_url && !thumbnail_img) found.image = `Upload ${isProg ? "a programme" : "an event"} poster.`;
         setErrors(found);
         const first = Object.keys(found)[0];
         if (first) {
@@ -119,7 +118,8 @@ export default function EventForm({ event = null, featured = false, parentId = n
         }
         setIsSubmitting(true);
         try {
-            const image_url = thumbnail_img ? await uploadImage(thumbnail_img, "events") : formData.image_url;
+            // A poster is optional: without one the shared "Poster coming soon" image is used (the table needs a value).
+            const image_url = thumbnail_img ? await uploadImage(thumbnail_img, "events") : formData.image_url || await placeholderPosterUrl();
             const row = {
                 name: formData.name,
                 description: formData.description,
@@ -142,7 +142,7 @@ export default function EventForm({ event = null, featured = false, parentId = n
             if (event) {
                 const { data, error } = await supabase.from("events").update({ ...row, updated_at: new Date().toISOString() }).eq("id", event.id).select();
                 if (error) throw error;
-                if (thumbnail_img) await removeImage(event.image_url);
+                if (image_url !== event.image_url) await removeImage(event.image_url);
                 saved = data?.[0] || { ...event, ...row };
             } else {
                 const { data, error } = await supabase.from("events").insert([{ ...row, created_at: new Date().toISOString() }]).select();
@@ -257,7 +257,7 @@ export default function EventForm({ event = null, featured = false, parentId = n
 
         <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
             <section className="rounded-2xl bg-surface p-5 ring-1 ring-ink/[0.06] md:p-6 space-y-3">
-                <div><h3 className="text-base font-semibold text-ink">Poster *</h3><p className="mt-0.5 text-sm text-ink-soft">Portrait works best. Image, up to 2 MB.</p></div>
+                <div><h3 className="text-base font-semibold text-ink">Poster</h3><p className="mt-0.5 text-sm text-ink-soft">Optional. Portrait works best. Image, up to 2 MB. Without one, a "Poster coming soon" image is shown.</p></div>
                 <Input type="file" onChange={handleFileChange} className="hidden" id="image-upload" accept="image/*" />
                 {formData.image_url ? (
                     <div className="relative">
