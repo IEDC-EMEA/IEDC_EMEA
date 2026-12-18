@@ -1,8 +1,9 @@
 import { Link, useParams } from "react-router-dom";
+import FadeImg from "@/components/site/FadeImg";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { eventPhase, formatDateTime, phaseLabel, publicEventsQuery, EVENTS_KEY, typeLabel } from "@/lib/events";
+import { eventPhase, formatDateTime, hasPoster, phaseLabel, publicEventsQuery, EVENTS_KEY, typeLabel } from "@/lib/events";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/site/Layout";
 import { PhaseTag, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
 import { EmiriseView } from "@/pages/Emirise";
@@ -104,8 +105,8 @@ export default function SingleEvent() {
         </div>
 
         <aside className="space-y-8 md:col-span-5">
-          {event.image_url && (
-            <img src={event.image_url} alt={`${event.name} poster`} className="w-full bg-paper-deep object-contain" />
+          {hasPoster(event) && (
+            <FadeImg src={event.image_url} alt={`${event.name} poster`} reserve="aspect-[3/4]" wrapClass="bg-paper-deep" className="w-full object-contain" />
           )}
           <Facts event={event} />
         </aside>

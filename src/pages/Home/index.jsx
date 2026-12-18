@@ -1,4 +1,5 @@
 import { useSaverMode } from "@/lib/siteSettings";
+import FadeImg from "@/components/site/FadeImg";
 import { Link } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { ArrowRight, ArrowUpRight, Cpu, Mic, Presentation, Rocket, Wrench } from "lucide-react";
@@ -82,7 +83,7 @@ function Hero({ events }) {
             <>
               {next.image_url && !saver && (
                 <Link to={`/event/${next.id}`} className="mt-4 block aspect-[4/3] overflow-hidden bg-paper-deep">
-                  <img src={next.image_url} alt={`${next.name} poster`} className="h-full w-full object-cover" />
+                  <FadeImg src={next.image_url} alt={`${next.name} poster`} wrapClass="h-full w-full" className="h-full w-full object-cover" />
                 </Link>
               )}
               <h2 className="mt-4 font-display text-2xl leading-tight">
