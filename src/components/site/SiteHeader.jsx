@@ -30,7 +30,7 @@ function NavItem({ item, className = "", onClick, live }) {
     );
   }
   return (
-    <NavLink to={item.to} end={item.to === "/"} onClick={onClick} className={className}>
+    <NavLink to={item.to} end={item.to === "/"} onClick={onClick} className={`${className} ${live && item.to === "/emirise" ? "!font-semibold !text-moss-deep" : ""}`}>
       {item.label}
       {live && item.to === "/emirise" && <LiveDot state={live} />}
     </NavLink>
