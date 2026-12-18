@@ -9,7 +9,7 @@ function Initials({ name }) {
 
 function MemberCard({ m }) {
   return (
-    <li className="group w-[calc(50%-0.625rem)] sm:w-[calc(33.333%-0.85rem)] lg:w-[calc(16.666%-1.05rem)]">
+    <li className="group w-[calc(50%-0.625rem)] min-[480px]:w-[calc(33.333%-0.85rem)] lg:w-[calc(16.666%-1.05rem)]">
       <div className="aspect-[4/5] overflow-hidden rounded-xl bg-paper-deep">
         {m.image_url ? (
           <img src={m.image_url} alt={m.name} loading="lazy" className="h-full w-full object-cover object-[center_18%] grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0" />

@@ -251,9 +251,9 @@ function People() {
           </div>
         </div>
 
-        <Stagger className="mt-16 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+        <Stagger className="mt-16 flex flex-wrap justify-center gap-x-5 gap-y-8">
           {studentLeads.map((m) => (
-            <StaggerItem key={m.name} className="group">
+            <StaggerItem key={m.name} className="group w-[calc(50%-0.625rem)] min-[480px]:w-[calc(33.333%-0.85rem)] lg:w-[calc(16.666%-1.05rem)]">
               <div className="aspect-[4/5] overflow-hidden rounded-xl bg-paper">
                 <img
                   src={m.image}
