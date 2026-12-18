@@ -40,7 +40,7 @@ export default function Events() {
         registrations go to a Google Form or the event’s own page.
       </PageIntro>
 
-      <div className="shell pb-24">
+      <div className="shell pb-14 md:pb-24">
         {events.loading && <LoadingBlock rows={4} />}
         {events.error && <ErrorBlock onRetry={events.reload} />}
 

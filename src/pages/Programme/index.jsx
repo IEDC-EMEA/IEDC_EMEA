@@ -24,7 +24,7 @@ function Initials({ name }) {
 function PersonCard({ person: p, logos }) {
   const about = p.description?.trim();
   const media = p.image_url ? (
-    <img src={p.image_url} alt="" loading="lazy" decoding="async" className={`h-full w-full ${logos ? "object-contain" : "object-cover object-[center_18%]"}`} />
+    <img src={p.image_url} alt="" draggable={false} loading="lazy" decoding="async" className={`h-full w-full select-none ${logos ? "object-contain" : "object-cover object-[center_18%]"}`} />
   ) : (
     <Initials name={p.name} />
   );
@@ -36,20 +36,29 @@ function PersonCard({ person: p, logos }) {
       {p.link_url && <a href={p.link_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-moss underline">Visit</a>}
     </div>
   );
-  if (about) {
-    return (
-      <div>
-        <FlipCard
-          className="aspect-[4/5]"
-          label={`${p.name}. Turn the card to read about them`}
-          front={<div className={frame}>{media}</div>}
-          back={<div className="flex h-full flex-col justify-center overflow-y-auto bg-moss-deep p-5 text-sm leading-relaxed text-paper">{about}</div>}
-        />
-        {label}
-      </div>
-    );
-  }
-  return <div><div className={frame}>{media}</div>{label}</div>;
+  // Every card turns over. The back is the About when there is one, else the name and role in larger type.
+  return (
+    <div>
+      <FlipCard
+        className="aspect-[4/5]"
+        label={`${p.name}. Turn the card to read more`}
+        front={<div className={frame}>{media}</div>}
+        back={
+          <div className="flex h-full flex-col justify-center overflow-y-auto bg-moss-deep p-5 text-paper">
+            {about ? (
+              <p className="text-sm leading-relaxed">{about}</p>
+            ) : (
+              <>
+                <p className="font-display text-2xl leading-tight">{p.name}</p>
+                {p.role && <p className="mt-2 text-sm text-paper/80">{p.role}</p>}
+              </>
+            )}
+          </div>
+        }
+      />
+      {label}
+    </div>
+  );
 }
 
 /** Centred and wrapping, so one or two guests are not stranded at the left and the last row is centred. Cards are larger when there are few. */

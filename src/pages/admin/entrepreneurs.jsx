@@ -449,7 +449,7 @@ function Entrepreneurs() {
                   onChange={handleInputChange}
                   maxLength={240}
                   rows={3}
-                  placeholder="One or two lines about their venture. Shown when the card is hovered or tapped."
+                  placeholder="One or two lines about their venture. Shown on the back of the card, which turns over when hovered or tapped."
                 />
                 <p className="mt-1 text-xs text-gray-500">{formData.about.length}/240</p>
               </div>

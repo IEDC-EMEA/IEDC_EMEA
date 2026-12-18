@@ -199,7 +199,8 @@ function PeopleTab({ eventId, people, reload }) {
                 </div>
                 <div>
                   <Label htmlFor="p-desc">About (optional)</Label>
-                  <Textarea id="p-desc" rows={4} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} placeholder="A short line or two. Visitors see it when they hover over or tap the card." />
+                  <Textarea id="p-desc" rows={4} maxLength={240} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} placeholder="A short line or two. Visitors read it on the back of the card, which turns over when they hover or tap." />
+                  <p className="mt-1 text-xs text-ink-mute">{(editing.description || "").length}/240</p>
                 </div>
                 <div>
                   <Label htmlFor="p-link">Link (optional)</Label>

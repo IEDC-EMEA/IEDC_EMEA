@@ -135,6 +135,47 @@ export function EventRow({ event, compact = false, partOf }) {
   );
 }
 
+/** Poster card for an event inside a programme: poster, date chip, name, time and place, Register. */
+export function EventCard({ event }) {
+  const saver = useSaverMode();
+  const { day, month } = dateParts(event.start_at);
+  return (
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.06] transition-shadow duration-300 hover:shadow-lg">
+      {!saver && (
+        <div className="relative aspect-[3/4] w-full overflow-hidden bg-paper-deep">
+          {event.image_url ? (
+            <img src={event.image_url} alt="" draggable={false} loading="lazy" decoding="async" className="h-full w-full select-none object-contain" />
+          ) : (
+            <div aria-hidden className="flex h-full w-full items-center justify-center bg-[repeating-linear-gradient(135deg,transparent_0_6px,rgba(22,20,15,0.07)_6px_7px)] font-mono text-xs uppercase tracking-widest text-ink-mute">
+              IEDC
+            </div>
+          )}
+          <span className="absolute left-3 top-3 rounded-xl bg-paper/95 px-3 py-2 text-center leading-none shadow-sm">
+            <span className="block font-display text-2xl">{day}</span>
+            <span className="label mt-1 block">{month}</span>
+          </span>
+        </div>
+      )}
+      <div className="flex flex-1 flex-col p-4">
+        <PhaseTag event={event} />
+        <h3 className="mt-1 font-display text-2xl leading-tight">
+          <Link to={`/event/${event.id}`} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
+            {event.name}
+          </Link>
+        </h3>
+        <p className="mt-1 text-sm text-ink-soft">{formatDateTime(event.start_at)}</p>
+        {event.venue && (
+          <p className="mt-0.5 inline-flex items-center gap-1 text-sm text-ink-soft"><MapPin size={13} aria-hidden /> {event.venue}</p>
+        )}
+        <div className="relative z-10 mt-auto flex items-center gap-3 pt-4">
+          <RegisterLink event={event} />
+          {!canRegister(event) && <span className="text-sm text-ink-soft">Details <ArrowRight size={14} className="inline" aria-hidden /></span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Featured programme (e.g. EMIRISE) with the sub-events that belong to it. */
 export function ProgrammeFeature({ programme, maxChildren = 4 }) {
   const children = programme.children || [];

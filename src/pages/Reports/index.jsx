@@ -18,7 +18,7 @@ export default function Reports() {
         Activity and annual reports from IEDC EMEA: what we ran, who took part, and where the funds went.
       </PageIntro>
 
-      <section className="shell pb-24">
+      <section className="shell pb-14 md:pb-24">
         <QueryState query={reports} emptyTitle="No reports published yet." empty="Reports are added here after each programme and academic year.">
           {(rows) => {
             const years = [...new Set(rows.map(yearOf))];

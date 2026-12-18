@@ -68,7 +68,7 @@ export default function SingleEvent() {
   if (event.is_featured || hasChildren) return <EmiriseView event={event} all={all} />;
 
   return (
-    <article className="pb-24">
+    <article className="pb-14 md:pb-24">
       <div className="shell pt-8">
         <nav aria-label="Breadcrumb" className="label flex flex-wrap items-center gap-2">
           <Link to="/events" className="inline-flex items-center gap-1 hover:text-ink">

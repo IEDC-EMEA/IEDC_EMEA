@@ -64,7 +64,7 @@ export default function Team() {
         </ul>
       </section>
 
-      <section className="shell pb-24">
+      <section className="shell pb-14 md:pb-24">
         <SectionHead kicker={`Student execom${members.length ? ` · ${members.length}` : ""}`} />
         <div className="mt-8">
           <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">

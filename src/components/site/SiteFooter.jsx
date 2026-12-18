@@ -40,7 +40,7 @@ function FooterLink({ link }) {
 export default function SiteFooter() {
   return (
     <footer className="bg-moss-deep text-paper">
-      <div className="shell grid gap-12 py-16 md:grid-cols-12 md:py-20">
+      <div className="shell grid gap-10 py-12 md:grid-cols-12 md:py-20">
         <div className="md:col-span-6">
           <p className="label text-sun">Got something half-built?</p>
           <p className="mt-4 max-w-md font-display text-4xl leading-[1.05] md:text-5xl">
