@@ -54,7 +54,7 @@ function MobileMenu({ open, onOpenChange }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Trigger asChild>
-        <button type="button" className="-mr-2 rounded-full p-2 transition-colors hover:bg-ink/[0.06] md:hidden" aria-label="Open menu">
+        <button type="button" className="-mr-2 rounded-full p-2 transition-colors hover:bg-ink/[0.06] lg:hidden" aria-label="Open menu">
           <Menu size={22} />
         </button>
       </Dialog.Trigger>
@@ -122,13 +122,13 @@ export default function SiteHeader() {
           <img src={logo} alt="IEDC EMEA" className="h-8 w-auto md:h-9" />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => (
             <NavItem
               key={item.to}
               item={item}
               live={live}
-              className="rounded-full px-3.5 py-2 text-[15px] text-ink-soft transition-colors hover:bg-ink/[0.05] hover:text-ink [&.active]:bg-moss-tint [&.active]:text-moss-deep"
+              className="whitespace-nowrap rounded-full px-3.5 py-2 text-[15px] text-ink-soft transition-colors hover:bg-ink/[0.05] hover:text-ink [&.active]:bg-moss-tint [&.active]:text-moss-deep"
             />
           ))}
         </nav>
