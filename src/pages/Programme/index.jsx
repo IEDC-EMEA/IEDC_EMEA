@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { toast } from "sonner";
 import { peopleKinds } from "@/const/programme";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
+import FlipCard from "@/components/site/FlipCard";
 
 export async function share(event) {
   const url = window.location.href;
@@ -20,47 +20,46 @@ function Initials({ name }) {
   return <span className="font-display text-4xl text-moss">{letters}</span>;
 }
 
-/** Photo (or initials when there is none). With an "about" text, hover, focus or a tap shows it over the card. */
+/** Photo (or initials when there is none). With an "about" text the photo turns over to show it. */
 function PersonCard({ person: p, logos }) {
-  const [open, setOpen] = useState(false);
   const about = p.description?.trim();
   const media = p.image_url ? (
-    <img src={p.image_url} alt="" loading="lazy" className={`h-full w-full ${logos ? "object-contain" : "object-cover object-[center_18%]"}`} />
+    <img src={p.image_url} alt="" loading="lazy" decoding="async" className={`h-full w-full ${logos ? "object-contain" : "object-cover object-[center_18%]"}`} />
   ) : (
     <Initials name={p.name} />
   );
-  const frame = `relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl ${logos ? "bg-surface p-4 ring-1 ring-ink/[0.06]" : p.image_url ? "bg-paper-deep" : "bg-moss-tint"}`;
+  const frame = `relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-2xl ${logos ? "bg-surface p-4 ring-1 ring-ink/[0.06]" : p.image_url ? "bg-paper-deep" : "bg-moss-tint"}`;
   const label = (
-    <>
-      <p className="mt-3 font-medium leading-snug">{p.name}</p>
+    <div className="mt-3 text-center">
+      <p className="font-medium leading-snug">{p.name}</p>
       {p.role && <p className="text-sm text-ink-soft">{p.role}</p>}
-    </>
+      {p.link_url && <a href={p.link_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-moss underline">Visit</a>}
+    </div>
   );
-
   if (about) {
     return (
-      <div className="group">
-        <button type="button" aria-expanded={open} aria-label={`About ${p.name}`} onClick={() => setOpen((o) => !o)} className={`${frame} text-left`}>
-          {media}
-          <span className={`absolute inset-0 overflow-y-auto bg-moss-deep/95 p-4 text-sm leading-relaxed text-paper transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 ${open ? "opacity-100" : "opacity-0"}`}>
-            {about}
-          </span>
-        </button>
+      <div>
+        <FlipCard
+          className="aspect-[4/5]"
+          label={`${p.name}. Turn the card to read about them`}
+          front={<div className={frame}>{media}</div>}
+          back={<div className="flex h-full flex-col justify-center overflow-y-auto bg-moss-deep p-5 text-sm leading-relaxed text-paper">{about}</div>}
+        />
         {label}
-        {p.link_url && <a href={p.link_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-moss underline">Visit</a>}
       </div>
     );
   }
-  const inner = <><div className={frame}>{media}</div>{label}</>;
-  return p.link_url ? <a href={p.link_url} target="_blank" rel="noopener noreferrer" className="block hover:opacity-90">{inner}</a> : <div>{inner}</div>;
+  return <div><div className={frame}>{media}</div>{label}</div>;
 }
 
+/** Centred and wrapping, so one or two guests are not stranded at the left and the last row is centred. Cards are larger when there are few. */
 export function People({ list, kind }) {
   if (!list.length) return null;
+  const size = list.length <= 3 ? "lg:w-64" : list.length === 4 ? "lg:w-56" : "lg:w-52";
   return (
-    <Stagger className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    <Stagger className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-8">
       {list.map((p) => (
-        <StaggerItem key={p.id}><PersonCard person={p} logos={kind === "partner"} /></StaggerItem>
+        <StaggerItem key={p.id} className={`w-[calc(50%-0.625rem)] sm:w-48 ${size}`}><PersonCard person={p} logos={kind === "partner"} /></StaggerItem>
       ))}
     </Stagger>
   );
@@ -72,8 +71,8 @@ export function PeopleGroups({ people }) {
     const list = people.filter((p) => p.kind === k.value);
     if (!list.length) return null;
     return (
-      <Reveal as="section" key={k.value} id={`p-${k.value}`} className="scroll-mt-28 rounded-3xl bg-surface p-6 ring-1 ring-ink/[0.06] md:p-10">
-        <h2 className="font-display text-3xl leading-tight md:text-4xl">{k.heading}</h2>
+      <Reveal as="section" key={k.value} id={`p-${k.value}`} className="scroll-mt-28">
+        <h2 className="text-center font-display text-3xl leading-tight md:text-4xl">{k.heading}</h2>
         <People list={list} kind={k.value} />
       </Reveal>
     );

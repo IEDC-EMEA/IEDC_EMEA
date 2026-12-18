@@ -1,4 +1,4 @@
-import { compressImage, IMAGE_CACHE_SECONDS } from "@/lib/images";
+import { compressImage, IMAGE_CACHE_SECONDS, PHOTO_SIZE } from "@/lib/images";
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Search, Plus, Trash2, Edit, X, ImageIcon, User, Eye, Calendar
@@ -155,7 +155,7 @@ function Entrepreneurs() {
     if (picked) {
       let file = picked;
       try {
-          file = await compressImage(picked);
+          file = await compressImage(picked, PHOTO_SIZE);
       } catch (err) {
           toast.error(err.message);
           e.target.value = '';

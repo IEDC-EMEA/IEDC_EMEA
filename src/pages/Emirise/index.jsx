@@ -42,7 +42,7 @@ function Hero({ event, children }) {
             </p>
           )}
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            {event ? <RegisterLink event={event} /> : <span className="rounded-full bg-sun px-5 py-2.5 text-sm font-semibold text-ink">Next edition coming soon</span>}
+            {event ? <RegisterLink event={event} variant="sun" /> : <span className="rounded-full bg-sun px-5 py-2.5 text-sm font-semibold text-ink">Next edition coming soon</span>}
             {emiriseLike && <Link to="/entrepreneurs" className="btn border border-paper/40 text-paper hover:border-paper">Meet the entrepreneurs <ArrowRight size={15} aria-hidden /></Link>}
             {event && (
               <button type="button" onClick={() => share(event)} className="btn border border-paper/40 text-paper hover:border-paper">
@@ -52,11 +52,14 @@ function Hero({ event, children }) {
           </div>
         </div>
         {poster && <div className="flex justify-center md:col-span-5 md:justify-end">
-          <img src={poster} alt={`${event?.name || emirise.name} poster`} className="w-64 rotate-[3deg] self-start rounded-3xl shadow-2xl ring-4 ring-paper/90 md:w-80" />
+          {/* The frame has a fixed shape, so the page does not jump while the poster loads or when editions switch. */}
+          <div className="aspect-[5/7] w-64 rotate-[3deg] self-start overflow-hidden rounded-3xl bg-moss/40 shadow-2xl ring-4 ring-paper/90 md:w-80">
+            <img src={poster} alt={`${event?.name || emirise.name} poster`} fetchPriority="high" decoding="async" className="h-full w-full object-contain" />
+          </div>
         </div>}
       </div>
       <div className="relative mt-4">
-        <img src={buildingImg} alt="EMEA College of Arts and Science, Kondotty" className="mx-auto w-full max-w-5xl" />
+        <img src={buildingImg} alt="EMEA College of Arts and Science, Kondotty" width={1399} height={727} loading="lazy" decoding="async" className="mx-auto h-auto w-full max-w-5xl [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-paper to-transparent" />
       </div>
       {children}
@@ -114,7 +117,15 @@ export function EmiriseView({ event, all = [] }) {
         )}
       </section>
 
-      {people.length > 0 && <div className="shell mt-12 space-y-6"><PeopleGroups people={people} /></div>}
+      {event && peopleQ.loading && (
+        <div className="shell mt-12" role="status" aria-label="Loading guests">
+          <div className="h-9 w-56 animate-pulse rounded bg-ink/[0.07]" />
+          <div className="mt-8 flex flex-wrap justify-center gap-6">
+            {Array.from({ length: 4 }).map((_, i) => <div key={i} className="aspect-[4/5] w-44 animate-pulse rounded-2xl bg-ink/[0.07] md:w-52" />)}
+          </div>
+        </div>
+      )}
+      {people.length > 0 && <div className="shell mt-12 space-y-12"><PeopleGroups people={people} /></div>}
 
       {children.length > 0 && (
         <section id="schedule" className="shell mt-20 scroll-mt-24">

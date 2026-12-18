@@ -68,7 +68,7 @@ export function RegisterLink({ event, variant = "moss", className = "" }) {
       href={event.registration_link}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${variant === "ink" ? "btn-moss" : "btn-moss"} ${className}`}
+      className={`${variant === "sun" ? "btn bg-sun text-ink hover:bg-paper" : "btn-moss"} ${className}`}
       aria-label={`Register for ${event.name} (opens in a new tab)`}
     >
       {registerText(event.registration_link)} <ArrowUpRight size={15} aria-hidden />

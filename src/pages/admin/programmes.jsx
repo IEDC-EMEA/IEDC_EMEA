@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { ArrowLeft, ExternalLink, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/createClient";
 import { canEdit, useAuth } from "@/lib/useAuth";
-import { uploadImage } from "@/lib/images";
+import { PHOTO_SIZE, uploadImage } from "@/lib/images";
 import { formatDay, registrationLabel, registrationState } from "@/lib/events";
 import { peopleKinds, registrationOptions } from "@/const/programme";
 import { Button } from "@/components2/ui/button";
@@ -97,7 +97,7 @@ function PeopleTab({ eventId, people, reload }) {
     if (!editing.name.trim()) return toast.error("Enter a name.");
     setSaving(true);
     try {
-      const image_url = file ? await uploadImage(file, "programmes") : editing.image_url;
+      const image_url = file ? await uploadImage(file, "programmes", PHOTO_SIZE) : editing.image_url;
       const row = {
         kind: editing.kind,
         name: editing.name.trim(),
