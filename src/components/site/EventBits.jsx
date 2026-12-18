@@ -135,27 +135,32 @@ export function EventRow({ event, compact = false, partOf }) {
   );
 }
 
-/** Poster card for an event inside a programme: poster, date chip, name, time and place, Register. */
+/**
+ * Poster card for an event inside a programme: poster (or a date panel when there is none), name, time, place, Register.
+ * A programme has only a handful of events, so posters show even in saver mode (lists of many events still skip them).
+ */
 export function EventCard({ event }) {
-  const saver = useSaverMode();
-  const { day, month } = dateParts(event.start_at);
+  const { day, month, year } = dateParts(event.start_at);
+  const time = event.start_at ? new Date(event.start_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }) : "";
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.06] transition-shadow duration-300 hover:shadow-lg">
-      {!saver && (
-        <div className="relative aspect-[3/4] w-full overflow-hidden bg-paper-deep">
-          {event.image_url ? (
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-paper-deep">
+        {event.image_url ? (
+          <>
             <img src={event.image_url} alt="" draggable={false} loading="lazy" decoding="async" className="h-full w-full select-none object-contain" />
-          ) : (
-            <div aria-hidden className="flex h-full w-full items-center justify-center bg-[repeating-linear-gradient(135deg,transparent_0_6px,rgba(22,20,15,0.07)_6px_7px)] font-mono text-xs uppercase tracking-widest text-ink-mute">
-              IEDC
-            </div>
-          )}
-          <span className="absolute left-3 top-3 rounded-xl bg-paper/95 px-3 py-2 text-center leading-none shadow-sm">
-            <span className="block font-display text-2xl">{day}</span>
-            <span className="label mt-1 block">{month}</span>
-          </span>
-        </div>
-      )}
+            <span className="absolute left-3 top-3 rounded-xl bg-paper/95 px-3 py-2 text-center leading-none shadow-sm">
+              <span className="block font-display text-2xl">{day}</span>
+              <span className="label mt-1 block">{month}</span>
+            </span>
+          </>
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center bg-moss-deep text-center text-paper">
+            <span className="font-display text-8xl leading-none">{day}</span>
+            <span className="mt-2 font-display text-2xl uppercase tracking-wide text-sun">{month} {year}</span>
+            {time && <span className="mt-4 rounded-full border border-paper/30 px-4 py-1 text-sm">{time}</span>}
+          </div>
+        )}
+      </div>
       <div className="flex flex-1 flex-col p-4">
         <PhaseTag event={event} />
         <h3 className="mt-1 font-display text-2xl leading-tight">
