@@ -1,4 +1,4 @@
-import { compressImage, IMAGE_CACHE_SECONDS } from "@/lib/images";
+import { compressImage, IMAGE_CACHE_SECONDS, PHOTO_SIZE } from "@/lib/images";
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Search, Plus, Trash2, Edit, X, ImageIcon, User, Eye, Calendar
@@ -155,7 +155,7 @@ function Entrepreneurs() {
     if (picked) {
       let file = picked;
       try {
-          file = await compressImage(picked);
+          file = await compressImage(picked, PHOTO_SIZE);
       } catch (err) {
           toast.error(err.message);
           e.target.value = '';
@@ -449,7 +449,7 @@ function Entrepreneurs() {
                   onChange={handleInputChange}
                   maxLength={240}
                   rows={3}
-                  placeholder="One or two lines about their venture. Shown when the card is hovered or tapped."
+                  placeholder="One or two lines about their venture. Shown on the back of the card, which turns over when hovered or tapped."
                 />
                 <p className="mt-1 text-xs text-gray-500">{formData.about.length}/240</p>
               </div>

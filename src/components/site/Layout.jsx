@@ -29,7 +29,7 @@ export function ArrowLink({ to, children, className = "" }) {
 /** Top-of-page intro for inner pages. */
 export function PageIntro({ kicker, title, children, aside }) {
   return (
-    <Enter as="section" className="shell pb-10 pt-12 md:pb-14 md:pt-20">
+    <Enter as="section" className="shell pb-6 pt-8 md:pb-14 md:pt-20">
       <p className="label">{kicker}</p>
       <div className="mt-4 grid gap-8 md:grid-cols-12 md:items-end">
         <h1 className="font-display text-5xl leading-[0.98] tracking-tight md:col-span-8 md:text-7xl">{title}</h1>

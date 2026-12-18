@@ -1,10 +1,10 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CalendarDays, MapPin, Share2 } from "lucide-react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { canRegister, currentEdition, editionTag, eventPhase, formatRange, isEmirise, phaseLabel, publicEventsQuery } from "@/lib/events";
+import { canRegister, currentEdition, editionTag, eventPhase, formatDay, formatRange, isEmirise, phaseLabel, publicEventsQuery } from "@/lib/events";
 import { emirise } from "@/const/programme";
 import { ErrorBlock, LoadingBlock } from "@/components/site/Layout";
-import { EventRow, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
+import { EventCard, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
 import { PeopleGroups, share } from "@/pages/Programme";
 import posterImg from "@/assets/home/emirise.webp";
 import buildingImg from "@/assets/home/emea-building.webp";
@@ -42,7 +42,7 @@ function Hero({ event, children }) {
             </p>
           )}
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            {event ? <RegisterLink event={event} /> : <span className="rounded-full bg-sun px-5 py-2.5 text-sm font-semibold text-ink">Next edition coming soon</span>}
+            {event ? <RegisterLink event={event} variant="sun" /> : <span className="rounded-full bg-sun px-5 py-2.5 text-sm font-semibold text-ink">Next edition coming soon</span>}
             {emiriseLike && <Link to="/entrepreneurs" className="btn border border-paper/40 text-paper hover:border-paper">Meet the entrepreneurs <ArrowRight size={15} aria-hidden /></Link>}
             {event && (
               <button type="button" onClick={() => share(event)} className="btn border border-paper/40 text-paper hover:border-paper">
@@ -52,11 +52,14 @@ function Hero({ event, children }) {
           </div>
         </div>
         {poster && <div className="flex justify-center md:col-span-5 md:justify-end">
-          <img src={poster} alt={`${event?.name || emirise.name} poster`} className="w-64 rotate-[3deg] self-start rounded-3xl shadow-2xl ring-4 ring-paper/90 md:w-80" />
+          {/* The frame has a fixed shape, so the page does not jump while the poster loads or when editions switch. */}
+          <div className="aspect-[5/7] w-64 rotate-[3deg] self-start overflow-hidden rounded-3xl bg-moss/40 shadow-2xl ring-4 ring-paper/90 md:w-80">
+            <img src={poster} alt={`${event?.name || emirise.name} poster`} fetchPriority="high" decoding="async" className="h-full w-full object-contain" />
+          </div>
         </div>}
       </div>
       <div className="relative mt-4">
-        <img src={buildingImg} alt="EMEA College of Arts and Science, Kondotty" className="mx-auto w-full max-w-5xl" />
+        <img src={buildingImg} alt="EMEA College of Arts and Science, Kondotty" width={1399} height={727} loading="lazy" decoding="async" className="mx-auto h-auto w-full max-w-5xl [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-paper to-transparent" />
       </div>
       {children}
@@ -65,20 +68,31 @@ function Hero({ event, children }) {
 }
 
 /** The page for a featured programme: one EMIRISE edition, any other programme, or the static EMIRISE preview when `event` is null. */
-export function EmiriseView({ event, all = [] }) {
-  const peopleQ = useSupabaseQuery(
-    (supabase) => supabase.from("event_people").select("*").eq("event_id", event?.id).order("sort"),
-    [event?.id],
+export function EmiriseView({ event, all = [], people: given, peopleLoading = false }) {
+  // /emirise passes everyone's guests for all editions up front, so switching edition is instant.
+  // Other callers (a programme page) leave `people` out and the page loads its own.
+  const own = useSupabaseQuery(
+    (supabase) => (given ? Promise.resolve({ data: null }) : supabase.from("event_people").select("*").eq("event_id", event?.id).order("sort")),
+    [event?.id, Boolean(given)],
   );
-  const people = event ? peopleQ.data || [] : [];
+  const people = event ? given ?? own.data ?? [] : [];
+  const loadingPeople = event && (given ? peopleLoading : own.loading);
   const children = event
     ? all.filter((e) => e.parent_id === event.id).sort((a, b) => new Date(a.start_at || 0) - new Date(b.start_at || 0))
     : [];
   const { title } = heading(event);
+  // Events inside the programme, grouped by day.
+  const days = [];
+  for (const c of children) {
+    const label = formatDay(c.start_at);
+    const last = days[days.length - 1];
+    if (last && last.label === label) last.items.push(c);
+    else days.push({ label, items: [c] });
+  }
   const editions = (event && !isEmirise(event) ? [] : all.filter((e) => e.is_featured && isEmirise(e))).sort((a, b) => new Date(b.start_at || 0) - new Date(a.start_at || 0));
 
   return (
-    <article className="pb-24">
+    <article className="pb-14 md:pb-24">
       <Hero event={event} />
 
       {editions.length > 1 && (
@@ -97,34 +111,62 @@ export function EmiriseView({ event, all = [] }) {
         </nav>
       )}
 
-      <section className="shell mt-14 grid gap-10 md:grid-cols-12">
-        <div className="md:col-span-7">
-          <p className="label text-ink">About {title}</p>
-          <p className="mt-4 whitespace-pre-line font-display text-2xl leading-snug md:text-3xl">{event ? event.description : emirise.about}</p>
-        </div>
-        {event && (
-          <dl className="grid grid-cols-2 gap-3 self-start md:col-span-5">
-            {[["Edition", editionTag(event) || event.name], ["Status", phaseLabel[eventPhase(event)]], ["Venue", event.venue || "EMEA College"], ["Registration", canRegister(event) ? "Open" : "See above"]].map(([k, v]) => (
-              <div key={k} className="rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.06]">
-                <dt className="label">{k}</dt>
-                <dd className="mt-1 font-medium">{v}</dd>
+      {event && (people.length > 0 || loadingPeople || children.length > 0) && (
+        <nav aria-label="On this page" className="shell mt-8 flex flex-wrap gap-2 md:mt-10">
+          {[["about", "About"], (people.length > 0 || loadingPeople) && ["guests", "Guests"], children.length > 0 && ["events", "Events"]].filter(Boolean).map(([id, label]) => (
+            <a key={id} href={`#${id}`} className="rounded-full bg-surface px-4 py-1.5 text-sm text-ink-soft ring-1 ring-ink/10 transition-colors hover:text-ink">{label}</a>
+          ))}
+        </nav>
+      )}
+
+      {/* Only this part fades when the edition changes, so the header and the poster frame stay put. */}
+      <div key={event?.id ?? "preview"} className="animate-in fade-in duration-300">
+        <section id="about" className="shell mt-8 grid scroll-mt-24 gap-8 md:mt-14 md:grid-cols-12 md:gap-10">
+          <div className="md:col-span-7">
+            <p className="label text-ink">About {title}</p>
+            <p className="mt-4 whitespace-pre-line font-display text-xl leading-snug md:text-3xl">{event ? event.description : emirise.about}</p>
+          </div>
+          {event && (
+            <dl className="grid grid-cols-2 gap-3 self-start md:col-span-5">
+              {[["Edition", editionTag(event) || event.name], ["Status", phaseLabel[eventPhase(event)]], ["Venue", event.venue || "EMEA College"], ["Registration", canRegister(event) ? "Open" : "See above"]].map(([k, v]) => (
+                <div key={k} className="rounded-2xl bg-surface p-4 ring-1 ring-ink/[0.06]">
+                  <dt className="label">{k}</dt>
+                  <dd className="mt-1 font-medium">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
+
+        {loadingPeople && (
+          <div id="guests" className="shell mt-10 md:mt-12" role="status" aria-label="Loading guests">
+            <div className="mx-auto h-9 w-56 animate-pulse rounded bg-ink/[0.07]" />
+            <div className="mt-8 flex flex-wrap justify-center gap-6">
+              {Array.from({ length: 4 }).map((_, i) => <div key={i} className="aspect-[4/5] w-40 animate-pulse rounded-2xl bg-ink/[0.07] md:w-52" />)}
+            </div>
+          </div>
+        )}
+        {people.length > 0 && <div id="guests" className="shell mt-10 scroll-mt-24 space-y-10 md:mt-12 md:space-y-12"><PeopleGroups people={people} /></div>}
+
+        {children.length > 0 && (
+          <section id="events" className="shell mt-12 scroll-mt-24 md:mt-20">
+            <div className="border-t border-ink pt-5">
+              <p className="label">Inside {event.name}</p>
+              <h2 className="mt-3 font-display text-3xl md:text-4xl">Programme & registration</h2>
+            </div>
+            {days.map((d, i) => (
+              <div key={d.label} className="mt-8">
+                {days.length > 1 && <h3 className="mb-4 flex items-baseline gap-3"><span className="rounded-full bg-moss px-3 py-1 text-sm font-medium text-paper">Day {i + 1}</span><span className="text-ink-soft">{d.label}</span></h3>}
+                <ul className="flex flex-wrap justify-center gap-5">
+                  {d.items.map((c) => (
+                    <li key={c.id} className="w-full sm:w-[calc(50%-0.625rem)] md:w-[calc(33.333%-0.85rem)] lg:w-[calc(25%-0.95rem)]"><EventCard event={c} /></li>
+                  ))}
+                </ul>
               </div>
             ))}
-          </dl>
+          </section>
         )}
-      </section>
-
-      {people.length > 0 && <div className="shell mt-12 space-y-6"><PeopleGroups people={people} /></div>}
-
-      {children.length > 0 && (
-        <section id="schedule" className="shell mt-20 scroll-mt-24">
-          <div className="border-t border-ink pt-5">
-            <p className="label">Inside {event.name}</p>
-            <h2 className="mt-3 font-display text-4xl">Programme & registration</h2>
-          </div>
-          <ul className="mt-6 border-b border-ink/15">{children.map((c) => <EventRow key={c.id} event={c} />)}</ul>
-        </section>
-      )}
+      </div>
     </article>
   );
 }
@@ -133,12 +175,19 @@ export function EmiriseView({ event, all = [] }) {
 export default function Emirise() {
   const events = useSupabaseQuery(publicEventsQuery);
   const [params] = useSearchParams();
+  const all = events.data || [];
+  const editions = all.filter((e) => e.is_featured && isEmirise(e));
+  const ids = editions.map((e) => e.id).join(",");
+  // Guests of every edition in one request, so switching editions needs no new loading.
+  const peopleQ = useSupabaseQuery(
+    (supabase) => (ids ? supabase.from("event_people").select("*").in("event_id", ids.split(",")).order("sort") : Promise.resolve({ data: [] })),
+    [ids],
+  );
 
   if (events.loading) return <div className="shell py-16"><LoadingBlock rows={3} /></div>;
   if (events.error) return <div className="shell py-16"><ErrorBlock onRetry={events.reload} /></div>;
 
-  const all = events.data || [];
-  const editions = all.filter((e) => e.is_featured && isEmirise(e));
   const chosen = editions.find((e) => String(e.id) === params.get("e")) || currentEdition(editions);
-  return <EmiriseView key={chosen?.id ?? "preview"} event={chosen} all={all} />;
+  const people = (peopleQ.data || []).filter((p) => p.event_id === chosen?.id);
+  return <EmiriseView event={chosen} all={all} people={people} peopleLoading={peopleQ.loading} />;
 }

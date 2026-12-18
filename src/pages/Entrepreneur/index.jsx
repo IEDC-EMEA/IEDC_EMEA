@@ -1,72 +1,50 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
 import { PageIntro, QueryState } from "@/components/site/Layout";
 import { Stagger, StaggerItem } from "@/components/site/Motion";
+import FlipCard from "@/components/site/FlipCard";
 
 const entrepreneursQuery = (supabase) =>
   supabase.from("entrepreneurs").select("*").order("created_at", { ascending: false });
 
-/**
- * Photo card with name and role over the bottom edge. With an "about" text the card
- * reveals it on hover (mouse) or on tap (touch, keyboard focus works too).
- */
+/** Photo with the name and role below it, like the guests. Every card turns over: the About on the back, or the name and role when there is none. */
 function PersonCard({ p }) {
-  const [open, setOpen] = useState(false);
-  const hasAbout = Boolean(p.about?.trim());
-
-  const face = (
-    <>
-      <div className="absolute inset-0 bg-paper-deep" aria-hidden />
-      {p.image_url && (
-        <img
-          src={p.image_url}
-          alt=""
-          loading="lazy"
-          className={`absolute inset-0 h-full w-full object-cover object-[center_18%] grayscale transition duration-500 [@media(hover:hover)]:group-hover:scale-105 [@media(hover:hover)]:group-hover:grayscale-0 ${open ? "scale-105 grayscale-0" : ""}`}
-        />
-      )}
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-moss-deep/90 via-moss-deep/40 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 p-4 text-paper">
-        <p className="font-display text-xl leading-tight">{p.name}</p>
-        {p.designation && <p className="mt-0.5 text-sm text-paper/80">{p.designation}</p>}
-      </div>
-      {hasAbout && (
-        <span aria-hidden className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-paper/90 text-moss-deep [@media(hover:hover)]:hidden">
-          <Plus size={15} className={`transition-transform duration-300 ${open ? "rotate-45" : ""}`} />
+  const about = p.about?.trim();
+  const photo = (
+    <div className="relative h-full w-full overflow-hidden rounded-2xl bg-moss-tint">
+      {p.image_url ? (
+        <img src={p.image_url} alt="" draggable={false} loading="lazy" decoding="async" className="h-full w-full select-none object-cover object-[center_18%]" />
+      ) : (
+        <span aria-hidden className="flex h-full w-full items-center justify-center font-display text-5xl text-moss-deep/60">
+          {(p.name || "?").trim().charAt(0).toUpperCase()}
         </span>
       )}
-    </>
+    </div>
   );
-
   return (
-    <StaggerItem className="group">
-      {hasAbout ? (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-label={`${p.name}, ${p.designation || "entrepreneur"}. ${open ? "Hide" : "Show"} details`}
-          onClick={() => setOpen((v) => !v)}
-          onBlur={() => setOpen(false)}
-          className="relative block aspect-[4/5] w-full overflow-hidden rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
-        >
-          {face}
-          <div
-            className={`absolute inset-0 flex flex-col justify-between rounded-2xl bg-moss-tint p-4 text-ink sm:p-5 transition duration-300 ease-out ${
-              open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
-            } [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100`}
-          >
-            <p className="line-clamp-6 font-display text-[15px] leading-snug sm:text-xl">{p.about}</p>
-            <div>
-              <p className="text-sm font-medium sm:text-base">{p.name}</p>
-              {p.designation && <p className="text-xs text-ink-soft sm:text-sm">{p.designation}</p>}
-            </div>
+    <StaggerItem>
+      <FlipCard
+        className="aspect-[4/5]"
+        label={`${p.name}, ${p.designation || "entrepreneur"}. Turn the card to read more`}
+        front={photo}
+        back={
+          <div className="flex h-full flex-col items-center justify-center overflow-y-auto bg-moss-deep p-5 text-center text-paper">
+            {about ? (
+              <p className="font-display text-lg leading-snug">{about}</p>
+            ) : (
+              <>
+                <p className="font-display text-2xl leading-tight">{p.name}</p>
+                {p.designation && <p className="mt-2 text-sm text-paper/80">{p.designation}</p>}
+              </>
+            )}
           </div>
-        </button>
-      ) : (
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl">{face}</div>
-      )}
+        }
+      />
+      <div className="mt-3 text-center">
+        <p className="font-medium leading-snug">{p.name}</p>
+        {p.designation && <p className="text-sm text-ink-soft">{p.designation}</p>}
+      </div>
     </StaggerItem>
   );
 }
@@ -88,10 +66,10 @@ export default function Entrepreneurs() {
         Founders and innovators who came through IEDC EMEA and programmes like EMIRISE.
       </PageIntro>
 
-      <section className="shell pb-24">
+      <section className="shell pb-14 md:pb-24">
         <QueryState query={people} emptyTitle="Profiles coming soon." empty="We’re collecting stories from our student founders.">
           {(rows) => (
-            <Stagger className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            <Stagger className="flex flex-wrap justify-center gap-4 sm:gap-5 [&>*]:w-[calc(50%-0.5rem)] sm:[&>*]:w-[calc(33.333%-0.85rem)] lg:[&>*]:w-[calc(25%-0.95rem)]">
               {rows.map((p) => (
                 <PersonCard key={p.id} p={p} />
               ))}

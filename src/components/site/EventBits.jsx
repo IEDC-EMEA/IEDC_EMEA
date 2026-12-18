@@ -68,7 +68,7 @@ export function RegisterLink({ event, variant = "moss", className = "" }) {
       href={event.registration_link}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${variant === "ink" ? "btn-moss" : "btn-moss"} ${className}`}
+      className={`${variant === "sun" ? "btn bg-sun text-ink hover:bg-paper" : "btn-moss"} ${className}`}
       aria-label={`Register for ${event.name} (opens in a new tab)`}
     >
       {registerText(event.registration_link)} <ArrowUpRight size={15} aria-hidden />
@@ -132,6 +132,52 @@ export function EventRow({ event, compact = false, partOf }) {
         )}
       </div>
     </Reveal>
+  );
+}
+
+/**
+ * Poster card for an event inside a programme: poster (or a date panel when there is none), name, time, place, Register.
+ * A programme has only a handful of events, so posters show even in saver mode (lists of many events still skip them).
+ */
+export function EventCard({ event }) {
+  const { day, month, year } = dateParts(event.start_at);
+  const time = event.start_at ? new Date(event.start_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }) : "";
+  return (
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.06] transition-shadow duration-300 hover:shadow-lg">
+      <div className="relative h-72 w-full overflow-hidden bg-paper-deep">
+        {event.image_url ? (
+          <>
+            <img src={event.image_url} alt="" draggable={false} loading="lazy" decoding="async" className="h-full w-full select-none object-contain" />
+            <span className="absolute left-3 top-3 rounded-xl bg-paper/95 px-3 py-2 text-center leading-none shadow-sm">
+              <span className="block font-display text-2xl">{day}</span>
+              <span className="label mt-1 block">{month}</span>
+            </span>
+          </>
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center bg-moss-deep text-center text-paper">
+            <span className="font-display text-8xl leading-none">{day}</span>
+            <span className="mt-2 font-display text-2xl uppercase tracking-wide text-sun">{month} {year}</span>
+            {time && <span className="mt-4 rounded-full border border-paper/30 px-4 py-1 text-sm">{time}</span>}
+          </div>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <PhaseTag event={event} />
+        <h3 className="mt-1 font-display text-2xl leading-tight">
+          <Link to={`/event/${event.id}`} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
+            {event.name}
+          </Link>
+        </h3>
+        <p className="mt-1 text-sm text-ink-soft">{formatDateTime(event.start_at)}</p>
+        {event.venue && (
+          <p className="mt-0.5 inline-flex items-center gap-1 text-sm text-ink-soft"><MapPin size={13} aria-hidden /> {event.venue}</p>
+        )}
+        <div className="relative z-10 mt-auto flex items-center gap-3 pt-4">
+          <RegisterLink event={event} />
+          {!canRegister(event) && <span className="text-sm text-ink-soft">Details <ArrowRight size={14} className="inline" aria-hidden /></span>}
+        </div>
+      </div>
+    </div>
   );
 }
 

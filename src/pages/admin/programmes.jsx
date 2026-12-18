@@ -4,8 +4,8 @@ import { toast } from "sonner";
 import { ArrowLeft, ExternalLink, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/createClient";
 import { canEdit, useAuth } from "@/lib/useAuth";
-import { uploadImage } from "@/lib/images";
-import { formatDay, registrationLabel, registrationState } from "@/lib/events";
+import { PHOTO_SIZE, uploadImage } from "@/lib/images";
+import { eventPhase, formatDay, phaseLabel, registrationLabel, registrationState } from "@/lib/events";
 import { peopleKinds, registrationOptions } from "@/const/programme";
 import { Button } from "@/components2/ui/button";
 import { Input } from "@/components2/ui/input";
@@ -97,7 +97,7 @@ function PeopleTab({ eventId, people, reload }) {
     if (!editing.name.trim()) return toast.error("Enter a name.");
     setSaving(true);
     try {
-      const image_url = file ? await uploadImage(file, "programmes") : editing.image_url;
+      const image_url = file ? await uploadImage(file, "programmes", PHOTO_SIZE) : editing.image_url;
       const row = {
         kind: editing.kind,
         name: editing.name.trim(),
@@ -199,7 +199,8 @@ function PeopleTab({ eventId, people, reload }) {
                 </div>
                 <div>
                   <Label htmlFor="p-desc">About (optional)</Label>
-                  <Textarea id="p-desc" rows={4} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} placeholder="A short line or two. Visitors see it when they hover over or tap the card." />
+                  <Textarea id="p-desc" rows={4} maxLength={240} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} placeholder="A short line or two. Visitors read it on the back of the card, which turns over when they hover or tap." />
+                  <p className="mt-1 text-xs text-ink-mute">{(editing.description || "").length}/240</p>
                 </div>
                 <div>
                   <Label htmlFor="p-link">Link (optional)</Label>
@@ -245,6 +246,7 @@ function ProgrammeList({ editions, counts, open, openForm }) {
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {editions.map((e) => {
             const state = registrationState(e);
+            const phase = eventPhase(e);
             return (
               <li key={e.id}>
                 <button type="button" onClick={() => open(e.id)} className="flex w-full items-center gap-4 rounded-2xl bg-surface p-4 text-left ring-1 ring-ink/[0.06] transition-shadow hover:shadow-md">
@@ -256,7 +258,8 @@ function ProgrammeList({ editions, counts, open, openForm }) {
                     <span className="block text-sm text-ink-soft">{e.start_at ? formatDay(e.start_at) : "No date"} · {counts[e.id] || 0} events</span>
                     <span className="mt-2 flex flex-wrap gap-1.5 text-xs">
                       <span className={`rounded-full px-2 py-0.5 ${e.status === "published" ? "bg-moss-tint text-moss-deep" : "bg-sun/30"}`}>{e.status === "published" ? "Live" : e.status === "draft" ? "Draft" : "Cancelled"}</span>
-                      {state !== "none" && <span className="rounded-full bg-paper-deep px-2 py-0.5">{registrationLabel[state]}</span>}
+                      {phase !== "cancelled" && <span className={`rounded-full px-2 py-0.5 ${phase === "past" ? "bg-ink/10 text-ink-soft" : phase === "live" ? "bg-sun/40" : "ring-1 ring-ink/15"}`}>{phaseLabel[phase]}</span>}
+                      {(state === "open" || state === "soon") && <span className="rounded-full bg-paper-deep px-2 py-0.5">{registrationLabel[state]}</span>}
                     </span>
                   </span>
                 </button>
