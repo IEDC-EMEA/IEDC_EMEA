@@ -14,7 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
  * event-like { target: { name, value } } so existing form handlers keep working.
  */
 const pad = (n) => String(n).padStart(2, "0")
-const hours = Array.from({ length: 24 }, (_, i) => pad(i))
+// 12-hour clock in the picker; the stored value is still 24-hour "HH:mm".
+const hours = Array.from({ length: 12 }, (_, i) => pad(i + 1))
 const minutes = Array.from({ length: 12 }, (_, i) => pad(i * 5))
 
 /** ISO timestamp -> local "YYYY-MM-DDTHH:mm" (what the picker stores). */
@@ -39,12 +40,16 @@ export function DateTimePicker({ id, name, value, onChange, withTime = false, pl
   const current = parse(value)
   // With no value yet, new picks start at `fallback` (e.g. the start time for an end field), else 09:00.
   const base = current ?? parse(fallback)
-  const hh = base ? pad(base.getHours()) : "09"
+  const h24 = base ? base.getHours() : 9
+  const hh = pad(h24 % 12 || 12)
+  const ampm = h24 >= 12 ? "PM" : "AM"
   const mm = base ? pad(Math.floor(base.getMinutes() / 5) * 5) : "00"
 
-  const emit = (date, h, m) => {
+  // h is the 12-hour value "01".."12"; ap is "AM" or "PM".
+  const emit = (date, h, m, ap = ampm) => {
+    const h24Out = pad((Number(h) % 12) + (ap === "PM" ? 12 : 0))
     const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-    onChange?.({ target: { name, value: withTime ? `${day}T${h}:${m}` : day } })
+    onChange?.({ target: { name, value: withTime ? `${day}T${h24Out}:${m}` : day } })
   }
 
   return (
@@ -89,6 +94,10 @@ export function DateTimePicker({ id, name, value, onChange, withTime = false, pl
             <Select value={mm} onValueChange={(m) => emit(current ?? new Date(), hh, m)}>
               <SelectTrigger className="h-9 w-[72px]" aria-label="Minute"><SelectValue /></SelectTrigger>
               <SelectContent className="max-h-56">{minutes.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+            </Select>
+            <Select value={ampm} onValueChange={(a) => emit(current ?? new Date(), hh, mm, a)}>
+              <SelectTrigger className="h-9 w-[76px]" aria-label="AM or PM"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="AM">AM</SelectItem><SelectItem value="PM">PM</SelectItem></SelectContent>
             </Select>
             <button type="button" onClick={() => setOpen(false)} className="btn btn-moss ml-auto h-9 px-4">Done</button>
           </div>
