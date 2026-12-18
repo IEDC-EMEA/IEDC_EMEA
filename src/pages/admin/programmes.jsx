@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink, ImageIcon, Pencil, Plus, Trash2 } from "lucide
 import { supabase } from "@/lib/createClient";
 import { canEdit, useAuth } from "@/lib/useAuth";
 import { uploadImage } from "@/lib/images";
-import { formatDay, registrationLabel, registrationState } from "@/lib/events";
+import { eventPhase, formatDay, phaseLabel, registrationLabel, registrationState } from "@/lib/events";
 import { peopleKinds, registrationOptions } from "@/const/programme";
 import { Button } from "@/components2/ui/button";
 import { Input } from "@/components2/ui/input";
@@ -245,6 +245,7 @@ function ProgrammeList({ editions, counts, open, openForm }) {
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {editions.map((e) => {
             const state = registrationState(e);
+            const phase = eventPhase(e);
             return (
               <li key={e.id}>
                 <button type="button" onClick={() => open(e.id)} className="flex w-full items-center gap-4 rounded-2xl bg-surface p-4 text-left ring-1 ring-ink/[0.06] transition-shadow hover:shadow-md">
@@ -256,7 +257,8 @@ function ProgrammeList({ editions, counts, open, openForm }) {
                     <span className="block text-sm text-ink-soft">{e.start_at ? formatDay(e.start_at) : "No date"} · {counts[e.id] || 0} events</span>
                     <span className="mt-2 flex flex-wrap gap-1.5 text-xs">
                       <span className={`rounded-full px-2 py-0.5 ${e.status === "published" ? "bg-moss-tint text-moss-deep" : "bg-sun/30"}`}>{e.status === "published" ? "Live" : e.status === "draft" ? "Draft" : "Cancelled"}</span>
-                      {state !== "none" && <span className="rounded-full bg-paper-deep px-2 py-0.5">{registrationLabel[state]}</span>}
+                      {phase !== "cancelled" && <span className={`rounded-full px-2 py-0.5 ${phase === "past" ? "bg-ink/10 text-ink-soft" : phase === "live" ? "bg-sun/40" : "ring-1 ring-ink/15"}`}>{phaseLabel[phase]}</span>}
+                      {(state === "open" || state === "soon") && <span className="rounded-full bg-paper-deep px-2 py-0.5">{registrationLabel[state]}</span>}
                     </span>
                   </span>
                 </button>
