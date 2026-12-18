@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import FadeImg from "@/components/site/FadeImg";
 import { ArrowRight, CalendarDays, MapPin, Share2 } from "lucide-react";
@@ -6,7 +7,8 @@ import { canRegister, currentEdition, editionTag, eventPhase, formatDay, formatR
 import { emirise } from "@/const/programme";
 import { ErrorBlock, LoadingBlock } from "@/components/site/Layout";
 import { EventRow, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
-import { PeopleGroups, share } from "@/pages/Programme";
+import { PeopleGroups } from "@/pages/Programme";
+import { preparePoster, shareEvent } from "@/lib/share";
 import posterImg from "@/assets/home/emirise.webp";
 import buildingImg from "@/assets/home/emea-building.webp";
 
@@ -46,7 +48,7 @@ function Hero({ event, children }) {
             {event ? <RegisterLink event={event} variant="sun" /> : <span className="rounded-full bg-sun px-5 py-2.5 text-sm font-semibold text-ink">Next edition coming soon</span>}
             {emiriseLike && <Link to="/entrepreneurs" className="btn border border-paper/40 text-paper hover:border-paper">Meet the entrepreneurs <ArrowRight size={15} aria-hidden /></Link>}
             {event && (
-              <button type="button" onClick={() => share(event)} className="btn border border-paper/40 text-paper hover:border-paper">
+              <button type="button" onClick={() => shareEvent(event)} className="btn border border-paper/40 text-paper hover:border-paper">
                 <Share2 size={15} aria-hidden /> Share
               </button>
             )}
@@ -70,6 +72,8 @@ function Hero({ event, children }) {
 
 /** The page for a featured programme: one EMIRISE edition, any other programme, or the static EMIRISE preview when `event` is null. */
 export function EmiriseView({ event, all = [], people: given, peopleLoading = false }) {
+  // Load the poster as a file now, so Share can attach it the moment it is tapped.
+  useEffect(() => { if (event) preparePoster(event); }, [event]);
   // /emirise passes everyone's guests for all editions up front, so switching edition is instant.
   // Other callers (a programme page) leave `people` out and the page loads its own.
   const own = useSupabaseQuery(

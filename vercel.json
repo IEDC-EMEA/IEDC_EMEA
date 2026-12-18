@@ -1,5 +1,9 @@
 {
-    "rewrites": [{ "source": "/(.*)", "destination": "/index.html"}],
+    "rewrites": [
+        { "source": "/event/:id", "destination": "/api/page?id=:id" },
+        { "source": "/emirise", "destination": "/api/page?type=emirise" },
+        { "source": "/(.*)", "destination": "/index.html" }
+    ],
     "headers": [
         {
             "source": "/assets/(.*)",
