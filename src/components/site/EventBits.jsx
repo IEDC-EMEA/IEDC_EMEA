@@ -2,10 +2,11 @@ import { useSaverMode } from "@/lib/siteSettings";
 import { Link } from "react-router-dom";
 import { Reveal } from "@/components/site/Motion";
 import FadeImg from "@/components/site/FadeImg";
-import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
 import {
   canRegister,
   dateParts,
+  editionTag,
   eventPhase,
   formatDateTime,
   formatRange,
@@ -183,6 +184,50 @@ export function EventCard({ event }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Banner for the current EMIRISE edition on the Events page, which otherwise leaves EMIRISE to its own page.
+ * The whole banner opens /emirise; the Register button goes straight to the form.
+ */
+export function EmiriseBanner({ edition }) {
+  const tag = editionTag(edition);
+  return (
+    <Reveal as="article" className="group relative isolate overflow-hidden rounded-3xl bg-moss-deep text-paper">
+      <span aria-hidden className="absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-moss/50 blur-3xl" />
+      <span aria-hidden className="absolute -bottom-28 left-1/3 -z-10 h-60 w-60 rounded-full bg-sun/15 blur-3xl" />
+      <div className="flex flex-col gap-8 p-6 md:flex-row md:items-center md:justify-between md:p-10">
+        <div className="min-w-0 md:max-w-xl">
+          <p className="flex flex-wrap items-center gap-3">
+            <span className="label text-paper/60">Flagship programme</span>
+            <RegistrationBadge event={edition} onDark />
+          </p>
+          <h2 className="mt-3 flex flex-wrap items-end gap-x-3 font-display text-5xl leading-[0.9] md:text-7xl">
+            <Link to="/emirise" className="after:absolute after:inset-0">EMIRISE</Link>
+            {tag && <span className="mb-1 rounded-xl bg-sun px-2.5 py-0.5 text-2xl text-ink md:text-3xl">{tag}</span>}
+          </h2>
+          {edition.tagline && <p className="mt-3 text-lg text-paper/85">{edition.tagline}</p>}
+          <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-paper/75">
+            <span className="inline-flex items-center gap-2"><CalendarDays size={14} aria-hidden /> {formatRange(edition.start_at, edition.end_at)}</span>
+            {edition.venue && <span className="inline-flex items-center gap-2"><MapPin size={14} aria-hidden /> {edition.venue}</span>}
+          </p>
+          <div className="relative z-10 mt-6 flex flex-wrap items-center gap-3">
+            <Link to="/emirise" className="btn bg-sun text-ink hover:bg-paper">See the programme <ArrowRight size={15} aria-hidden /></Link>
+            {canRegister(edition) && (
+              <a href={edition.registration_link} target="_blank" rel="noopener noreferrer" className="btn border border-paper/40 text-paper hover:border-paper">
+                Register <ArrowUpRight size={15} aria-hidden />
+              </a>
+            )}
+          </div>
+        </div>
+        {hasPoster(edition) && (
+          <div className="mx-auto w-40 shrink-0 rotate-[3deg] overflow-hidden rounded-2xl bg-moss/40 shadow-2xl ring-4 ring-paper/90 transition-transform duration-500 group-hover:rotate-0 md:mx-0 md:w-52">
+            <FadeImg src={edition.image_url} alt={`${edition.name} poster`} draggable={false} loading="lazy" decoding="async" reserve="aspect-[3/4]" className="w-full select-none object-contain" />
+          </div>
+        )}
+      </div>
+    </Reveal>
   );
 }
 
