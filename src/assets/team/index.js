@@ -1,11 +1,14 @@
-import Mehrin from './mehrin.webp';
+// 2026-27 student execom, in the order of the team poster.
+import Jasim from './jasim.webp';
+import Ninu from './ninu.webp';
 import Fidha from './fidha.webp';
-import Najiya from './najiya.webp';
-import Sinan from './sinan.webp';
-import Sanan from './sanan.webp';
-import Rinshida from './rinshida.webp';
-import Riya from './riya.webp';
-import Naseef from './naseef.webp';
-import Noureen from './nourin.webp';
+import Risha from './risha.webp';
+import Arshaque from './arshaque.webp';
+import Lana from './lana.webp';
+import Nidha from './nidha.webp';
+import Rehan from './rehan.webp';
+import Fida from './fida.webp';
+import Hanana from './hanana.webp';
+import Hamna from './hamna.webp';
 
-export { Mehrin, Fidha, Najiya, Sinan, Sanan, Rinshida, Riya, Naseef, Noureen };
+export { Jasim, Ninu, Fidha, Risha, Arshaque, Lana, Nidha, Rehan, Fida, Hanana, Hamna };
