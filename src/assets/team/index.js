@@ -6,9 +6,9 @@ import Risha from './risha.webp';
 import Arshaque from './arshaque.webp';
 import Lana from './lana.webp';
 import Sahal from './sahal.webp';
-import Rehan from './rehan.webp';
+import Nihad from './nihad.webp';
 import Fida from './fida.webp';
 import Hanana from './hanana.webp';
 import Hamna from './hamna.webp';
 
-export { Jasim, Nafla, Fidha, Risha, Arshaque, Lana, Sahal, Rehan, Fida, Hanana, Hamna };
+export { Jasim, Nafla, Fidha, Risha, Arshaque, Lana, Sahal, Nihad, Fida, Hanana, Hamna };
