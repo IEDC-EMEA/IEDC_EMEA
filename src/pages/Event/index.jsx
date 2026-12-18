@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { eventPhase, groupEvents, publicEventsQuery, EVENTS_KEY, splitEmirise } from "@/lib/events";
+import { currentEdition, eventPhase, groupEvents, publicEventsQuery, EVENTS_KEY, splitEmirise } from "@/lib/events";
 import { EmptyBlock, ErrorBlock, LoadingBlock, PageIntro, SectionHead } from "@/components/site/Layout";
-import { EventRow, ProgrammeFeature } from "@/components/site/EventBits";
+import { EmiriseBanner, EventRow, ProgrammeFeature } from "@/components/site/EventBits";
 
 const filters = [
   { key: "upcoming", label: "Upcoming" },
@@ -16,13 +16,16 @@ export default function Events() {
   const events = useSupabaseQuery(publicEventsQuery, [], EVENTS_KEY);
   const [filter, setFilter] = useState(null);
 
-  const { programmes, list, counts } = useMemo(() => {
-    const all = splitEmirise(events.data || []).rest;
+  const { programmes, list, counts, edition } = useMemo(() => {
+    const { editions, rest: all } = splitEmirise(events.data || []);
+    const current = currentEdition(editions);
     const { programmes } = groupEvents(all);
     const nonProgramme = all.filter((e) => !e.is_featured);
     const upcoming = nonProgramme.filter(isOpen).sort((a, b) => new Date(a.start_at || 0) - new Date(b.start_at || 0));
     const past = nonProgramme.filter((e) => !isOpen(e));
     return {
+      // Only an edition that is still ahead or under way gets the banner.
+      edition: current && isOpen(current) ? current : null,
       programmes,
       list: { upcoming, past, all: [...upcoming, ...past] },
       counts: { upcoming: upcoming.length, past: past.length, all: upcoming.length + past.length },
@@ -46,6 +49,8 @@ export default function Events() {
 
         {events.data && (
           <>
+            {edition && <div className="mb-14"><EmiriseBanner edition={edition} /></div>}
+
             {programmes.length > 0 && (
               <section className="mb-20">
                 <SectionHead kicker="Featured programmes" />
