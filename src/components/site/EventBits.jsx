@@ -144,7 +144,7 @@ export function EventCard({ event }) {
   const time = event.start_at ? new Date(event.start_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }) : "";
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.06] transition-shadow duration-300 hover:shadow-lg">
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-paper-deep">
+      <div className="relative h-72 w-full overflow-hidden bg-paper-deep">
         {event.image_url ? (
           <>
             <img src={event.image_url} alt="" draggable={false} loading="lazy" decoding="async" className="h-full w-full select-none object-contain" />

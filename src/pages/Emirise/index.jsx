@@ -159,7 +159,7 @@ export function EmiriseView({ event, all = [], people: given, peopleLoading = fa
                 {days.length > 1 && <h3 className="mb-4 flex items-baseline gap-3"><span className="rounded-full bg-moss px-3 py-1 text-sm font-medium text-paper">Day {i + 1}</span><span className="text-ink-soft">{d.label}</span></h3>}
                 <ul className="flex flex-wrap justify-center gap-5">
                   {d.items.map((c) => (
-                    <li key={c.id} className="w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.85rem)]"><EventCard event={c} /></li>
+                    <li key={c.id} className="w-full sm:w-[calc(50%-0.625rem)] md:w-[calc(33.333%-0.85rem)] lg:w-[calc(25%-0.95rem)]"><EventCard event={c} /></li>
                   ))}
                 </ul>
               </div>
