@@ -3,7 +3,7 @@ import principal from "@/assets/home/principal.webp";
 import nodal from "@/assets/home/nodal.webp";
 import jaseena from "@/assets/home/jaseena.webp";
 import majid from "@/assets/home/majid.webp";
-import { Jasim, Nafla, Fidha, Risha, Arshaque, Lana, Nidha, Rehan, Fida, Hanana, Hamna } from "@/assets/team";
+import { Jasim, Nafla, Fidha, Risha, Arshaque, Lana, Sahal, Rehan, Fida, Hanana, Hamna } from "@/assets/team";
 
 export const contact = {
   email: "iedcemea@gmail.com",
@@ -62,7 +62,7 @@ export const studentLeads = [
   { name: "Fathima Risha A", role: "CTO", image: Risha },
   { name: "Muhammed Arshaque", role: "CMO", image: Arshaque },
   { name: "Lana Fathima KM", role: "CCO", image: Lana },
-  { name: "Nidha PC", role: "Community Lead", image: Nidha },
+  { name: "Mohammed Sahal EK", role: "Community Lead", image: Sahal },
   { name: "Rehan Shabee", role: "CFO", image: Rehan },
   { name: "Fathima Fida CP", role: "Women Entrepreneurship Lead", image: Fida },
   { name: "Fathima Hanana", role: "Research Lead", image: Hanana },

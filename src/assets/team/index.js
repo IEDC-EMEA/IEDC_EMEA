@@ -5,10 +5,10 @@ import Fidha from './fidha.webp';
 import Risha from './risha.webp';
 import Arshaque from './arshaque.webp';
 import Lana from './lana.webp';
-import Nidha from './nidha.webp';
+import Sahal from './sahal.webp';
 import Rehan from './rehan.webp';
 import Fida from './fida.webp';
 import Hanana from './hanana.webp';
 import Hamna from './hamna.webp';
 
-export { Jasim, Nafla, Fidha, Risha, Arshaque, Lana, Nidha, Rehan, Fida, Hanana, Hamna };
+export { Jasim, Nafla, Fidha, Risha, Arshaque, Lana, Sahal, Rehan, Fida, Hanana, Hamna };
