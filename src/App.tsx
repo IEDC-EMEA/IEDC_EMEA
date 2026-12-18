@@ -28,10 +28,13 @@ import AdminIdeas from "./pages/admin/ideas";
 import Login from "./pages/admin/login";
 import ResetPassword from "./pages/admin/resetPassword";
 import NotFound from "./pages/NotFound";
+import Launch from "./pages/Launch";
 
 
 
 const router = createBrowserRouter([
+  // Full-screen launch page: no header or footer, so it sits outside the site layout.
+  { path: "/launch", element: <Launch /> },
   {
     path: "/",
     element: <GuestLayout />,
