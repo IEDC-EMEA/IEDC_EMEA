@@ -1,23 +1,13 @@
 import { Link, useParams } from "react-router-dom";
 import FadeImg from "@/components/site/FadeImg";
 import { ArrowLeft, Share2 } from "lucide-react";
-import { toast } from "sonner";
+import { useEffect } from "react";
+import { shareEvent, preparePoster } from "@/lib/share";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
 import { eventPhase, formatDateTime, hasPoster, phaseLabel, publicEventsQuery, EVENTS_KEY, typeLabel } from "@/lib/events";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/site/Layout";
 import { PhaseTag, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
 import { EmiriseView } from "@/pages/Emirise";
-
-async function share(event) {
-  const url = window.location.href;
-  try {
-    if (navigator.share) return await navigator.share({ title: event.name, url });
-    await navigator.clipboard.writeText(url);
-    toast.success("Link copied");
-  } catch (err) {
-    if (err?.name !== "AbortError") toast.error("Couldn’t share. Copy the address bar link instead.");
-  }
-}
 
 function Facts({ event, children }) {
   const rows = [
@@ -46,12 +36,15 @@ export default function SingleEvent() {
   // One query for all public events: gives the event, its programme and its sub-events,
   // and keeps drafts hidden by the same rule as the list pages.
   const events = useSupabaseQuery(publicEventsQuery, [], EVENTS_KEY);
+  const found = (events.data || []).find((e) => String(e.id) === String(id));
+  // Load the poster as a file now, so Share can attach it the moment it is tapped.
+  useEffect(() => { if (found) preparePoster(found); }, [found]);
 
   if (events.loading) return <div className="shell py-16"><LoadingBlock rows={3} /></div>;
   if (events.error) return <div className="shell py-16"><ErrorBlock onRetry={events.reload} /></div>;
 
   const all = events.data || [];
-  const event = all.find((e) => String(e.id) === String(id));
+  const event = found;
 
   if (!event) {
     return (
@@ -95,7 +88,7 @@ export default function SingleEvent() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <RegisterLink event={event} variant="ink" />
-            <button type="button" onClick={() => share(event)} className="btn-line">
+            <button type="button" onClick={() => shareEvent(event)} className="btn-line">
               <Share2 size={15} aria-hidden /> Share
             </button>
           </div>

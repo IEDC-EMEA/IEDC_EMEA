@@ -1,18 +1,6 @@
-import { toast } from "sonner";
 import { peopleKinds } from "@/const/programme";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
 import FlipCard from "@/components/site/FlipCard";
-
-export async function share(event) {
-  const url = window.location.href;
-  try {
-    if (navigator.share) return await navigator.share({ title: event.name, url });
-    await navigator.clipboard.writeText(url);
-    toast.success("Link copied");
-  } catch (err) {
-    if (err?.name !== "AbortError") toast.error("Couldn’t share. Copy the address bar link instead.");
-  }
-}
 
 /** "EMIRISE 2026" and "EMIRISE 2025" are editions of the same programme. */
 function Initials({ name }) {
