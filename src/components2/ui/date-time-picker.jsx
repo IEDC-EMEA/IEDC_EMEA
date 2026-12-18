@@ -35,7 +35,7 @@ function parse(value) {
   return Number.isNaN(out.getTime()) ? null : out
 }
 
-export function DateTimePicker({ id, name, value, onChange, withTime = false, placeholder, className, required, fallback }) {
+export function DateTimePicker({ id, name, value, onChange, withTime = false, placeholder, className, required, fallback, minDate }) {
   const [open, setOpen] = React.useState(false)
   const current = parse(value)
   // With no value yet, new picks start at `fallback` (e.g. the start time for an end field), else 09:00.
@@ -46,6 +46,9 @@ export function DateTimePicker({ id, name, value, onChange, withTime = false, pl
   const mm = base ? pad(Math.floor(base.getMinutes() / 5) * 5) : "00"
 
   // h is the 12-hour value "01".."12"; ap is "AM" or "PM".
+  // Days before `minDate` ("YYYY-MM-DD..." string) cannot be picked, for example an end before the start.
+  const minDay = parse(minDate)
+  if (minDay) minDay.setHours(0, 0, 0, 0)
   const emit = (date, h, m, ap = ampm) => {
     const h24Out = pad((Number(h) % 12) + (ap === "PM" ? 12 : 0))
     const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
@@ -75,7 +78,8 @@ export function DateTimePicker({ id, name, value, onChange, withTime = false, pl
         <Calendar
           mode="single"
           selected={current ?? undefined}
-          defaultMonth={current ?? undefined}
+          defaultMonth={current ?? minDay ?? undefined}
+          disabled={minDay ? { before: minDay } : undefined}
           onSelect={(d) => {
             if (!d) return
             emit(d, hh, mm)
