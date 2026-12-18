@@ -8,6 +8,7 @@ import { canRegister, eventPhase, formatDateTime, groupEvents, nextEvent, public
 import { ArrowLink, ErrorBlock, LoadingBlock, SectionHead } from "@/components/site/Layout";
 import { EventRow, PhaseTag, ProgrammeFeature, RegisterLink } from "@/components/site/EventBits";
 import { faculty, faqs, ksumRegister, pillars, studentLeads, tracks } from "@/const/site";
+import FacultyItem from "@/components/site/FacultyItem";
 import ContactSection from "./ContactSection";
 import { Enter, Reveal, Stagger, StaggerItem } from "@/components/site/Motion";
 import EmiriseHome from "@/components/site/EmiriseHome";
@@ -225,34 +226,24 @@ function Activities({ events }) {
 }
 
 function People() {
-  const [principal, nodal] = faculty;
+  const nodal = faculty.find((f) => f.quote) || faculty[1];
   return (
     <section className="bg-paper-deep py-10 md:py-14">
       <div className="shell">
         <SectionHead kicker="People" title="Run by students, backed by faculty." action={<ArrowLink to="/team">Full team</ArrowLink>} />
 
-        <div className="mt-12 grid gap-10 md:grid-cols-12">
-          <figure className="md:col-span-7">
-            <blockquote className="font-display text-3xl leading-snug md:text-4xl">“{nodal.quote}”</blockquote>
-            <figcaption className="mt-6 flex items-center gap-4">
-              <img src={nodal.image} alt="" className="h-14 w-14 object-cover grayscale" />
-              <span>
-                <span className="block font-medium">{nodal.name}</span>
-                <span className="text-sm text-ink-soft">{nodal.role}</span>
-              </span>
-            </figcaption>
-          </figure>
-          <div className="flex items-end gap-4 md:col-span-4 md:col-start-9">
-            <img src={principal.image} alt="" className="h-28 w-24 object-cover grayscale" />
-            <div>
-              <p className="label">Patron</p>
-              <p className="mt-1 font-medium">{principal.name}</p>
-              <p className="text-sm text-ink-soft">{principal.role}</p>
-            </div>
-          </div>
-        </div>
+        <figure className="mt-12 max-w-4xl">
+          <blockquote className="font-display text-3xl leading-snug md:text-4xl">“{nodal.quote}”</blockquote>
+          <figcaption className="mt-5 text-sm text-ink-soft">
+            <span className="font-medium text-ink">{nodal.name}</span> · {nodal.role}
+          </figcaption>
+        </figure>
 
-        <Stagger className="mt-16 flex flex-wrap justify-center gap-x-5 gap-y-8">
+        <ul className="mt-12 grid gap-8 sm:grid-cols-2">
+          {faculty.map((f) => <FacultyItem key={f.name} f={f} />)}
+        </ul>
+
+        <Stagger className="mt-14 flex flex-wrap justify-center gap-x-5 gap-y-8">
           {studentLeads.map((m) => (
             <StaggerItem key={m.name} className="group w-[calc(50%-0.625rem)] min-[480px]:w-[calc(33.333%-0.85rem)] lg:w-[calc(16.666%-1.05rem)]">
               <div className="aspect-[4/5] overflow-hidden rounded-xl bg-paper">
