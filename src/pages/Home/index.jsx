@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { ArrowRight, ArrowUpRight, Cpu, Mic, Presentation, Rocket, Wrench } from "lucide-react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { canRegister, eventPhase, formatDateTime, groupEvents, nextEvent, publicEventsQuery, splitEmirise } from "@/lib/events";
+import { canRegister, eventPhase, formatDateTime, groupEvents, nextEvent, publicEventsQuery, EVENTS_KEY, splitEmirise } from "@/lib/events";
 import { ArrowLink, ErrorBlock, LoadingBlock, SectionHead } from "@/components/site/Layout";
 import { EventRow, PhaseTag, ProgrammeFeature, RegisterLink } from "@/components/site/EventBits";
 import { faculty, faqs, ksumRegister, pillars, studentLeads, tracks } from "@/const/site";
@@ -300,7 +300,7 @@ function Faq() {
 }
 
 export default function Home() {
-  const events = useSupabaseQuery(publicEventsQuery);
+  const events = useSupabaseQuery(publicEventsQuery, [], EVENTS_KEY);
 
   return (
     <>

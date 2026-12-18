@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CalendarDays, MapPin, Share2 } from "lucide-react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { canRegister, currentEdition, editionTag, eventPhase, formatDay, formatRange, isEmirise, phaseLabel, publicEventsQuery } from "@/lib/events";
+import { canRegister, currentEdition, editionTag, eventPhase, formatDay, formatRange, isEmirise, phaseLabel, publicEventsQuery, EVENTS_KEY, peopleKey, peopleQuery } from "@/lib/events";
 import { emirise } from "@/const/programme";
 import { ErrorBlock, LoadingBlock } from "@/components/site/Layout";
 import { EventCard, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
@@ -173,15 +173,16 @@ export function EmiriseView({ event, all = [], people: given, peopleLoading = fa
 
 /** /emirise: the current edition, with a year switcher when there are several. */
 export default function Emirise() {
-  const events = useSupabaseQuery(publicEventsQuery);
+  const events = useSupabaseQuery(publicEventsQuery, [], EVENTS_KEY);
   const [params] = useSearchParams();
   const all = events.data || [];
   const editions = all.filter((e) => e.is_featured && isEmirise(e));
   const ids = editions.map((e) => e.id).join(",");
   // Guests of every edition in one request, so switching editions needs no new loading.
   const peopleQ = useSupabaseQuery(
-    (supabase) => (ids ? supabase.from("event_people").select("*").in("event_id", ids.split(",")).order("sort") : Promise.resolve({ data: [] })),
+    (supabase) => (ids ? peopleQuery(ids)(supabase) : Promise.resolve({ data: [] })),
     [ids],
+    ids ? peopleKey(ids) : null,
   );
 
   if (events.loading) return <div className="shell py-16"><LoadingBlock rows={3} /></div>;

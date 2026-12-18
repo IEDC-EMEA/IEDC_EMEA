@@ -8,6 +8,11 @@ export const publicEventsQuery = (supabase) =>
     .or("status.is.null,status.neq.draft")
     .order("start_at", { ascending: false });
 
+/** Cache keys for the shared query results (see useSupabaseQuery). `ids` is a comma-separated list of programme ids. */
+export const EVENTS_KEY = "events:public";
+export const peopleKey = (ids) => `people:${ids}`;
+export const peopleQuery = (ids) => (supabase) => supabase.from("event_people").select("*").in("event_id", ids.split(",")).order("sort");
+
 /** "upcoming" | "live" | "past" | "cancelled" */
 export function eventPhase(event, now = new Date()) {
   if (event?.status === "cancelled") return "cancelled";

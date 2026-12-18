@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { eventPhase, formatDateTime, phaseLabel, publicEventsQuery, typeLabel } from "@/lib/events";
+import { eventPhase, formatDateTime, phaseLabel, publicEventsQuery, EVENTS_KEY, typeLabel } from "@/lib/events";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/site/Layout";
 import { PhaseTag, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
 import { EmiriseView } from "@/pages/Emirise";
@@ -44,7 +44,7 @@ export default function SingleEvent() {
   const { id } = useParams();
   // One query for all public events: gives the event, its programme and its sub-events,
   // and keeps drafts hidden by the same rule as the list pages.
-  const events = useSupabaseQuery(publicEventsQuery);
+  const events = useSupabaseQuery(publicEventsQuery, [], EVENTS_KEY);
 
   if (events.loading) return <div className="shell py-16"><LoadingBlock rows={3} /></div>;
   if (events.error) return <div className="shell py-16"><ErrorBlock onRetry={events.reload} /></div>;
