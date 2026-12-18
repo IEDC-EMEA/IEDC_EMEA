@@ -139,55 +139,6 @@ export function EventRow({ event, compact = false, partOf }) {
 }
 
 /**
- * Poster card for an event inside a programme: poster (or a date panel when there is none), name, time, place, Register.
- * A programme has only a handful of events, so posters show even in saver mode (lists of many events still skip them).
- */
-export function EventCard({ event }) {
-  const { day, month, year } = dateParts(event.start_at);
-  const time = event.start_at ? new Date(event.start_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }) : "";
-  return (
-    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-ink/[0.06] transition-shadow duration-300 hover:shadow-lg">
-      {hasPoster(event) ? (
-        <div className="relative h-72 w-full overflow-hidden bg-paper-deep">
-          <FadeImg src={event.image_url} alt="" draggable={false} loading="lazy" decoding="async" wrapClass="h-full w-full" className="h-full w-full select-none object-contain" />
-          <span className="absolute left-3 top-3 rounded-xl bg-paper/95 px-3 py-2 text-center leading-none shadow-sm">
-            <span className="block font-display text-2xl">{day}</span>
-            <span className="label mt-1 block">{month}</span>
-          </span>
-        </div>
-      ) : (
-        // No poster yet: a short date panel instead of an empty picture box.
-        <div className="relative isolate flex h-36 w-full items-end justify-between overflow-hidden bg-moss-deep p-5 text-paper">
-          <span aria-hidden className="absolute -right-10 -top-12 -z-10 h-40 w-40 rounded-full bg-moss/60" />
-          <span aria-hidden className="absolute -bottom-16 left-24 -z-10 h-32 w-32 rounded-full bg-sun/15" />
-          <span className="font-display text-7xl leading-[0.85]">{day}</span>
-          <span className="text-right">
-            <span className="block font-display text-xl uppercase tracking-wide text-sun">{month} {year}</span>
-            {time && <span className="mt-2 inline-block rounded-full border border-paper/30 px-3 py-0.5 text-xs">{time}</span>}
-          </span>
-        </div>
-      )}
-      <div className="flex flex-1 flex-col p-4">
-        <PhaseTag event={event} />
-        <h3 className="mt-1 font-display text-2xl leading-tight">
-          <Link to={`/event/${event.id}`} className="after:absolute after:inset-0 hover:underline hover:decoration-1 hover:underline-offset-4">
-            {event.name}
-          </Link>
-        </h3>
-        <p className="mt-1 text-sm text-ink-soft">{formatDateTime(event.start_at)}</p>
-        {event.venue && (
-          <p className="mt-0.5 inline-flex items-center gap-1 text-sm text-ink-soft"><MapPin size={13} aria-hidden /> {event.venue}</p>
-        )}
-        <div className="relative z-10 mt-auto flex items-center gap-3 pt-4">
-          <RegisterLink event={event} />
-          {!canRegister(event) && <span className="text-sm text-ink-soft">Details <ArrowRight size={14} className="inline" aria-hidden /></span>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
  * Banner for the current EMIRISE edition on the Events page, which otherwise leaves EMIRISE to its own page.
  * The whole banner opens /emirise; the Register button goes straight to the form.
  */
