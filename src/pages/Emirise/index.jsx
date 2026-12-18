@@ -5,7 +5,7 @@ import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
 import { canRegister, currentEdition, editionTag, eventPhase, formatDay, formatRange, isEmirise, phaseLabel, publicEventsQuery, EVENTS_KEY, peopleKey, peopleQuery } from "@/lib/events";
 import { emirise } from "@/const/programme";
 import { ErrorBlock, LoadingBlock } from "@/components/site/Layout";
-import { EventCard, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
+import { EventRow, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
 import { PeopleGroups, share } from "@/pages/Programme";
 import posterImg from "@/assets/home/emirise.webp";
 import buildingImg from "@/assets/home/emea-building.webp";
@@ -158,10 +158,8 @@ export function EmiriseView({ event, all = [], people: given, peopleLoading = fa
             {days.map((d, i) => (
               <div key={d.label} className="mt-8">
                 {days.length > 1 && <h3 className="mb-4 flex items-baseline gap-3"><span className="rounded-full bg-moss px-3 py-1 text-sm font-medium text-paper">Day {i + 1}</span><span className="text-ink-soft">{d.label}</span></h3>}
-                <ul className="flex flex-wrap justify-center gap-5">
-                  {d.items.map((c) => (
-                    <li key={c.id} className="w-full sm:w-[calc(50%-0.625rem)] md:w-[calc(33.333%-0.85rem)] lg:w-[calc(25%-0.95rem)]"><EventCard event={c} /></li>
-                  ))}
+                <ul className="border-b border-ink/15">
+                  {d.items.map((c) => <EventRow key={c.id} event={c} compact />)}
                 </ul>
               </div>
             ))}
