@@ -29,7 +29,7 @@ function PersonCard({ p }) {
         label={`${p.name}, ${p.designation || "entrepreneur"}. Turn the card to read more`}
         front={photo}
         back={
-          <div className="flex h-full flex-col justify-center overflow-y-auto bg-moss-deep p-5 text-paper">
+          <div className="flex h-full flex-col items-center justify-center overflow-y-auto bg-moss-deep p-5 text-center text-paper">
             {about ? (
               <p className="font-display text-lg leading-snug">{about}</p>
             ) : (

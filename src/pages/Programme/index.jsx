@@ -44,7 +44,7 @@ function PersonCard({ person: p, logos }) {
         label={`${p.name}. Turn the card to read more`}
         front={<div className={frame}>{media}</div>}
         back={
-          <div className="flex h-full flex-col justify-center overflow-y-auto bg-moss-deep p-5 text-paper">
+          <div className="flex h-full flex-col items-center justify-center overflow-y-auto bg-moss-deep p-5 text-center text-paper">
             {about ? (
               <p className="text-sm leading-relaxed">{about}</p>
             ) : (
