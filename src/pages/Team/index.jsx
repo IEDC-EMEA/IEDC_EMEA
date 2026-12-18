@@ -53,8 +53,8 @@ export default function Team() {
         <SectionHead kicker="Faculty" />
         <ul className="mt-8 grid gap-8 sm:grid-cols-2">
           {faculty.map((f) => (
-            <li key={f.name} className="flex gap-5">
-              <img src={f.image} alt={f.name} className="h-36 w-28 shrink-0 rounded-xl object-cover grayscale" />
+            <li key={f.name} className="group flex gap-5">
+              <img src={f.image} alt={f.name} className="h-36 w-28 shrink-0 rounded-xl object-cover grayscale transition duration-500 group-hover:grayscale-0" />
               <div className="flex flex-col justify-end">
                 <p className="label text-moss">{f.role}</p>
                 <p className="mt-1 font-display text-2xl leading-tight">{f.name}</p>
