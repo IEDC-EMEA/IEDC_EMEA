@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
 import { ArrowRight, ArrowUpRight, Cpu, Mic, Presentation, Rocket, Wrench } from "lucide-react";
 import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
-import { eventPhase, formatDateTime, groupEvents, nextEvent, publicEventsQuery, splitEmirise } from "@/lib/events";
+import { canRegister, eventPhase, formatDateTime, groupEvents, nextEvent, publicEventsQuery, splitEmirise } from "@/lib/events";
 import { ArrowLink, ErrorBlock, LoadingBlock, SectionHead } from "@/components/site/Layout";
 import { EventRow, PhaseTag, ProgrammeFeature, RegisterLink } from "@/components/site/EventBits";
 import { faculty, faqs, ksumRegister, pillars, studentLeads, tracks } from "@/const/site";
@@ -17,6 +17,8 @@ import keralaLogo from "@/assets/support/GovtKerala.png";
 function Hero({ events }) {
   const saver = useSaverMode();
   const { next, last } = nextEvent(events.data || []);
+  // While registration is open the card stands out: a sun strip on top and a green ring.
+  const hot = Boolean(next) && canRegister(next);
 
   return (
     <section className="shell grid gap-10 pb-10 pt-8 md:grid-cols-12 md:pb-20 md:pt-20">
@@ -40,10 +42,21 @@ function Hero({ events }) {
       </Enter>
 
       <Enter as="aside" delay={0.15} className="md:col-span-5 lg:col-span-4 md:self-end" aria-label="Next event">
-        <div className="rounded-2xl border border-ink/15 bg-paper p-5 shadow-[0_24px_48px_-28px_rgba(18,74,49,0.45)]">
-          <p className="label flex items-center justify-between">
+        <div className={`relative overflow-hidden rounded-2xl bg-paper p-5 shadow-[0_24px_48px_-28px_rgba(18,74,49,0.45)] ${hot ? "border border-moss ring-2 ring-sun/70" : "border border-ink/15"}`}>
+          {hot && <div aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-sun" />}
+          <p className={`label flex items-center justify-between ${hot ? "pt-1.5" : ""}`}>
             <span>On the board</span>
-            {next && <PhaseTag event={next} />}
+            {hot ? (
+              <span className="inline-flex items-center gap-2 text-moss-deep">
+                <span aria-hidden className="relative inline-flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sun opacity-75 motion-reduce:animate-none" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-sun" />
+                </span>
+                Registration open
+              </span>
+            ) : (
+              next && <PhaseTag event={next} />
+            )}
           </p>
           {events.loading && <div className="mt-4 h-40 animate-pulse bg-ink/[0.06]" />}
           {!events.loading && !next && (

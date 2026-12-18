@@ -6,8 +6,22 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { motion, useReducedMotion } from "motion/react";
 import logo from "@/assets/logo/wordmark.webp";
 import { contact, navItems } from "@/const/site";
+import { useEmiriseLive } from "@/lib/useEmiriseLive";
 
-function NavItem({ item, className = "", onClick }) {
+/** A small pulsing dot, shown next to EMIRISE while it is open for registration or happening. */
+function LiveDot({ state }) {
+  return (
+    <>
+      <span aria-hidden className="relative ml-1.5 inline-flex h-2 w-2 align-middle">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sun opacity-75 motion-reduce:animate-none" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-sun" />
+      </span>
+      <span className="sr-only">{state === "live" ? " (happening now)" : " (registration open)"}</span>
+    </>
+  );
+}
+
+function NavItem({ item, className = "", onClick, live }) {
   if (item.hash) {
     return (
       <HashLink smooth to={item.to} onClick={onClick} className={className}>
@@ -18,12 +32,14 @@ function NavItem({ item, className = "", onClick }) {
   return (
     <NavLink to={item.to} end={item.to === "/"} onClick={onClick} className={className}>
       {item.label}
+      {live && item.to === "/emirise" && <LiveDot state={live} />}
     </NavLink>
   );
 }
 
 /** Mobile menu: a side sheet (Radix Dialog, as in shadcn's Sheet) with staggered links. */
 function MobileMenu({ open, onOpenChange }) {
+  const live = useEmiriseLive();
   const reduce = useReducedMotion();
   const close = () => onOpenChange(false);
   const item = (i) =>
@@ -59,6 +75,7 @@ function MobileMenu({ open, onOpenChange }) {
                 <motion.li key={nav.to} {...item(i)} className="border-b border-ink/10">
                   <NavItem
                     item={nav}
+                    live={live}
                     onClick={close}
                     className="flex items-center justify-between py-4 font-display text-3xl text-ink transition-colors hover:text-moss [&.active]:text-moss"
                   />
@@ -80,6 +97,7 @@ function MobileMenu({ open, onOpenChange }) {
 }
 
 export default function SiteHeader() {
+  const live = useEmiriseLive();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
@@ -109,6 +127,7 @@ export default function SiteHeader() {
             <NavItem
               key={item.to}
               item={item}
+              live={live}
               className="rounded-full px-3.5 py-2 text-[15px] text-ink-soft transition-colors hover:bg-ink/[0.05] hover:text-ink [&.active]:bg-moss-tint [&.active]:text-moss-deep"
             />
           ))}
