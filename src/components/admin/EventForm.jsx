@@ -196,7 +196,7 @@ export default function EventForm({ event = null, featured = false, parentId = n
                     </div>
                     <div>
                         <Label htmlFor="end_at" className="mb-1.5">Ends *</Label>
-                        <div data-invalid={!!errors.end_at}><DateTimePicker id="end_at" name="end_at" withTime fallback={formData.start_at} value={formData.end_at} onChange={handleInputChange} /></div>
+                        <div data-invalid={!!errors.end_at}><DateTimePicker id="end_at" name="end_at" withTime minDate={formData.start_at} fallback={formData.start_at} value={formData.end_at} onChange={handleInputChange} /></div>
                         <FieldError id="end_at" message={errors.end_at} />
                     </div>
                     <div>
