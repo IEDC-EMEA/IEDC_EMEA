@@ -6,7 +6,7 @@ import { useSupabaseQuery } from "@/lib/useSupabaseQuery";
 import { canRegister, currentEdition, editionTag, eventPhase, formatDay, formatRange, isEmirise, phaseLabel, publicEventsQuery, EVENTS_KEY, peopleKey, peopleQuery } from "@/lib/events";
 import { emirise } from "@/const/programme";
 import { ErrorBlock, LoadingBlock } from "@/components/site/Layout";
-import { EventRow, RegisterLink, RegistrationBadge } from "@/components/site/EventBits";
+import { EventRow, RegisterLink, RegistrationBadge, WebsiteLink } from "@/components/site/EventBits";
 import { PeopleGroups } from "@/pages/Programme";
 import { preparePoster, shareEvent } from "@/lib/share";
 import posterImg from "@/assets/home/emirise.webp";
@@ -46,6 +46,7 @@ function Hero({ event, children }) {
           )}
           <div className="mt-9 flex flex-wrap items-center gap-3">
             {event ? <RegisterLink event={event} variant="sun" /> : <span className="rounded-full bg-sun px-5 py-2.5 text-sm font-semibold text-ink">Next edition coming soon</span>}
+            {event && <WebsiteLink event={event} />}
             {emiriseLike && <Link to="/entrepreneurs" className="btn border border-paper/40 text-paper hover:border-paper">Meet the entrepreneurs <ArrowRight size={15} aria-hidden /></Link>}
             {event && (
               <button type="button" onClick={() => shareEvent(event)} className="btn border border-paper/40 text-paper hover:border-paper">

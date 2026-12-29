@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
 import { useSaverMode } from "@/lib/siteSettings";
 import { canRegister, currentEdition, editionTag, formatRange } from "@/lib/events";
 import { emirise } from "@/const/programme";
-import { RegistrationBadge } from "@/components/site/EventBits";
+import { RegistrationBadge, WebsiteLink } from "@/components/site/EventBits";
 import { Reveal } from "@/components/site/Motion";
 import posterImg from "@/assets/home/emirise.webp";
 import buildingImg from "@/assets/home/emea-building.webp";
@@ -54,6 +54,7 @@ export default function EmiriseHome({ editions }) {
                 Register <ArrowUpRight size={15} aria-hidden />
               </a>
             )}
+            {edition && <WebsiteLink event={edition} />}
           </div>
         </div>
 

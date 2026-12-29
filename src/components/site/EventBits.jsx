@@ -15,6 +15,7 @@ import {
   registrationLabel,
   registrationState,
   typeLabel,
+  websiteUrl,
 } from "@/lib/events";
 
 const phaseStyle = {
@@ -138,6 +139,17 @@ export function EventRow({ event, compact = false, partOf }) {
   );
 }
 
+/** Button to the programme's own website. Renders nothing when it has none. */
+export function WebsiteLink({ event }) {
+  const url = websiteUrl(event);
+  if (!url) return null;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="btn border border-paper/40 text-paper hover:border-paper">
+      Visit website <ArrowUpRight size={15} aria-hidden />
+    </a>
+  );
+}
+
 /**
  * Banner for the current EMIRISE edition on the Events page, which otherwise leaves EMIRISE to its own page.
  * The whole banner opens /emirise; the Register button goes straight to the form.
@@ -170,6 +182,7 @@ export function EmiriseBanner({ edition }) {
                 Register <ArrowUpRight size={15} aria-hidden />
               </a>
             )}
+            <WebsiteLink event={edition} />
           </div>
         </div>
         {hasPoster(edition) && (
@@ -251,6 +264,7 @@ export function ProgrammeFeature({ programme, maxChildren = 4 }) {
               Register for {programme.name} <ArrowUpRight size={15} aria-hidden />
             </a>
           )}
+          <WebsiteLink event={programme} />
         </div>
       </div>
     </Reveal>
