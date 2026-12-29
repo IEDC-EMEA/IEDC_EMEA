@@ -44,7 +44,7 @@ async function removeImage(url) {
 const blank = {
     name: "", description: "", venue: "", start_at: "", end_at: "", registration_link: "",
     type: "online", status: "draft", image_url: null, is_featured: false,
-    registration_status: "auto", registration_closes_at: "", tagline: "",
+    registration_status: "auto", registration_closes_at: "", tagline: "", website_url: "",
 };
 
 const fromEvent = (e) => ({
@@ -53,7 +53,7 @@ const fromEvent = (e) => ({
     registration_link: e.registration_link || "", type: e.type || "online", status: e.status || "draft",
     image_url: e.image_url || null, is_featured: Boolean(e.is_featured),
     registration_status: e.registration_status || "auto",
-    registration_closes_at: toLocalInput(e.registration_closes_at), tagline: e.tagline || "",
+    registration_closes_at: toLocalInput(e.registration_closes_at), tagline: e.tagline || "", website_url: e.website_url || "",
 });
 
 /**
@@ -110,6 +110,7 @@ export default function EventForm({ event = null, featured = false, parentId = n
         if (!formData.end_at) found.end_at = "Pick an end date and time.";
         else if (formData.start_at && new Date(formData.end_at) < new Date(formData.start_at)) found.end_at = "The end must be after the start.";
         if (!formData.venue.trim()) found.venue = formData.type === "online" ? "Enter the platform, for example Google Meet." : "Enter the venue.";
+        if (formData.is_featured && formData.website_url.trim() && !/^https?:\/\//i.test(formData.website_url.trim())) found.website_url = "Start the address with https://";
         setErrors(found);
         const first = Object.keys(found)[0];
         if (first) {
@@ -138,6 +139,7 @@ export default function EventForm({ event = null, featured = false, parentId = n
                 ...(formData.registration_status !== "auto" || event?.registration_status ? { registration_status: formData.registration_status } : {}),
                 ...(formData.registration_closes_at || event?.registration_closes_at ? { registration_closes_at: formData.registration_closes_at ? new Date(formData.registration_closes_at).toISOString() : null } : {}),
                 ...(formData.is_featured && (formData.tagline.trim() || event?.tagline) ? { tagline: formData.tagline.trim() || null } : {}),
+                ...(formData.is_featured && (formData.website_url.trim() || event?.website_url) ? { website_url: formData.website_url.trim() || null } : {}),
                 // Programmes are top level; an event keeps the programme it is in.
                 parent_id: formData.is_featured ? null : event ? event.parent_id ?? null : parentId,
             };
@@ -305,6 +307,12 @@ export default function EventForm({ event = null, featured = false, parentId = n
                         <Label htmlFor="tagline" className="mb-1.5">Tagline</Label>
                         <Input id="tagline" name="tagline" value={formData.tagline} onChange={handleInputChange} placeholder="Entrepreneurs Meet for Idea Revamp, Innovation & Start-up at EMEA" />
                         <p className="mt-1.5 text-xs text-ink-mute">Shown under the programme name. Events, speakers and partners are managed in Programmes.</p>
+                    </div>
+                    <div>
+                        <Label htmlFor="website_url" className="mb-1.5">Programme website</Label>
+                        <Input id="website_url" type="url" name="website_url" value={formData.website_url} onChange={handleInputChange} placeholder="https://emirise.example.com" aria-invalid={Boolean(errors.website_url)} />
+                        <p className="mt-1.5 text-xs text-ink-mute">Optional. If the programme has its own website, a “Visit website” button is shown.</p>
+                        <FieldError id="website_url" message={errors.website_url} />
                     </div>
                 </section>
             )}

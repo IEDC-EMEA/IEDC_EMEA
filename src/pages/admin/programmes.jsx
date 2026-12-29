@@ -398,6 +398,7 @@ export default function AdminProgrammes() {
             <p className="mt-1 text-ink-soft">
               {event.registration_link ? <>Registration link: <a className="underline" href={event.registration_link} target="_blank" rel="noopener noreferrer">{event.registration_link}</a></> : "No registration link set. Add one under Edit programme details."}
             </p>
+            {event.website_url && <p className="mt-1 text-ink-soft">Website: <a className="underline" href={event.website_url} target="_blank" rel="noopener noreferrer">{event.website_url}</a></p>}
           </div>
         </div>
       </section>

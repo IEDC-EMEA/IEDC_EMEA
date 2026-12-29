@@ -12,6 +12,9 @@ export const publicEventsQuery = (supabase) =>
 /** True when the event has a real poster. The shared "Poster coming soon" image counts as none. */
 export const hasPoster = (event) => Boolean(event?.image_url) && !event.image_url.includes("defaults/event-poster");
 
+/** The programme's own website, only if it is a normal web address (never a script or other link type). */
+export const websiteUrl = (event) => (/^https?:\/\//i.test(event?.website_url || "") ? event.website_url : null);
+
 export const EVENTS_KEY = "events:public";
 export const peopleKey = (ids) => `people:${ids}`;
 export const peopleQuery = (ids) => (supabase) => supabase.from("event_people").select("*").in("event_id", ids.split(",")).order("sort");
